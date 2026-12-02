@@ -1,0 +1,39 @@
+name: Sync public GitHub repositories
+
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '17 3 * * *'
+
+permissions:
+  contents: write
+
+jobs:
+  sync:
+    runs-on: ubuntu-latest
+    steps:
+      - name: Check out repository
+        uses: actions/checkout@v4
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 20
+
+      - name: Update repository list
+        run: node scripts/sync_github_projects.mjs
+        env:
+          GITHUB_TOKEN: ${{ github.token }}
+          REQUIRE_GITHUB_SYNC: '1'
+
+      - name: Commit updated list
+        run: |
+          if git diff --quiet -- public/data/projects.json; then
+            echo 'Repository list is already current.'
+            exit 0
+          fi
+          git config user.name 'github-actions[bot]'
+          git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
+          git add public/data/projects.json
+          git commit -m 'chore: sync public GitHub repositories'
+          git push

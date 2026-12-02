@@ -11,9 +11,22 @@ npm run dev
 
 Build de produção: `npm run build`; preview do build: `npm run preview`.
 
+## Deploy no GitHub Pages
+
+O workflow `.github/workflows/deploy.yml` publica o site automaticamente no GitHub Pages a cada push para `main` (ou manualmente pela aba Actions). O endereço do projeto é https://joaoramos-dev.github.io/Portfolio/.
+
+No GitHub, confirme em **Settings → Pages** que a origem está configurada como **GitHub Actions**. O build define a base `/Portfolio/` para que os arquivos da aplicação e modelos GLB funcionem no caminho do Pages.
+
 ## Modelos 3D
 
-Os modelos GLB usados pelo site estão versionados em `public/models/`. O script `scripts/repair_office_model.py` atualiza a sala a partir do arquivo Blender de origem, adicionando flores ao cacto, ajustando as normais da mesa e corrigindo materiais e transparência.
+Os modelos GLB usados pelo site estão versionados em `public/models/`. A cena web carrega `desk_room_web.glb`, uma cópia otimizada de `desk_room_fixed.glb` com texturas limitadas a 1024 px; os GLBs originais permanecem preservados. A foto em `assets/family-photo.jpg` substitui a imagem do porta-retrato na mesa. Para recriar a variante web, instale Pillow no Python e execute:
+
+```powershell
+py -m pip install Pillow
+py scripts\optimize_glb_for_web.py public\models\desk_room_fixed.glb public\models\desk_room_web.glb --max-dimension 1024 --jpeg-quality 88 --photo-image assets\family-photo.jpg
+```
+
+O script não altera a entrada e recusa sobrescrever a saída existente sem `--force`. O script `scripts/repair_office_model.py` atualiza a sala a partir do arquivo Blender de origem, adicionando flores ao cacto, ajustando as normais da mesa e corrigindo materiais e transparência.
 
 O arquivo `.blend` de origem não está incluído neste repositório. Para executar o script, configure `OFFICE_ASSETS_BLEND` com o caminho local para esse arquivo e use Blender 5.2 ou posterior:
 

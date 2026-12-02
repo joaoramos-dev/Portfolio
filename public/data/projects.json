@@ -1,0 +1,51 @@
+[
+  {
+    "name": "joaoramos-dev",
+    "url": "https://github.com/joaoramos-dev/joaoramos-dev",
+    "description": null,
+    "language": "Python",
+    "stars": 0
+  },
+  {
+    "name": "MK-Contabilidade",
+    "url": "https://github.com/joaoramos-dev/MK-Contabilidade",
+    "description": null,
+    "language": "TypeScript",
+    "stars": 0
+  },
+  {
+    "name": "ogma-labs",
+    "url": "https://github.com/joaoramos-dev/ogma-labs",
+    "description": null,
+    "language": "TypeScript",
+    "stars": 0
+  },
+  {
+    "name": "lava-jato-do-tadeu",
+    "url": "https://github.com/joaoramos-dev/lava-jato-do-tadeu",
+    "description": null,
+    "language": "TypeScript",
+    "stars": 0
+  },
+  {
+    "name": "Portfolio",
+    "url": "https://github.com/joaoramos-dev/Portfolio",
+    "description": null,
+    "language": "Python",
+    "stars": 0
+  },
+  {
+    "name": "OptiSys",
+    "url": "https://github.com/joaoramos-dev/OptiSys",
+    "description": null,
+    "language": "TypeScript",
+    "stars": 0
+  },
+  {
+    "name": "mcp-especialista-esocial",
+    "url": "https://github.com/joaoramos-dev/mcp-especialista-esocial",
+    "description": "MCP Server para consulta de regra de negócio do eSocial por agentes de IA",
+    "language": "Python",
+    "stars": 0
+  }
+]
