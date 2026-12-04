@@ -7,6 +7,13 @@
     "stars": 0
   },
   {
+    "name": "Portfolio",
+    "url": "https://github.com/joaoramos-dev/Portfolio",
+    "description": null,
+    "language": "JavaScript",
+    "stars": 0
+  },
+  {
     "name": "MK-Contabilidade",
     "url": "https://github.com/joaoramos-dev/MK-Contabilidade",
     "description": null,
@@ -25,13 +32,6 @@
     "url": "https://github.com/joaoramos-dev/lava-jato-do-tadeu",
     "description": null,
     "language": "TypeScript",
-    "stars": 0
-  },
-  {
-    "name": "Portfolio",
-    "url": "https://github.com/joaoramos-dev/Portfolio",
-    "description": null,
-    "language": "Python",
     "stars": 0
   },
   {
