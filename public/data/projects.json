@@ -1,16 +1,16 @@
 [
   {
-    "name": "joaoramos-dev",
-    "url": "https://github.com/joaoramos-dev/joaoramos-dev",
-    "description": null,
-    "language": "Python",
-    "stars": 0
-  },
-  {
     "name": "Portfolio",
     "url": "https://github.com/joaoramos-dev/Portfolio",
     "description": null,
     "language": "JavaScript",
+    "stars": 0
+  },
+  {
+    "name": "joaoramos-dev",
+    "url": "https://github.com/joaoramos-dev/joaoramos-dev",
+    "description": null,
+    "language": "Python",
     "stars": 0
   },
   {
