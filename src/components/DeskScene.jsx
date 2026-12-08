@@ -1,18 +1,26 @@
 import React, { Suspense, useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas, useFrame, useThree } from '@react-three/fiber'
-import { ContactShadows, Environment, Html, Lightformer, useGLTF } from '@react-three/drei'
+import { ContactShadows, Environment, Html, Lightformer, PerformanceMonitor, useGLTF } from '@react-three/drei'
 import { ACESFilmicToneMapping, BoxGeometry, BufferGeometry, CanvasTexture, Color, DoubleSide, Float32BufferAttribute, LinearFilter, LinearMipmapLinearFilter, NoColorSpace, Object3D, ShaderMaterial, SRGBColorSpace, Vector3 } from 'three'
 import { Bloom, EffectComposer, Vignette } from '@react-three/postprocessing'
 import { gsap } from 'gsap'
 import { playStartupSound } from '../lib/startupAudio.js'
 
-const DESK_MODEL_URL = `${import.meta.env.BASE_URL}models/desk_room_web.glb?rev=web-1024-20261125-1`
-const CRT_MODEL_URL = `${import.meta.env.BASE_URL}models/crt_alinhado.glb?rev=crt-001-20261201-1`
-const MURAL_CASE_PROPS_URL = `${import.meta.env.BASE_URL}models/mural_case_props.glb?rev=case-001-20261128-1`
-const REVISED_LAMP_MODEL_URL = `${import.meta.env.BASE_URL}models/desk_lamp_realistic.glb?rev=realism-20261201-1`
+// Web copies built by `npm run optimize:models` (WebP textures + meshopt geometry).
+// Keep these URLs in sync with the <link rel="preload"> tags in index.html.
+const DESK_MODEL_URL = `${import.meta.env.BASE_URL}models/web/desk_room_web.glb?rev=web-opt-20261208-1`
+const CRT_MODEL_URL = `${import.meta.env.BASE_URL}models/web/crt_alinhado.glb?rev=web-opt-20261208-1`
+const MURAL_CASE_PROPS_URL = `${import.meta.env.BASE_URL}models/web/mural_case_props.glb?rev=web-opt-20261208-1`
+const REVISED_LAMP_MODEL_URL = `${import.meta.env.BASE_URL}models/web/desk_lamp_realistic.glb?rev=web-opt-20261208-1`
+// Start every download in parallel as soon as this module is evaluated, instead of
+// waiting for React to mount (and instead of the lamp waiting for the other three).
+for (const url of [DESK_MODEL_URL, CRT_MODEL_URL, MURAL_CASE_PROPS_URL, REVISED_LAMP_MODEL_URL]) useGLTF.preload(url)
 const CRT_YAW = -0.2688
 const CRT_PIVOT = [0.08, 0.476]
 const LAMP_TABLE_INSET = 0.09
+// Same 1–1.25 pixel-ratio range as before; weak GPUs may drop to 0.75 at runtime.
+const MAX_DPR = typeof window === 'undefined' ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.25)
+const MIN_DPR = 0.75
 const CRT_SCREEN_PIXEL_WIDTH = 302
 const CRT_SCREEN_PIXEL_HEIGHT = 245
 const CRT_SCREEN_UV = { minU: 0.331, maxU: 0.488, minV: 0.329, maxV: 0.436 }
@@ -237,7 +245,7 @@ const CIGARETTE_SMOKE_FRAGMENT_SHADER = `
   }
 `
 
-function SmokePlume({ position, rise = 0.42, width = 0.16, opacity = 0.9, color = '#c2beb8', animate = true, active, fillDuration = 2.8, startDelay = 0 }) {
+function SmokePlume({ position, rise = 0.42, width = 0.16, opacity = 0.9, color = '#c2beb8', animate = true, active, fillDuration = 2.8, startDelay = 0, lowQuality = false }) {
   const { camera, size } = useThree()
   const plume = useRef(null)
   const boundsMin = useMemo(() => new Vector3(), [])
@@ -278,11 +286,13 @@ function SmokePlume({ position, rise = 0.42, width = 0.16, opacity = 0.9, color 
     camera.getWorldPosition(material.uniforms.uCameraPosition.value)
     material.uniforms.uBoundsMin.value.copy(boundsMin)
     material.uniforms.uBoundsMax.value.copy(boundsMax)
-    material.uniforms.uSteps.value = size.width < 720 ? 8 : 16
+    material.uniforms.uSteps.value = size.width < 720 || lowQuality ? 8 : 16
     material.uniforms.uTime.value = animate ? elapsed : 0
     const fillProgress = Math.min(1, elapsed / fillDuration)
     material.uniforms.uFill.value = active ? fillProgress * fillProgress * (3 - 2 * fillProgress) : 0
     material.uniforms.uOpacity.value = active ? opacity * Math.min(1, elapsed / 1.4) : 0
+    // The raymarch is the most expensive shader in the scene: skip it while fully transparent.
+    plume.current.visible = material.uniforms.uOpacity.value > 0
   })
 
   return <mesh
@@ -1112,6 +1122,12 @@ export default function DeskScene({ language = 'pt-BR' }) {
   const bootSequenceStarted = useRef(false)
   const [reducedMotion, setReducedMotion] = useState(() => typeof window !== 'undefined' && window.matchMedia('(prefers-reduced-motion: reduce)').matches)
   const markSceneReady = useCallback(() => setSceneReady(true), [])
+  // Adaptive resolution: full quality where the GPU keeps up, lower pixel ratio and
+  // cheaper smoke only on machines that cannot hold a steady frame rate.
+  const [dpr, setDpr] = useState(MAX_DPR)
+  const lowQuality = dpr < MAX_DPR
+  const lowerQuality = useCallback(() => setDpr((value) => Math.max(MIN_DPR, value - 0.25)), [])
+  const raiseQuality = useCallback(() => setDpr((value) => Math.min(MAX_DPR, value + 0.25)), [])
   const changeFocus = useCallback((nextFocus) => {
     if (nextFocus === focus) return
     if (cameraTransitionTimer.current) window.clearTimeout(cameraTransitionTimer.current)
@@ -1132,9 +1148,6 @@ export default function DeskScene({ language = 'pt-BR' }) {
     return () => preference.removeEventListener('change', updatePreference)
   }, [])
   useEffect(() => {
-    useGLTF.preload(DESK_MODEL_URL)
-    useGLTF.preload(CRT_MODEL_URL)
-    useGLTF.preload(MURAL_CASE_PROPS_URL)
     setShouldLoadModel(true)
   }, [])
   useEffect(() => {
@@ -1170,7 +1183,9 @@ export default function DeskScene({ language = 'pt-BR' }) {
   const smokeEnabled = !['off', 'breaker'].includes(bootStep)
   return <div className={`desk-scene boot-${bootStep}`}>
     <div className="scene-renderer">
-    <Canvas frameloop={reducedMotion ? 'demand' : 'always'} shadows={false} dpr={[1, 1.25]} camera={{ position: CAMERA_VIEWS.overview.position, fov: 34, near: 0.1, far: 40 }} gl={{ antialias: true, alpha: false, powerPreference: 'high-performance' }} onCreated={({ gl }) => { gl.outputColorSpace = SRGBColorSpace; gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1 }}>
+    {/* antialias is off on the canvas because the EffectComposer below already renders through its own multisampled buffer. */}
+    <Canvas frameloop={reducedMotion ? 'demand' : 'always'} shadows={false} dpr={dpr} camera={{ position: CAMERA_VIEWS.overview.position, fov: 34, near: 0.1, far: 40 }} gl={{ antialias: false, alpha: false, powerPreference: 'high-performance', stencil: false }} onCreated={({ gl }) => { gl.outputColorSpace = SRGBColorSpace; gl.toneMapping = ACESFilmicToneMapping; gl.toneMappingExposure = 1 }}>
+      <PerformanceMonitor onDecline={lowerQuality} onIncline={raiseQuality} flipflops={4} />
       <color attach="background" args={['#100b08']} />
       <fog attach="fog" args={['#100b08', 8, 18]} />
       <ambientLight intensity={0.08 * roomPower} color="#d9bd99" />
@@ -1185,14 +1200,15 @@ export default function DeskScene({ language = 'pt-BR' }) {
       <mesh position={[-0.2, 1.42, 1.16]} rotation={[0, Math.PI / 2, 0]} receiveShadow><planeGeometry args={[3.6, 2.9]} /><meshStandardMaterial color="#211813" roughness={0.97} /></mesh>
       <mesh position={[0, 0.006, 0.75]} rotation={[-Math.PI / 2, 0, 0]} receiveShadow><planeGeometry args={[200, 200]} /><meshStandardMaterial color="#100d0b" roughness={0.96} /></mesh>
       <CameraDirector focus={focus} reducedMotion={reducedMotion} />
-      <ContactShadows position={[0, 0.006, 0.8]} opacity={0.42 * roomPower} scale={4} blur={2.2} far={2} />
+      {/* The scene is static, so the contact shadow is baked once after the models load instead of re-rendering the whole scene every frame. */}
+      <ContactShadows key={sceneReady ? 'ready' : 'loading'} frames={1} position={[0, 0.006, 0.8]} opacity={0.42 * roomPower} scale={4} blur={2.2} far={2} />
       <ModelErrorBoundary fallback={null}>
         <Suspense fallback={null}>
           {shouldLoadModel && <AssetModel onFocus={changeFocus} onHover={focus === 'overview' ? setHoveredObject : () => {}} hoveredObject={focus === 'overview' ? hoveredObject : null} onLoaded={markSceneReady} interactionsEnabled={sceneReady && !cameraAnimating && focus === 'overview'} animate={!reducedMotion} bootStep={bootStep} bootStartedAt={bootStartedAt} terminalPointer={terminalPointer} focus={focus} language={language} />}
         </Suspense>
       </ModelErrorBoundary>
-      <SmokePlume position={[-0.034, 0.819, 1.436]} rise={0.36} width={0.15} opacity={0.72} color="#c2beb8" animate={!reducedMotion} active={smokeEnabled} fillDuration={7} />
-      <SmokePlume position={[0.49, 0.78, 1.61]} opacity={0.62} animate={!reducedMotion} active={smokeEnabled} fillDuration={8.5} startDelay={0.65} />
+      <SmokePlume position={[-0.034, 0.819, 1.436]} rise={0.36} width={0.15} opacity={0.72} color="#c2beb8" animate={!reducedMotion} active={smokeEnabled} fillDuration={7} lowQuality={lowQuality} />
+      <SmokePlume position={[0.49, 0.78, 1.61]} opacity={0.62} animate={!reducedMotion} active={smokeEnabled} fillDuration={8.5} startDelay={0.65} lowQuality={lowQuality} />
       <EffectComposer multisampling={2}><Bloom intensity={0.2} luminanceThreshold={1.1} luminanceSmoothing={0.6} /><Vignette eskil={false} offset={0.2} darkness={0.68} /></EffectComposer>
     </Canvas>
     </div>

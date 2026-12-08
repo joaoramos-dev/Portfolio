@@ -6,6 +6,11 @@
     <meta name="theme-color" content="#11100e" />
     <meta name="description" content="Um portfólio interativo em 3D — um espaço para explorar trabalho, projetos e ideias." />
     <title>Portfólio</title>
+    <!-- Start the 3D model downloads in parallel with the JS bundle. Keep in sync with DeskScene.jsx. -->
+    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/desk_room_web.glb?rev=web-opt-20261208-1" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/crt_alinhado.glb?rev=web-opt-20261208-1" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/mural_case_props.glb?rev=web-opt-20261208-1" />
+    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/desk_lamp_realistic.glb?rev=web-opt-20261208-1" />
     <link rel="preconnect" href="https://fonts.googleapis.com" />
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
     <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
