@@ -26,6 +26,16 @@ py -m pip install Pillow
 py scripts\optimize_glb_for_web.py public\models\desk_room_fixed.glb public\models\desk_room_web.glb --max-dimension 1024 --jpeg-quality 88 --photo-image assets\family-photo.jpg
 ```
 
+### Versão entregue ao navegador
+
+O site carrega as cópias em `public/models/web/`, geradas a partir dos GLBs acima com:
+
+```bash
+npm run optimize:models
+```
+
+O script (`scripts/optimize_models.mjs`) recodifica as texturas em WebP (qualidade 90, mesma resolução, alfa sem perda) e comprime a geometria com meshopt sem quantização, sem decimação e sem mesclar nós — os nomes de nós/materiais usados pelo código e a geometria permanecem idênticos. Resultado: ~8,8 MB → ~4,2 MB. Ao alterar um modelo de origem, rode o script novamente e atualize o `rev=` das URLs em `src/components/DeskScene.jsx` e `index.html`.
+
 O script não altera a entrada e recusa sobrescrever a saída existente sem `--force`. O script `scripts/repair_office_model.py` atualiza a sala a partir do arquivo Blender de origem, adicionando flores ao cacto, ajustando as normais da mesa e corrigindo materiais e transparência.
 
 O arquivo `.blend` de origem não está incluído neste repositório. Para executar o script, configure `OFFICE_ASSETS_BLEND` com o caminho local para esse arquivo e use Blender 5.2 ou posterior:
