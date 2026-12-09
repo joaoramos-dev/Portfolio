@@ -1,0 +1,32 @@
+<svg xmlns="http://www.w3.org/2000/svg" width="495" height="210" viewBox="0 0 495 210" role="img" aria-labelledby="title">
+  <title id="title">GitHub profile card</title>
+  <style>
+    .label { font: 600 11px 'Segoe UI', sans-serif; fill: #9f9384; letter-spacing: 0.12em; }
+    .value { font: 700 22px 'Segoe UI', sans-serif; fill: #e9dfd2; }
+  </style>
+  <rect width="495" height="210" rx="6" fill="#171511" />
+  <text x="24" y="34" class="value">Jo&#227;o Ramos <tspan class="label">&amp; friends</tspan></text>
+  <g transform="translate(24, 70)">
+    <text class="label">AGE</text>
+    <text y="26" class="value">25</text>
+  </g>
+  <g transform="translate(120, 70)">
+    <text class="label">REPOSITORIES</text>
+    <text y="26" class="value"><tspan>9</tspan></text>
+  </g>
+  <g transform="translate(260, 70)">
+    <text class="label">COMMITS</text>
+    <text y="26" class="value">
+      1,284
+    </text>
+  </g>
+  <g transform="translate(24, 140)">
+    <text class="label">STARS</text>
+    <text y="26" class="value">-</text>
+  </g>
+  <g transform="translate(120, 140)">
+    <text class="label">LINES ADDED</text>
+    <text y="18" class="label">since 2019</text>
+    <text y="26" class="value">42,914</text>
+  </g>
+</svg>

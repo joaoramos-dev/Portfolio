@@ -1,0 +1,107 @@
+import { expect, test } from '@playwright/test'
+
+const TITLES = {
+  'pt-BR': 'João Ramos — Engenheiro de Software | Portfólio',
+  'en-US': 'João Ramos — Software Engineer | Portfolio',
+}
+
+// Noise from software rendering (SwiftShader) and GPU drivers, not from the app.
+const IGNORED_CONSOLE_ERRORS = [/GL Driver Message/i, /GPU stall due to ReadPixels/i, /Automatic fallback to software WebGL/i]
+
+/** Collects console errors, uncaught exceptions and third-party font requests for a page. */
+function watchPage(page) {
+  const problems = []
+  page.on('console', (message) => {
+    if (message.type() !== 'error') return
+    const text = message.text()
+    if (!IGNORED_CONSOLE_ERRORS.some((pattern) => pattern.test(text))) problems.push(`console.error: ${text}`)
+  })
+  page.on('pageerror', (error) => problems.push(`pageerror: ${error.message}`))
+  page.on('request', (request) => {
+    const { hostname } = new URL(request.url())
+    if (hostname === 'fonts.googleapis.com' || hostname === 'fonts.gstatic.com') problems.push(`third-party font request: ${request.url()}`)
+  })
+  return problems
+}
+
+const loadingOverlay = (page) => page.locator('.loading-overlay')
+
+for (const [locale, title] of Object.entries(TITLES)) {
+  test.describe(`${locale} visitor`, () => {
+    test.use({ locale })
+
+    test('loads the scene without errors', async ({ page }) => {
+      const problems = watchPage(page)
+      await page.goto('/')
+      await expect(page).toHaveTitle(title)
+      await expect(page.locator('html')).toHaveAttribute('lang', locale === 'en-US' ? 'en' : 'pt-BR')
+      await expect(page.locator('.experience canvas')).toBeVisible()
+      // The overlay unmounts once every scene part reports ready (models, textures, lightmaps).
+      await expect(loadingOverlay(page)).toHaveCount(0, { timeout: 150_000 })
+      await expect(page.locator('.static-fallback')).toHaveCount(0)
+      // Self-hosted fonts resolve under the family names the CSS and the terminal canvas use.
+      for (const font of ['9px "DM Mono"', '12px "DM Sans"', '600 20px "Playfair Display"']) {
+        expect(await page.evaluate(async (spec) => (await document.fonts.load(spec)).length, font), font).toBeGreaterThan(0)
+      }
+      expect(problems).toEqual([])
+    })
+  })
+}
+
+test.describe('keyboard access to the terminal', () => {
+  // Reduced motion: camera cuts and an instant boot, so nothing waits on animations.
+  test.use({ locale: 'en-US', reducedMotion: 'reduce' })
+
+  test('Tab to Computer, run help, Esc back', async ({ page }) => {
+    const problems = watchPage(page)
+    await page.goto('/')
+    await expect(loadingOverlay(page)).toHaveCount(0, { timeout: 150_000 })
+
+    const computerButton = page.getByRole('button', { name: 'Computer: project terminal' })
+    await expect(computerButton).toBeEnabled()
+    for (let presses = 0; presses < 20; presses += 1) {
+      if (await computerButton.evaluate((element) => element === document.activeElement)) break
+      await page.keyboard.press('Tab')
+    }
+    await expect(computerButton).toBeFocused()
+
+    await page.keyboard.press('Enter')
+    await expect(page.getByRole('heading', { name: 'Project terminal' })).toBeVisible()
+    const input = page.getByRole('textbox', { name: 'Terminal command' })
+    await expect(input).toBeEnabled()
+    await expect(input).toBeFocused()
+
+    await page.keyboard.type('help', { delay: 60 })
+    await page.keyboard.press('Enter')
+    // Screen-reader mirror of the canvas transcript (TerminalInput.jsx).
+    const transcript = page.locator('[aria-live="polite"][aria-label="Terminal output"]')
+    for (const command of ['whoami', 'whatido', 'roles', 'stats --user', 'contact', 'projects', 'help']) {
+      await expect(transcript).toContainText(command)
+    }
+
+    await page.keyboard.press('Escape')
+    await expect(page.getByRole('heading', { name: 'Project terminal' })).toHaveCount(0)
+    await expect(input).toBeDisabled()
+    await expect(computerButton).toBeFocused()
+    expect(problems).toEqual([])
+  })
+})
+
+test.describe('without WebGL @no-webgl', () => {
+  test.use({ locale: 'en-US' })
+
+  test('shows the static fallback with working links', async ({ page }) => {
+    const problems = watchPage(page)
+    await page.goto('/')
+    await expect(page).toHaveTitle(TITLES['en-US'])
+    const fallback = page.locator('.static-fallback')
+    await expect(fallback).toBeVisible()
+    await expect(fallback.getByRole('status')).toContainText('does not support WebGL')
+    await expect(fallback.getByRole('heading', { level: 1, name: 'João Ramos' })).toBeVisible()
+    const github = fallback.getByRole('link', { name: 'github.com/joaoramos-dev' })
+    await expect(github).toHaveAttribute('href', 'https://github.com/joaoramos-dev')
+    await expect(github).toHaveAttribute('rel', 'noopener noreferrer')
+    await expect(page.locator('.experience canvas')).toHaveCount(0)
+    expect(problems).toEqual([])
+  })
+})
