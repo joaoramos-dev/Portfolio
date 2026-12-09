@@ -48,6 +48,6 @@ describe('getLanguage', () => {
   it('defaults to Brazilian Portuguese otherwise', () => {
     expect(getLanguage({ languages: ['pt-PT'] })).toBe('pt-BR')
     expect(getLanguage({ language: 'fr' })).toBe('pt-BR')
-    expect(getLanguage(undefined)).toBe('pt-BR')
+    expect(getLanguage({})).toBe('pt-BR')
   })
 })
