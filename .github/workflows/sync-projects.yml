@@ -1,39 +1,60 @@
 name: Sync public GitHub repositories
 
 on:
-  workflow_dispatch:
   schedule:
     - cron: '17 3 * * *'
+  workflow_dispatch:
 
-permissions:
-  contents: write
+permissions: {}
+
+concurrency:
+  group: sync-projects
+  cancel-in-progress: false
 
 jobs:
   sync:
     runs-on: ubuntu-latest
+    permissions:
+      contents: write # commit and push public/data/projects.json
+      actions: write # dispatch deploy.yml after a push
     steps:
       - name: Check out repository
-        uses: actions/checkout@v4
+        uses: actions/checkout@v7
 
       - name: Set up Node.js
-        uses: actions/setup-node@v4
+        uses: actions/setup-node@v7
         with:
-          node-version: 20
+          node-version-file: .nvmrc
 
+      # The sync script uses only Node built-ins, so `npm ci` is not needed.
       - name: Update repository list
-        run: node scripts/sync_github_projects.mjs
+        run: npm run sync:projects
         env:
           GITHUB_TOKEN: ${{ github.token }}
           REQUIRE_GITHUB_SYNC: '1'
 
       - name: Commit updated list
+        id: commit
         run: |
           if git diff --quiet -- public/data/projects.json; then
             echo 'Repository list is already current.'
+            echo 'pushed=false' >> "$GITHUB_OUTPUT"
             exit 0
           fi
           git config user.name 'github-actions[bot]'
           git config user.email '41898282+github-actions[bot]@users.noreply.github.com'
           git add public/data/projects.json
           git commit -m 'chore: sync public GitHub repositories'
-          git push
+          git pull --rebase origin "$GITHUB_REF_NAME"
+          git push origin "HEAD:$GITHUB_REF_NAME"
+          echo 'pushed=true' >> "$GITHUB_OUTPUT"
+
+      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the push
+      # above does not start deploy.yml. Dispatch it explicitly, and only when a
+      # commit was pushed (a workflow_run trigger would also fire on no-op runs).
+      - name: Trigger deployment
+        if: steps.commit.outputs.pushed == 'true'
+        run: gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
+        env:
+          GH_TOKEN: ${{ github.token }}
+          GH_REPO: ${{ github.repository }}
