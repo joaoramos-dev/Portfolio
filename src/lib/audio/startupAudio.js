@@ -8,7 +8,12 @@ function createNoiseBuffer(context, duration = 1) {
   return buffer
 }
 
-function addNoiseBurst(context, output, buffer, { start, duration, frequency, endFrequency = frequency, type = 'bandpass', peak, q = 0.7, attack = 0.008 }) {
+function addNoiseBurst(
+  context,
+  output,
+  buffer,
+  { start, duration, frequency, endFrequency = frequency, type = 'bandpass', peak, q = 0.7, attack = 0.008 },
+) {
   const source = context.createBufferSource()
   const filter = context.createBiquadFilter()
   const envelope = context.createGain()
@@ -51,7 +56,10 @@ export async function playStartupSound() {
   try {
     context = new AudioContext()
     const resumed = await Promise.race([
-      context.resume().then(() => context.state === 'running', () => false),
+      context.resume().then(
+        () => context.state === 'running',
+        () => false,
+      ),
       new Promise((resolve) => window.setTimeout(() => resolve(false), 120)),
     ])
     if (!resumed || context.state !== 'running') {
@@ -80,12 +88,23 @@ export async function playStartupSound() {
 
   // A short, slightly doubled mechanical breaker click.
   addNoiseBurst(context, master, noise, { start, duration: 0.045, frequency: 1850, endFrequency: 850, peak: 0.28, q: 0.55 })
-  addNoiseBurst(context, master, noise, { start: start + 0.052, duration: 0.055, frequency: 420, endFrequency: 180, type: 'lowpass', peak: 0.12, q: 0.45 })
+  addNoiseBurst(context, master, noise, {
+    start: start + 0.052,
+    duration: 0.055,
+    frequency: 420,
+    endFrequency: 180,
+    type: 'lowpass',
+    peak: 0.12,
+    q: 0.45,
+  })
 
   // The transformer comes up with a low electrical hum and a restrained buzz.
   const humStart = start + 0.74
   const humEnd = start + 4.08
-  for (const [frequency, type, peak] of [[60, 'sine', 0.035], [120, 'triangle', 0.008]]) {
+  for (const [frequency, type, peak] of [
+    [60, 'sine', 0.035],
+    [120, 'triangle', 0.008],
+  ]) {
     const oscillator = context.createOscillator()
     const envelope = context.createGain()
     const filter = context.createBiquadFilter()
@@ -101,12 +120,28 @@ export async function playStartupSound() {
     oscillator.start(humStart)
     oscillator.stop(humEnd + 0.01)
   }
-  addNoiseBurst(context, master, noise, { start: humStart, duration: 0.9, frequency: 620, endFrequency: 280, type: 'lowpass', peak: 0.045, q: 0.45 })
+  addNoiseBurst(context, master, noise, {
+    start: humStart,
+    duration: 0.9,
+    frequency: 620,
+    endFrequency: 280,
+    type: 'lowpass',
+    peak: 0.045,
+    q: 0.45,
+  })
 
   // CRT power-on: a low degauss thump followed by a brief, filtered static fizz.
   const crtStart = start + 2.95
   addTone(context, master, { start: crtStart, duration: 0.48, from: 115, to: 48, type: 'sine', peak: 0.12 })
-  addNoiseBurst(context, master, noise, { start: crtStart + 0.015, duration: 0.72, frequency: 2600, endFrequency: 620, peak: 0.045, q: 0.42, attack: 0.055 })
+  addNoiseBurst(context, master, noise, {
+    start: crtStart + 0.015,
+    duration: 0.72,
+    frequency: 2600,
+    endFrequency: 620,
+    peak: 0.045,
+    q: 0.42,
+    attack: 0.055,
+  })
 
   window.setTimeout(() => context.close(), 5000)
   return true
