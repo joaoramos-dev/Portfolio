@@ -1,54 +1,114 @@
-# João Pedro Ramos — portfólio 3D
+# João Ramos — portfólio 3D
 
-Portfólio interativo em React, Vite, Three.js, React Three Fiber e Drei. A cena carrega os modelos em `public/models/`, incluindo a sala e o computador CRT recriado.
+Portfólio interativo em uma única cena WebGL: uma mesa de trabalho à noite, com terminal CRT funcional, mural e iluminação pré-calculada no Blender.
+
+**[Demo ao vivo](https://joaoramos-dev.github.io/Portfolio/)** · **[English version](README.en.md)**
+
+[![Deploy](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml)
+[![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
+[![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
+![React 18](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
+![Three.js r171](https://img.shields.io/badge/Three.js-r171-000000?logo=three.js&logoColor=white)
+![Vite 6](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)
+
+![Cena da mesa após o boot: luminária acesa, mural, porta-retrato e o computador CRT](docs/media/hero.webp)
+
+## Destaques
+
+- **Terminal CRT interativo** — desenhado em canvas e mapeado na tela do monitor; comandos (`help`, `whoami`, `projects`, `stats`, `contact`…) vêm de um registro único que alimenta ajuda, autocompletar (Tab) e histórico.
+- **Vistas de foco** — computador, mural e foto, por clique ou teclado (menu de navegação acessível por Tab, `Esc` volta); resumo em texto para leitores de tela.
+- **Sequência de boot** — disjuntor, oscilação da luminária e boot do CRT (BIOS → GRUB → kernel), dirigidos por tabelas de configuração.
+- **Iluminação pré-calculada** — lightmaps do Cycles (sala + atlas separado só da luminária, para ela oscilar de forma independente); apenas 1 luz em tempo real.
+- **Assets otimizados** — texturas KTX2/Basis comprimidas na GPU + geometria meshopt; ver [Performance](#performance).
+- **Resiliência** — sem WebGL, erro de renderização ou perda do contexto da GPU levam a uma versão HTML estática; falha de um asset isolado não trava o boot.
+- **Lista de projetos sincronizada** com a API do GitHub todas as noites.
+- **Acessível e bilíngue** — `prefers-reduced-motion` (sem tweens, sem flicker, renderização sob demanda) e interface em pt-BR/en conforme o navegador.
+
+![Vista do computador após digitar help no terminal](docs/media/terminal.webp)
+
+## Stack
+
+| Camada | Ferramentas |
+| --- | --- |
+| Runtime | React 18, Three.js r171, React Three Fiber 8, Drei, `@react-three/postprocessing`, GSAP |
+| Build | Vite 6, Node 26 LTS |
+| Assets 3D | Blender 5.2 (bake no Cycles, scripts `bpy`), glTF Transform, meshoptimizer, KTX-Software 4.4.2 (`toktx`/`ktx`), sharp |
+| Qualidade | ESLint, Prettier, Vitest, Playwright (`npm run lint`, `npm test`, `npm run test:e2e`) |
+| CI/CD | GitHub Actions, GitHub Pages, Dependabot |
+
+## Arquitetura
+
+```
+src/
+├── config/   dados estáticos: URLs dos assets, linha do tempo do boot, câmeras e layout da cena
+├── data/     perfil, revisões dos assets e metadados dos lightmaps (gerados pelo pipeline)
+├── i18n/     dicionários pt-BR/en e tradutor
+├── hooks/    estado da experiência: boot, foco da câmera, movimento reduzido, DPR adaptativo
+├── lib/      código sem UI: loader KTX2 compartilhado, registro de lightmaps, GitHub, áudio, WebGL
+├── scene/    grafo R3F: modelos, cenário, iluminação, efeitos, câmera, pós-processamento
+├── terminal/ terminal do CRT: registro de comandos, estado, renderização em canvas
+├── ui/       overlays HTML: navegação, painel de foco, carregamento, fallback, resumo acessível
+└── styles/   CSS por componente
+```
+
+Fluxo dos assets: **pipeline offline** (`scripts/`) → arquivos versionados em `public/` + hashes em `src/data/assetRevisions.json` → URLs em `src/config/assets.js` → **cena** (`src/scene/`). Detalhes em [docs/architecture.md](docs/architecture.md).
 
 ## Executar localmente
 
-```bash
-npm install
-npm run dev
-```
-
-Build de produção: `npm run build`; preview do build: `npm run preview`.
-
-## Deploy no GitHub Pages
-
-O workflow `.github/workflows/deploy.yml` publica o site automaticamente no GitHub Pages a cada push para `main` (ou manualmente pela aba Actions). O endereço do projeto é https://joaoramos-dev.github.io/Portfolio/.
-
-No GitHub, confirme em **Settings → Pages** que a origem está configurada como **GitHub Actions**. O build define a base `/Portfolio/` para que os arquivos da aplicação e modelos GLB funcionem no caminho do Pages.
-
-## Modelos 3D
-
-Os modelos GLB usados pelo site estão versionados em `public/models/`. A cena web carrega `desk_room_web.glb`, uma cópia otimizada de `desk_room_fixed.glb` com texturas limitadas a 1024 px; os GLBs originais permanecem preservados. A foto em `assets/family-photo.jpg` substitui a imagem do porta-retrato na mesa. Para recriar a variante web, instale Pillow no Python e execute:
-
-```powershell
-py -m pip install Pillow
-py scripts\optimize_glb_for_web.py public\models\desk_room_fixed.glb public\models\desk_room_web.glb --max-dimension 1024 --jpeg-quality 88 --photo-image assets\family-photo.jpg
-```
-
-### Versão entregue ao navegador
-
-O site carrega as cópias em `public/models/web/`, geradas a partir dos GLBs acima com:
+Requer Node 26 LTS (`.nvmrc`; mínimo 22.12).
 
 ```bash
-npm run optimize:models
+npm ci
+npm run dev        # servidor de desenvolvimento
+npm run build      # build de produção em dist/
+npm run preview    # serve o build
+npm run lint       # ESLint
+npm test           # testes unitários (Vitest)
+npm run test:e2e   # testes end-to-end (Playwright)
 ```
 
-O script (`scripts/optimize_models.mjs`) recodifica as texturas em WebP (qualidade 90, mesma resolução, alfa sem perda) e comprime a geometria com meshopt sem quantização, sem decimação e sem mesclar nós — os nomes de nós/materiais usados pelo código e a geometria permanecem idênticos. Resultado: ~8,8 MB → ~4,2 MB. Ao alterar um modelo de origem, rode o script novamente e atualize o `rev=` das URLs em `src/components/DeskScene.jsx` e `index.html`.
+O site usa os assets já versionados em `public/`; o pipeline abaixo só é necessário para alterá-los.
 
-O script não altera a entrada e recusa sobrescrever a saída existente sem `--force`. O script `scripts/repair_office_model.py` atualiza a sala a partir do arquivo Blender de origem, adicionando flores ao cacto, ajustando as normais da mesa e corrigindo materiais e transparência.
+## Pipeline de assets
 
-O arquivo `.blend` de origem não está incluído neste repositório. Para executar o script, configure `OFFICE_ASSETS_BLEND` com o caminho local para esse arquivo e use Blender 5.2 ou posterior:
+1. A sala é corrigida no Blender a partir de um pacote de terceiros e reduzida para web.
+2. `npm run bake:lightmap` faz o bake no Cycles (Blender headless) dos atlas da sala e da luminária.
+3. `npm run assets:lightmap` copia a UV do lightmap para os modelos, codifica os lightmaps em KTX2 e gera os GLBs web (KTX2 + meshopt).
+4. `npm run bake:wall` e `npm run encode:textures` geram as texturas da parede e do piso.
+5. `npm run check:ktx2` confere o PSNR de cada textura; os hashes de cache são atualizados automaticamente.
 
-```powershell
-$env:OFFICE_ASSETS_BLEND = "C:\caminho\para\OfficeAssets_free.blend"
-blender --background $env:OFFICE_ASSETS_BLEND --python scripts\repair_office_model.py -- --blend-output "$env:TEMP\OfficeAssets_portfolio.blend" --glb-output public\models\desk_room_fixed.glb
-```
+Os scripts recusam entradas desatualizadas (bake e modelos divergentes, bake rápido). As pastas `bake/` e `artifacts/` e as fontes da sala derivadas do pacote de terceiros **não são versionadas**.
 
-A textura Wood Table 001, do Poly Haven, está disponível sob licença CC0: https://polyhaven.com/a/wood_table_001 · https://polyhaven.com/license
+Diagrama e tabela por script: [scripts/README.md](scripts/README.md). Parâmetros de codificação e como refazer cada etapa: [docs/asset-pipeline.md](docs/asset-pipeline.md).
 
-## Interação
+## Performance
 
-A câmera inicial e a iluminação estão em `src/components/DeskScene.jsx`. Clique no CRT, no mural ou na fotografia para aproximar a câmera; use “Voltar à mesa” ou `Esc` para retornar. A cena não possui rotação livre.
+| Métrica | Antes | Depois |
+| --- | --- | --- |
+| Memória de textura na GPU | ~180 MB | ~30 MB |
+| GLB da sala | 12,6 MB | ~6,3 MB |
+| Tamanho de `dist/` | 49 MB | ~13 MB |
+| Luzes em tempo real | 6 | 1 |
 
-A iluminação animada é criada no Three.js; o GLB não contém as luzes da cena. A lâmpada inclui bulbo de vidro, soquete e filamento. O monitor não recebe sombras para evitar artefatos na carcaça.
+Como: KTX2 (ETC1S/UASTC) em vez de JPEG/PNG, meshopt sem perda, lightmaps no lugar das luzes dinâmicas, modelos pré-carregados no HTML e DPR adaptativo. Ver [docs/asset-pipeline.md](docs/asset-pipeline.md).
+
+## Deploy e automação
+
+| Workflow | Gatilho | O que faz |
+| --- | --- | --- |
+| [`deploy.yml`](.github/workflows/deploy.yml) | push em `main`, manual | build com base `/Portfolio/` e publicação no GitHub Pages |
+| [`ci.yml`](.github/workflows/ci.yml) | pull requests, push fora de `main` | lint, formatação, testes unitários, build e testes e2e |
+| [`sync-projects.yml`](.github/workflows/sync-projects.yml) | diário (03:17 UTC), manual | atualiza `public/data/projects.json`; dispara o deploy só se houve mudança |
+| [Dependabot](.github/dependabot.yml) | semanal | dependências npm (three e `@react-three/*` agrupados) e GitHub Actions |
+
+## Licença e créditos
+
+- **Código** (`src/`, `scripts/`, configuração): [MIT](LICENSE).
+- **Conteúdo pessoal** (fotografia, textos de apresentação, dados de contato): todos os direitos reservados.
+- **Sala de escritório**: derivada do pacote de terceiros `OfficeAssets_free`, usada apenas para exibição no site; os arquivos de origem não são distribuídos.
+- **Textura Wood Table 001**: [Poly Haven](https://polyhaven.com/a/wood_table_001), [CC0](https://polyhaven.com/license).
+- **Transcoder Basis** (`public/basis/`): Apache-2.0, distribuído com o three.js.
+
+## Autor
+
+**João Ramos** — [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Site](https://joaoramos-dev.github.io/Portfolio/)
