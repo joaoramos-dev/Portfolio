@@ -6,11 +6,9 @@ dist/
 .edge-*/
 .tools/
 
-# Generated previews and QA artifacts
+# Generated previews and QA artifacts (ad-hoc renders/screenshots at the repo root)
 artifacts/
-capture*.png
-material-review.png
-portfolio-review.png
+/*.png
 
 # Python cache
 __pycache__/
@@ -27,3 +25,23 @@ __pycache__/
 .idea/
 .DS_Store
 Thumbs.db
+
+# Lightmap bake intermediates (regenerate with scripts/blender/bake_lightmap.py)
+bake/
+
+# Local tool caches, Blender autosaves and temp files
+.impeccable/
+.blender-tmp/
+*.blend1
+
+# Room sources derived from a third-party pack (OfficeAssets_free) whose
+# redistribution licence is unknown: kept locally, never versioned. The mural
+# .blend embeds that room as reference (regenerate: create_mural_case_props.py).
+/assets/source/models/desk_room_fixed.glb
+/assets/source/models/desk_room_web.glb
+/assets/source/blender/mural_case_props.blend
+
+# Test output (Vitest coverage, Playwright reports and traces)
+coverage/
+playwright-report/
+test-results/

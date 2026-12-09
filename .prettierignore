@@ -1,0 +1,26 @@
+# Build output and dependencies
+dist/
+node_modules/
+coverage/
+playwright-report/
+test-results/
+
+# Generated / binary-heavy asset pipelines
+bake/
+artifacts/
+assets/
+public/
+.tools/
+.edge-*/
+.impeccable/
+.blender-tmp/
+
+# Generated data (written by scripts/; keep byte-for-byte as the generators emit it)
+src/data/*.json
+package-lock.json
+
+# Prose is edited by hand
+*.md
+
+# CI workflows are maintained separately
+.github/

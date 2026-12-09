@@ -4,19 +4,38 @@
     <meta charset="UTF-8" />
     <meta name="viewport" content="width=device-width, initial-scale=1.0" />
     <meta name="theme-color" content="#11100e" />
+    <!-- Static pt-BR defaults; App.jsx swaps title/description for English visitors (src/i18n). -->
+    <title>João Ramos — Engenheiro de Software | Portfólio</title>
     <meta name="description" content="Um portfólio interativo em 3D — um espaço para explorar trabalho, projetos e ideias." />
-    <title>Portfólio</title>
-    <!-- Start the 3D model downloads in parallel with the JS bundle. Keep in sync with DeskScene.jsx. -->
-    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/desk_room_web.glb?rev=web-opt-20261208-1" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/crt_alinhado.glb?rev=web-opt-20261208-1" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/mural_case_props.glb?rev=web-opt-20261208-1" />
-    <link rel="preload" as="fetch" type="model/gltf-binary" crossorigin href="%BASE_URL%models/web/desk_lamp_realistic.glb?rev=web-opt-20261208-1" />
-    <link rel="preconnect" href="https://fonts.googleapis.com" />
-    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
-    <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=DM+Sans:wght@400;500;600;700&family=Playfair+Display:wght@500;600&display=swap" rel="stylesheet" />
+    <link rel="canonical" href="https://joaoramos-dev.github.io/Portfolio/" />
+    <meta property="og:type" content="website" />
+    <meta property="og:url" content="https://joaoramos-dev.github.io/Portfolio/" />
+    <meta property="og:title" content="João Ramos — Engenheiro de Software | Portfólio" />
+    <meta property="og:description" content="Um portfólio interativo em 3D — um espaço para explorar trabalho, projetos e ideias." />
+    <meta property="og:locale" content="pt_BR" />
+    <meta property="og:locale:alternate" content="en_US" />
+    <meta name="twitter:card" content="summary" />
+    <meta name="twitter:title" content="João Ramos — Engenheiro de Software | Portfólio" />
+    <meta name="twitter:description" content="Um portfólio interativo em 3D — um espaço para explorar trabalho, projetos e ideias." />
+    <!-- Preload links for the 3D models and the JSON-LD Person are injected by vite.config.js (htmlHeadPlugin). -->
+    <!-- Web fonts are self-hosted (@fontsource, imported in src/main.jsx): no third-party requests. -->
   </head>
   <body>
-    <div id="root"></div>
+    <div id="root">
+      <!-- prettier-ignore -->
+      <noscript>
+        <div style="max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #e9dfd2; font: 14px/1.6 'DM Sans', sans-serif;">
+          <h1 style="margin: 0; font: 600 26px/1.2 'Playfair Display', Georgia, serif;">João Ramos</h1>
+          <p style="margin: 4px 0 16px; color: #e3b17b;">Engenheiro de Software · Software Engineer</p>
+          <p>Este portfólio interativo em 3D precisa de JavaScript. / This interactive 3D portfolio requires JavaScript.</p>
+          <p>
+            <a href="https://github.com/joaoramos-dev" style="color: #e3b17b;">GitHub</a> ·
+            <a href="https://linkedin.com/in/joaoramos-dev" style="color: #e3b17b;">LinkedIn</a> ·
+            <a href="mailto:j.cunharamos@gmail.com" style="color: #e3b17b;">j.cunharamos@gmail.com</a>
+          </p>
+        </div>
+      </noscript>
+    </div>
     <script type="module" src="/src/main.jsx"></script>
   </body>
 </html>

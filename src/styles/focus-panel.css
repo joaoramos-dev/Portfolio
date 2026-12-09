@@ -1,0 +1,95 @@
+/* Focus panel */
+
+.focus-panel {
+  position: absolute;
+  left: clamp(18px, 4vw, 64px);
+  bottom: clamp(18px, 5vh, 54px);
+  z-index: 5;
+  width: min(370px, calc(100vw - 36px));
+  padding: 18px 20px;
+  border: 1px solid rgba(211, 153, 90, 0.27);
+  border-left: 2px solid #c77e3c;
+  background: linear-gradient(115deg, rgba(14, 10, 8, 0.92), rgba(14, 10, 8, 0.72));
+  color: #e9dfd2;
+  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32);
+  backdrop-filter: blur(8px);
+  animation: focus-arrive 0.28s ease-out both;
+}
+
+.focus-kicker {
+  color: #c58b59;
+  font:
+    9px 'DM Mono',
+    monospace;
+  letter-spacing: 0.16em;
+}
+
+.focus-panel h2 {
+  margin: 7px 0 6px;
+  font-size: 17px;
+  font-weight: 500;
+  letter-spacing: 0.015em;
+}
+
+.focus-panel p {
+  margin: 0;
+  color: #c4b9ab;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.focus-panel button {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  margin-top: 14px;
+  padding: 0;
+  border: 0;
+  background: none;
+  color: #e3b17b;
+  font:
+    11px 'DM Sans',
+    sans-serif;
+  cursor: pointer;
+}
+
+.focus-panel kbd {
+  padding: 2px 5px;
+  border: 1px solid rgba(226, 203, 175, 0.22);
+  border-radius: 2px;
+  color: #9f9384;
+  font:
+    9px 'DM Mono',
+    monospace;
+}
+
+@keyframes focus-arrive {
+  from {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+  to {
+    opacity: 1;
+    transform: translateY(0);
+  }
+}
+
+@media (max-width: 600px) {
+  .focus-panel {
+    bottom: 16px;
+    padding: 14px 16px;
+  }
+
+  .focus-panel h2 {
+    font-size: 15px;
+  }
+
+  .focus-panel p {
+    font-size: 11px;
+  }
+}
+
+.focus-panel button:focus-visible {
+  outline: 1px solid #e3b17b;
+  outline-offset: 3px;
+}

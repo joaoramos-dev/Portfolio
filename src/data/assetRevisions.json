@@ -1,0 +1,17 @@
+{
+  "models/web/crt_alinhado.glb": "457b72ef14",
+  "models/web/desk_lamp_realistic.glb": "756099593d",
+  "models/web/desk_room_web.glb": "cc503787f7",
+  "models/web/mural_case_props.glb": "8b1e2aa02e",
+  "textures/backdrop_wall/wall_albedo.ktx2": "4494b3af85",
+  "textures/backdrop_wall/wall_normal.ktx2": "31149c2786",
+  "textures/backdrop_wall/wall_roughness.ktx2": "7ad566e02c",
+  "textures/backdrop_wall/wall_window_shadow.ktx2": "01b42e8ab9",
+  "textures/lightmap/lightmap_backdrop.ktx2": "b17f3ccf33",
+  "textures/lightmap/lightmap_backdrop_lamp.ktx2": "86db82997b",
+  "textures/lightmap/lightmap_props.ktx2": "b916fac298",
+  "textures/lightmap/lightmap_props_lamp.ktx2": "ce7012fa1a",
+  "textures/wood_table_001/wood_table_001_diff_1k.ktx2": "6941a98ba9",
+  "textures/wood_table_001/wood_table_001_nor_gl_1k.ktx2": "d2b088db08",
+  "textures/wood_table_001/wood_table_001_rough_1k.ktx2": "a41a3570b0"
+}

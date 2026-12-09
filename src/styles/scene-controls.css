@@ -1,0 +1,113 @@
+/* Keyboard navigation, sound switch and screen-reader summary (src/ui). The navigation and
+   the summary are visually hidden until they contain keyboard focus (see base.css). */
+
+.scene-nav {
+  position: absolute;
+  top: clamp(14px, 3vh, 28px);
+  left: clamp(18px, 4vw, 64px);
+  z-index: 7;
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+  max-width: calc(100vw - 36px);
+  padding: 8px;
+  border: 1px solid rgba(211, 153, 90, 0.27);
+  border-left: 2px solid #c77e3c;
+  background: rgba(14, 10, 8, 0.92);
+}
+
+.scene-nav button {
+  padding: 6px 10px;
+  border: 1px solid rgba(226, 203, 175, 0.22);
+  background: none;
+  color: #e3b17b;
+  font:
+    11px 'DM Sans',
+    sans-serif;
+  cursor: pointer;
+}
+
+.scene-nav button[aria-current='true'] {
+  border-color: #c77e3c;
+  color: #f2cfa6;
+}
+
+.scene-nav button:disabled {
+  color: #6f665b;
+  cursor: default;
+}
+
+.scene-nav button:focus-visible,
+.sound-toggle:focus-visible,
+.sr-summary a:focus-visible {
+  outline: 1px solid #e3b17b;
+  outline-offset: 2px;
+}
+
+.sound-toggle {
+  position: absolute;
+  top: clamp(14px, 3vh, 28px);
+  right: clamp(18px, 4vw, 64px);
+  z-index: 5;
+  padding: 4px 8px;
+  border: 1px solid rgba(226, 203, 175, 0.18);
+  background: rgba(14, 10, 8, 0.4);
+  color: #9f9384;
+  font:
+    9px 'DM Mono',
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  cursor: pointer;
+}
+
+.sound-toggle:hover {
+  color: #e3b17b;
+}
+
+.sr-summary {
+  position: absolute;
+  top: clamp(52px, 9vh, 72px);
+  right: clamp(18px, 4vw, 64px);
+  z-index: 7;
+  width: min(360px, calc(100vw - 36px));
+  padding: 16px 18px;
+  border: 1px solid rgba(211, 153, 90, 0.27);
+  border-left: 2px solid #c77e3c;
+  background: rgba(14, 10, 8, 0.94);
+  color: #c4b9ab;
+  font-size: 12px;
+  line-height: 1.55;
+}
+
+.sr-summary h1 {
+  margin: 0;
+  color: #e9dfd2;
+  font:
+    600 20px/1.2 'Playfair Display',
+    Georgia,
+    serif;
+}
+
+.sr-summary h2 {
+  margin: 12px 0 4px;
+  color: #9f9384;
+  font:
+    10px 'DM Mono',
+    monospace;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+}
+
+.sr-summary p,
+.sr-summary ul {
+  margin: 4px 0 0;
+}
+
+.sr-summary ul {
+  padding-left: 16px;
+}
+
+.sr-summary a {
+  color: #e3b17b;
+}

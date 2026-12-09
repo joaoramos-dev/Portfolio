@@ -1,0 +1,924 @@
+{
+  "generated_by": "scripts/blender/bake_lightmap.py",
+  "blender": "5.2.2 LTS",
+  "quick_mode": false,
+  "atlas_size": 2048,
+  "bake_samples": 128,
+  "ao_samples": 16,
+  "ao_distance_m": 0.3,
+  "device": "GPU (HIP)",
+  "denoise": true,
+  "adaptive_sampling": true,
+  "diffuse_bounces": 3,
+  "realtime_sun_excluded": true,
+  "lamp_split": "lightmap_*_lamp = bake(lamp spotLight only, direct+indirect); lightmap_* (room) = bake(all) - lamp - realtime-sun direct. The app drives the lamp maps with the lamp state/flicker and the room maps with roomPower.",
+  "realtime_sun_note": "room lightmap = bake(all, direct+indirect) - lamp - bake(directional (3.5,3.2,3.4) 0.72 #ffbd78, direct only). Keep that directionalLight realtime WITH castShadow (its shadows, incl. ShadowSlats, are not in the lightmap); its bounce light is in the lightmap.",
+  "encoding": {
+    "type": "srgb8_scaled",
+    "file_format": "PNG, 8-bit RGB, no alpha, no gAMA/iCCP chunk",
+    "texture_colorSpace": "srgb",
+    "scale": {
+      "props": 6.6,
+      "backdrop": 3.6,
+      "props_lamp": 57,
+      "backdrop_lamp": 18
+    },
+    "decode": "E = srgb_to_linear(texel) * scale, E in three.js irradiance units (a directional light of intensity 1 at normal incidence gives E = 1).",
+    "three_js": "texture.colorSpace = THREE.SRGBColorSpace (the GPU decodes sRGB8 to linear, so the shader sees srgb_to_linear(texel)); material.lightMapIntensity = scale * roomPower.",
+    "why": "8-bit PNGs reach WebGL as 8-bit anyway (16-bit PNG gains nothing in the browser). Storing E/scale with the sRGB transfer curve spends the 256 codes perceptually: the scene is mostly dark (median E << scale), where a linear 8-bit ramp would band badly. RGBM would need a custom shader chunk; this needs none.",
+    "clipping": "scale = 99.9th percentile of E over covered texels (rounded up); brighter texels (hot spot right under the lamp) clip to scale.",
+    "stats": {
+      "props": {
+        "scale": 6.6,
+        "irradiance_max": 73.5222,
+        "irradiance_p50": 0.1653,
+        "irradiance_p99_9": 6.502,
+        "fraction_texels_clipped": 0.000859,
+        "quantization_rel_error_p50": 0.01,
+        "quantization_rel_error_p99": 0.2714
+      },
+      "backdrop": {
+        "scale": 3.6,
+        "irradiance_max": 10.6531,
+        "irradiance_p50": 0.1234,
+        "irradiance_p99_9": 3.5125,
+        "fraction_texels_clipped": 0.000428,
+        "quantization_rel_error_p50": 0.0107,
+        "quantization_rel_error_p99": 0.1671
+      },
+      "props_lamp": {
+        "scale": 57,
+        "irradiance_max": 9977.031,
+        "irradiance_p50": 0.5236,
+        "irradiance_p99_9": 56.3909,
+        "fraction_texels_clipped": 0.000994,
+        "quantization_rel_error_p50": 0.0229,
+        "quantization_rel_error_p99": 1
+      },
+      "backdrop_lamp": {
+        "scale": 18,
+        "irradiance_max": 18.9246,
+        "irradiance_p50": 0.0437,
+        "irradiance_p99_9": 17.9275,
+        "fraction_texels_clipped": 0.000926,
+        "quantization_rel_error_p50": 0.0501,
+        "quantization_rel_error_p99": 1
+      }
+    }
+  },
+  "ao_encoding": "8-bit linear grey PNG (load with NoColorSpace), 0.30 m distance, white = unoccluded.",
+  "uv": {
+    "lightmap_layer": "UV1",
+    "texcoord": "TEXCOORD_1 (Table_Rough: TEXCOORD_2)",
+    "table_special_case": "Table_Rough already uses TEXCOORD_1 for its wood material; its lightmap is TEXCOORD_2 (three.js lightMap.channel = 2)."
+  },
+  "texture_usage": {
+    "lightmap_colorSpace": "SRGBColorSpace (see encoding)",
+    "ao_colorSpace": "NoColorSpace",
+    "flipY": false,
+    "note": "Exported UVs use glTF's top-left V convention, so load the PNGs with flipY=false; the default flipY=true mirrors them vertically."
+  },
+  "light_mapping": {
+    "unit_test": "Blender 5.2 DIFFUSE bake (colour off) of a white plane: SUN 1 -> 1/pi, POINT 4*pi W @1 m -> 1/pi, SPOT 4*pi W @1 m on axis -> 1/pi, world radiance L -> L. So E(three) = pi * bake.",
+    "directional": "Blender SUN strength (W/m^2) = three.js directional intensity; direction = position -> origin",
+    "point": "Blender POINT power (W) = 4*pi * intensity (cd); decay 2 = native inverse-square; distance cutoff window (1-(d/distance)^4)^2 rebuilt from Light Path > Ray Length",
+    "spot": "Blender SPOT power (W) = 4*pi * intensity (cd) (Blender spot power is point-equivalent); spot_size = 2*angle; spot_blend = (cos(angle*(1-penumbra)) - cos(angle)) / (1 - cos(angle)) = 0.989; same distance window",
+    "ambient": "world colour #d9bd99, strength = 0.080/pi = 0.02546 (uniform; Cycles adds the occlusion three.js lacks)",
+    "environment": "drei <Environment> + Lightformers NOT baked (BAKE_ENVIRONMENT = False): keep it realtime for specular/IBL.",
+    "shadows": "Only the main directional casts shadows (as in the app, sun angle 2.0 deg). Point/spot/other directionals have use_shadow = False, mirroring castShadow={false}.",
+    "sun_lights": [
+      {
+        "position": [
+          -2,
+          4,
+          2
+        ],
+        "intensity": 0.12,
+        "blender_strength": 0.12,
+        "color": "#dfc9aa",
+        "casts_shadow": false
+      },
+      {
+        "position": [
+          3.5,
+          3.2,
+          3.4
+        ],
+        "intensity": 0.72,
+        "blender_strength": 0.72,
+        "color": "#ffbd78",
+        "casts_shadow": true
+      },
+      {
+        "position": [
+          3,
+          3,
+          -2
+        ],
+        "intensity": 0.015,
+        "blender_strength": 0.015,
+        "color": "#a39d88",
+        "casts_shadow": false
+      }
+    ],
+    "point_lights": [
+      {
+        "position": [
+          0.48,
+          1.22,
+          0.58
+        ],
+        "intensity_cd": 0.025,
+        "blender_power_w": 0.3142,
+        "distance": 0.8,
+        "color": "#74c6a2"
+      },
+      {
+        "position": [
+          0.45,
+          1.3,
+          1.15
+        ],
+        "intensity_cd": 1.6,
+        "blender_power_w": 20.1062,
+        "distance": 1.45,
+        "color": "#ffcc91"
+      }
+    ],
+    "lamp_spot": {
+      "position": [
+        0.178,
+        1.6746,
+        1.7442
+      ],
+      "target": [
+        0.15,
+        0.95,
+        1.32
+      ],
+      "intensity_cd": 24,
+      "blender_power_w": 301.593,
+      "angle_rad": 0.88,
+      "penumbra": 0.9,
+      "distance": 3.2,
+      "blender_spot_size_deg": 100.84,
+      "blender_spot_blend": 0.9893,
+      "color": "#ffb85f",
+      "casts_shadow": false
+    },
+    "bake_material_overrides": "During the bake every Principled BSDF gets Metallic=0, Transmission=0, Emission=0, Coat=0 (restored before export): a DIFFUSE bake of a metallic texel is black, which is what made the chair/table frame lightmap texels dark in v1."
+  },
+  "ao_stats": {
+    "props": {
+      "ao_min": 0,
+      "ao_mean": 0.2597,
+      "ao_max": 1
+    },
+    "backdrop": {
+      "ao_min": 0,
+      "ao_mean": 0.4321,
+      "ao_max": 1
+    }
+  },
+  "bake_seconds": {
+    "props_lightmap": 279.6,
+    "props_ao": 56.2,
+    "backdrop_lightmap": 42.6,
+    "backdrop_ao": 6.1
+  },
+  "atlas_layout": {
+    "props": [
+      {
+        "object": "Table_Rough",
+        "surface_area_m2": 5.1,
+        "tile_px": [
+          1162.9,
+          1162.2
+        ],
+        "uv_rect_norm": [
+          0.005859,
+          0.005859,
+          0.569795,
+          0.569454
+        ],
+        "texel_density_px_per_m": 511.3
+      },
+      {
+        "object": "Chair",
+        "surface_area_m2": 1.9752,
+        "tile_px": [
+          634.9,
+          634.2
+        ],
+        "uv_rect_norm": [
+          0.577607,
+          0.005859,
+          0.883717,
+          0.311635
+        ],
+        "texel_density_px_per_m": 445.8
+      },
+      {
+        "object": "Monitor",
+        "surface_area_m2": 1.388,
+        "tile_px": [
+          545.1,
+          519.1
+        ],
+        "uv_rect_norm": [
+          0.005859,
+          0.577266,
+          0.268119,
+          0.826816
+        ],
+        "texel_density_px_per_m": 444.7
+      },
+      {
+        "object": "Computer",
+        "surface_area_m2": 0.9476,
+        "tile_px": [
+          340.4,
+          340.5
+        ],
+        "uv_rect_norm": [
+          0.471215,
+          0.577266,
+          0.63354,
+          0.739608
+        ],
+        "texel_density_px_per_m": 341.5
+      },
+      {
+        "object": "PinBoard",
+        "surface_area_m2": 0.6092,
+        "tile_px": [
+          391.9,
+          380.2
+        ],
+        "uv_rect_norm": [
+          0.275931,
+          0.577266,
+          0.463402,
+          0.759024
+        ],
+        "texel_density_px_per_m": 484.4
+      },
+      {
+        "object": "Keyboard",
+        "surface_area_m2": 0.3105,
+        "tile_px": [
+          186.4,
+          186.8
+        ],
+        "uv_rect_norm": [
+          0.840652,
+          0.577266,
+          0.927785,
+          0.664548
+        ],
+        "texel_density_px_per_m": 320.5
+      },
+      {
+        "object": "Cactus",
+        "surface_area_m2": 0.1872,
+        "tile_px": [
+          195.4,
+          195.3
+        ],
+        "uv_rect_norm": [
+          0.714034,
+          0.577266,
+          0.805513,
+          0.668741
+        ],
+        "texel_density_px_per_m": 433
+      },
+      {
+        "object": "Cactus_Pot",
+        "surface_area_m2": 0.1607,
+        "tile_px": [
+          132.8,
+          135.6
+        ],
+        "uv_rect_norm": [
+          0.372209,
+          0.834629,
+          0.433168,
+          0.89695
+        ],
+        "texel_density_px_per_m": 314.9
+      },
+      {
+        "object": "MuralCard_Header",
+        "surface_area_m2": 0.1368,
+        "tile_px": [
+          140.8,
+          197.9
+        ],
+        "uv_rect_norm": [
+          0.641353,
+          0.577266,
+          0.706221,
+          0.670015
+        ],
+        "texel_density_px_per_m": 429.6
+      },
+      {
+        "object": "MuralCard_Evidence_01",
+        "surface_area_m2": 0.1228,
+        "tile_px": [
+          171.6,
+          145.9
+        ],
+        "uv_rect_norm": [
+          0.08992,
+          0.834629,
+          0.16982,
+          0.901959
+        ],
+        "texel_density_px_per_m": 428.6
+      },
+      {
+        "object": "MuralCard_Evidence_02",
+        "surface_area_m2": 0.1228,
+        "tile_px": [
+          171.6,
+          145.9
+        ],
+        "uv_rect_norm": [
+          0.177632,
+          0.834629,
+          0.257532,
+          0.901959
+        ],
+        "texel_density_px_per_m": 428.6
+      },
+      {
+        "object": "MuralCard_Evidence_03",
+        "surface_area_m2": 0.1228,
+        "tile_px": [
+          164.2,
+          152.5
+        ],
+        "uv_rect_norm": [
+          0.005859,
+          0.834629,
+          0.082107,
+          0.905205
+        ],
+        "texel_density_px_per_m": 428.7
+      },
+      {
+        "object": "Lamp_Shade.001",
+        "surface_area_m2": 0.1083,
+        "tile_px": [
+          96.8,
+          102.7
+        ],
+        "uv_rect_norm": [
+          0.440981,
+          0.834629,
+          0.484324,
+          0.880868
+        ],
+        "texel_density_px_per_m": 278.6
+      },
+      {
+        "object": "Lamp01",
+        "surface_area_m2": 0.0943,
+        "tile_px": [
+          133.5,
+          144
+        ],
+        "uv_rect_norm": [
+          0.265345,
+          0.834629,
+          0.326646,
+          0.901032
+        ],
+        "texel_density_px_per_m": 425.4
+      },
+      {
+        "object": "PhotoFrame_10x15",
+        "surface_area_m2": 0.0739,
+        "tile_px": [
+          76.9,
+          78.4
+        ],
+        "uv_rect_norm": [
+          0.642654,
+          0.834629,
+          0.676282,
+          0.869021
+        ],
+        "texel_density_px_per_m": 256.1
+      },
+      {
+        "object": "Portfolio_Coffee_Mug_Body",
+        "surface_area_m2": 0.0597,
+        "tile_px": [
+          119.9,
+          101.5
+        ],
+        "uv_rect_norm": [
+          0.492136,
+          0.834629,
+          0.546751,
+          0.880281
+        ],
+        "texel_density_px_per_m": 418.6
+      },
+      {
+        "object": "Lamp02.002",
+        "surface_area_m2": 0.0464,
+        "tile_px": [
+          69.3,
+          136.5
+        ],
+        "uv_rect_norm": [
+          0.334459,
+          0.834629,
+          0.364396,
+          0.897396
+        ],
+        "texel_density_px_per_m": 412
+      },
+      {
+        "object": "Lamp02",
+        "surface_area_m2": 0.0455,
+        "tile_px": [
+          48,
+          193.2
+        ],
+        "uv_rect_norm": [
+          0.813326,
+          0.577266,
+          0.832839,
+          0.667686
+        ],
+        "texel_density_px_per_m": 403.5
+      },
+      {
+        "object": "Cactus_Soil",
+        "surface_area_m2": 0.0339,
+        "tile_px": [
+          84.1,
+          82.3
+        ],
+        "uv_rect_norm": [
+          0.554563,
+          0.834629,
+          0.59171,
+          0.870886
+        ],
+        "texel_density_px_per_m": 408.1
+      },
+      {
+        "object": "Ashtray",
+        "surface_area_m2": 0.0311,
+        "tile_px": [
+          80.3,
+          79
+        ],
+        "uv_rect_norm": [
+          0.599523,
+          0.834629,
+          0.634841,
+          0.869273
+        ],
+        "texel_density_px_per_m": 406.2
+      },
+      {
+        "object": "Computer_Mouse",
+        "surface_area_m2": 0.0257,
+        "tile_px": [
+          72.7,
+          72.1
+        ],
+        "uv_rect_norm": [
+          0.710535,
+          0.834629,
+          0.74215,
+          0.865912
+        ],
+        "texel_density_px_per_m": 401.6
+      },
+      {
+        "object": "Lamp02.001",
+        "surface_area_m2": 0.0165,
+        "tile_px": [
+          46.2,
+          72.8
+        ],
+        "uv_rect_norm": [
+          0.684094,
+          0.834629,
+          0.702722,
+          0.866262
+        ],
+        "texel_density_px_per_m": 387.3
+      },
+      {
+        "object": "Lamp_Holder.001",
+        "surface_area_m2": 0.0129,
+        "tile_px": [
+          49.7,
+          52.9
+        ],
+        "uv_rect_norm": [
+          0.770783,
+          0.834629,
+          0.791144,
+          0.856567
+        ],
+        "texel_density_px_per_m": 381
+      },
+      {
+        "object": "CigarettePack_Blue",
+        "surface_area_m2": 0.0121,
+        "tile_px": [
+          51.3,
+          47.9
+        ],
+        "uv_rect_norm": [
+          0.798957,
+          0.834629,
+          0.820116,
+          0.854122
+        ],
+        "texel_density_px_per_m": 378.6
+      },
+      {
+        "object": "CigarettePack_Brown",
+        "surface_area_m2": 0.0121,
+        "tile_px": [
+          51.3,
+          47.9
+        ],
+        "uv_rect_norm": [
+          0.827929,
+          0.834629,
+          0.849088,
+          0.854122
+        ],
+        "texel_density_px_per_m": 378.6
+      },
+      {
+        "object": "Portfolio_Lamp_Bulb_Glass",
+        "surface_area_m2": 0.0119,
+        "tile_px": [
+          53.6,
+          45.3
+        ],
+        "uv_rect_norm": [
+          0.856901,
+          0.834629,
+          0.879154,
+          0.852839
+        ],
+        "texel_density_px_per_m": 377.9
+      },
+      {
+        "object": "Portfolio_Coffee_Mug_Coffee",
+        "surface_area_m2": 0.011,
+        "tile_px": [
+          34.6,
+          65
+        ],
+        "uv_rect_norm": [
+          0.749962,
+          0.834629,
+          0.76297,
+          0.862466
+        ],
+        "texel_density_px_per_m": 370.8
+      },
+      {
+        "object": "Ashtray_Ash",
+        "surface_area_m2": 0.0074,
+        "tile_px": [
+          39.1,
+          38.5
+        ],
+        "uv_rect_norm": [
+          0.886966,
+          0.834629,
+          0.902142,
+          0.849535
+        ],
+        "texel_density_px_per_m": 358.4
+      },
+      {
+        "object": "Portfolio_Coffee_Mug_Handle",
+        "surface_area_m2": 0.003,
+        "tile_px": [
+          24.6,
+          24.5
+        ],
+        "uv_rect_norm": [
+          0.925579,
+          0.834629,
+          0.933673,
+          0.842697
+        ],
+        "texel_density_px_per_m": 304.4
+      },
+      {
+        "object": "Cigarette_Normal",
+        "surface_area_m2": 0.0023,
+        "tile_px": [
+          24,
+          34.4
+        ],
+        "uv_rect_norm": [
+          0.909954,
+          0.834629,
+          0.917767,
+          0.847541
+        ],
+        "texel_density_px_per_m": 427.4
+      },
+      {
+        "object": "Cigarette_Stub_Straight",
+        "surface_area_m2": 0.0014,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.957111,
+          0.834629,
+          0.964923,
+          0.842441
+        ],
+        "texel_density_px_per_m": 425.6
+      },
+      {
+        "object": "Portfolio_Lamp_Bulb_Base",
+        "surface_area_m2": 0.0013,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.972736,
+          0.834629,
+          0.980548,
+          0.842441
+        ],
+        "texel_density_px_per_m": 451.1
+      },
+      {
+        "object": "Cigarette_Stub_Bent",
+        "surface_area_m2": 0.0012,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.941486,
+          0.834629,
+          0.949298,
+          0.842441
+        ],
+        "texel_density_px_per_m": 463.2
+      },
+      {
+        "object": "MuralPin_01_R",
+        "surface_area_m2": 0.0005,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.021484,
+          0.913017,
+          0.029297,
+          0.92083
+        ],
+        "texel_density_px_per_m": 740.6
+      },
+      {
+        "object": "MuralPin_02_L",
+        "surface_area_m2": 0.0005,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.037109,
+          0.913017,
+          0.044922,
+          0.92083
+        ],
+        "texel_density_px_per_m": 740.6
+      },
+      {
+        "object": "MuralPin_02_R",
+        "surface_area_m2": 0.0005,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.052734,
+          0.913017,
+          0.060547,
+          0.92083
+        ],
+        "texel_density_px_per_m": 740.6
+      },
+      {
+        "object": "MuralPin_03_L",
+        "surface_area_m2": 0.0005,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.068359,
+          0.913017,
+          0.076172,
+          0.92083
+        ],
+        "texel_density_px_per_m": 740.6
+      },
+      {
+        "object": "MuralPin_Header_L",
+        "surface_area_m2": 0.0005,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.083984,
+          0.913017,
+          0.091797,
+          0.92083
+        ],
+        "texel_density_px_per_m": 740.6
+      },
+      {
+        "object": "MuralPin_Header_R",
+        "surface_area_m2": 0.0005,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.099609,
+          0.913017,
+          0.107422,
+          0.92083
+        ],
+        "texel_density_px_per_m": 740.6
+      },
+      {
+        "object": "MuralThread_02",
+        "surface_area_m2": 0.0003,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.130859,
+          0.913017,
+          0.138672,
+          0.92083
+        ],
+        "texel_density_px_per_m": 888
+      },
+      {
+        "object": "MuralThread_01",
+        "surface_area_m2": 0.0003,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.115234,
+          0.913017,
+          0.123047,
+          0.92083
+        ],
+        "texel_density_px_per_m": 888
+      },
+      {
+        "object": "Portfolio_Lamp_Filament",
+        "surface_area_m2": 0.0001,
+        "tile_px": [
+          24,
+          24
+        ],
+        "uv_rect_norm": [
+          0.005859,
+          0.913017,
+          0.013672,
+          0.92083
+        ],
+        "texel_density_px_per_m": 1523.6
+      }
+    ],
+    "backdrop": [
+      {
+        "object": "BackdropFloor",
+        "surface_area_m2": 144,
+        "tile_px": [
+          864.2,
+          864.2
+        ],
+        "uv_rect_norm": [
+          0.51962,
+          0.005859,
+          0.937663,
+          0.423902
+        ],
+        "texel_density_px_per_m": 71.3
+      },
+      {
+        "object": "BackdropWall",
+        "surface_area_m2": 10.44,
+        "tile_px": [
+          1044.2,
+          1296.2
+        ],
+        "uv_rect_norm": [
+          0.005859,
+          0.005859,
+          0.511808,
+          0.634876
+        ],
+        "texel_density_px_per_m": 357.6
+      },
+      {
+        "object": "Baseboard_A",
+        "surface_area_m2": 2.7825,
+        "tile_px": [
+          168.9,
+          711.8
+        ],
+        "uv_rect_norm": [
+          0.005859,
+          0.642689,
+          0.08444,
+          0.986338
+        ],
+        "texel_density_px_per_m": 201.8
+      },
+      {
+        "object": "Baseboard_B",
+        "surface_area_m2": 0.4398,
+        "tile_px": [
+          25.9,
+          586.1
+        ],
+        "uv_rect_norm": [
+          0.092253,
+          0.642689,
+          0.101012,
+          0.924966
+        ],
+        "texel_density_px_per_m": 153.6
+      }
+    ]
+  },
+  "skipped": {
+    "room_hidden_proxies": [
+      "Computer",
+      "Lamp01",
+      "Lamp02",
+      "Lamp02.001",
+      "Lamp02.002",
+      "Lamp_Holder.001",
+      "Lamp_Shade.001",
+      "Monitor",
+      "Portfolio_Lamp_Bulb_Base",
+      "Portfolio_Lamp_Bulb_Glass",
+      "Portfolio_Lamp_Filament"
+    ],
+    "occluders_not_baked": [
+      "ShadowSlat_00..08",
+      "BackdropBranch",
+      "BackdropLeaf_00..12"
+    ],
+    "reason": "Room Computer/Monitor/Lamp01 duplicates are hidden proxies kept only for material lookup; slats/branch/leaves only cast shadows.",
+    "window_shadow_overlay": "The wall's wall_window_shadow.ktx2 overlay plane is NOT baked into lightmap_backdrop: it stays a separate blended plane in the app, so baking it as well would darken the blind pattern twice. The slat occluders (ShadowSlats, lit by the shadow-casting directional light) ARE baked, exactly like the app's realtime shadow map."
+  },
+  "outputs": {
+    "models": [
+      "bake/models/desk_room_lightmap.glb",
+      "bake/models/crt_lightmap.glb",
+      "bake/models/lamp_lightmap.glb",
+      "bake/models/mural_case_props_lightmap.glb",
+      "bake/models/backdrop_lightmap.glb"
+    ],
+    "textures": [
+      "bake/textures/lightmap_props.png",
+      "bake/textures/lightmap_backdrop.png",
+      "bake/textures/lightmap_props_lamp.png",
+      "bake/textures/lightmap_backdrop_lamp.png",
+      "bake/textures/ao_props.png",
+      "bake/textures/ao_backdrop.png"
+    ]
+  }
+}
