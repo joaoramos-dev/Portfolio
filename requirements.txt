@@ -1,0 +1,3 @@
+# Python dependencies of scripts/assets/optimize_glb_for_web.py (the Blender scripts use
+# Blender's bundled Python and need nothing extra).
+Pillow>=10

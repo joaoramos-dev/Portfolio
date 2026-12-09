@@ -1,0 +1,29 @@
+# Normalize text files to LF in the repository and in the working copy.
+* text=auto eol=lf
+
+# Binary assets
+*.glb binary
+*.ktx binary
+*.ktx2 binary
+*.blend binary -diff
+*.png binary
+*.jpg binary
+*.jpeg binary
+*.webp binary
+*.gif binary
+*.ico binary
+*.exr binary
+*.hdr binary
+*.bin binary
+*.mp4 binary
+*.webm binary
+*.woff binary
+*.woff2 binary
+*.ttf binary
+*.wasm binary
+*.pdf binary
+*.zip binary
+
+# GitHub language statistics
+public/basis/** linguist-vendored
+src/data/*.json linguist-generated
