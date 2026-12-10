@@ -66,15 +66,6 @@ export const CAMERA_TWEEN = { duration: 1.9, ease: 'power3.inOut' }
 /** Hotspots stay disabled until the camera tween has settled (tween + a short margin). */
 export const CAMERA_SETTLE_MS = CAMERA_TWEEN.duration * 1000 + 150
 
-// --- Interaction --------------------------------------------------------------------------
-
-/** Invisible boxes that make the focusable objects clickable from the overview. */
-export const HOTSPOTS = [
-  { focus: 'computer', position: [0.08, 1.12, 0.476], size: [0.7, 0.74, 0.72] },
-  { focus: 'mural', position: shiftX([-0.12, 1.31, 1.38]), size: [0.09, 0.62, 0.82] },
-  { focus: 'photo', position: [-0.03, 0.82, 1.12], size: [0.24, 0.27, 0.14] },
-]
-
 // --- Effects ------------------------------------------------------------------------------
 
 /** Raymarched smoke plumes: the cigarette in the ashtray and the coffee mug. */

@@ -1,5 +1,4 @@
 import { useMemo } from 'react'
-import { HOTSPOTS } from '../../config/scene.js'
 import Hotspot from '../interaction/Hotspot.jsx'
 import MonitorScreen from '../../terminal/MonitorScreen.jsx'
 import { useCrtModel } from './useCrtModel.js'
@@ -17,7 +16,7 @@ useCrtModel.preload()
 useMuralPropsModel.preload()
 useLampModel.preload()
 
-/** Objects highlighted when hovering each focus hotspot. */
+/** Meshes of each focusable object: highlighted on hover and hit-tested by its hotspot. */
 function getFocusTargets(room, crt) {
   const meshesOf = (root) => {
     const meshes = []
@@ -29,7 +28,7 @@ function getFocusTargets(room, crt) {
   return {
     computer: ['Monitor', 'Computer'].flatMap((name) => meshesOf(crt.getObjectByName(name))),
     mural: meshesOf(room.getObjectByName('PinBoard')),
-    photo: room.getObjectByName('PhotoFrame_10x15'),
+    photo: meshesOf(room.getObjectByName('PhotoFrame_10x15')),
   }
 }
 
@@ -52,8 +51,8 @@ export default function AssetModel({ onLoaded }) {
       <MonitorScreen geometry={screenGeometry} />
       <primitive object={lamp} />
       <primitive object={mural} />
-      {HOTSPOTS.map((hotspot) => (
-        <Hotspot key={hotspot.focus} {...hotspot} />
+      {Object.entries(focusTargets).map(([focus, targets]) => (
+        <Hotspot key={focus} focus={focus} targets={targets} />
       ))}
     </>
   )
