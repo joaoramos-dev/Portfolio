@@ -96,6 +96,56 @@ test.describe('keyboard access to the terminal', () => {
   })
 })
 
+test.describe('mural scroll-through', () => {
+  test.use({ locale: 'en-US', reducedMotion: 'reduce' })
+
+  test('scroll and keys move paper by paper, then loop through the board', async ({ page }) => {
+    const problems = watchPage(page)
+    await page.goto('/')
+    await expect(loadingOverlay(page)).toHaveCount(0, { timeout: 150_000 })
+    await expectLiteNotice(page)
+
+    // The scene nav is visually hidden until it holds keyboard focus.
+    const muralButton = page.getByRole('button', { name: 'Board: about me' })
+    await expect(muralButton).toBeEnabled()
+    await muralButton.focus()
+    await page.keyboard.press('Enter')
+    const panel = page.locator('.focus-panel')
+    const heading = panel.getByRole('heading', { level: 2 })
+    await expect(heading).toHaveText('About me & skills')
+    await expect(panel.locator('.mural-hint')).toContainText('Scroll to investigate')
+
+    await page.mouse.move(640, 360)
+    await page.mouse.wheel(0, 120)
+    await expect(heading).toHaveText('Case file')
+    await expect(panel).toContainText('01 / 10')
+    await expect(panel.locator('.mural-hint')).toHaveCount(0)
+
+    await page.keyboard.press('ArrowDown')
+    await expect(heading).toHaveText('Origin: Teresópolis')
+    await page.keyboard.press('End')
+    await expect(heading).toHaveText('Modus operandi')
+    await expect(panel).toContainText('10 / 10')
+    // After the last paper comes the whole board, then the first paper again.
+    await page.keyboard.press('ArrowDown')
+    await expect(heading).toHaveText('About me & skills')
+    await page.keyboard.press('ArrowDown')
+    await expect(heading).toHaveText('Case file')
+    await page.keyboard.press('ArrowUp')
+    await expect(heading).toHaveText('About me & skills')
+
+    await panel.getByRole('button', { name: 'Paper 9 of 10: AI & Agents' }).click()
+    await expect(heading).toHaveText('AI & Agents')
+
+    await page.keyboard.press('Escape')
+    await expect(panel).toHaveCount(0)
+    // The papers' text is also in the DOM, for screen readers and crawlers.
+    await expect(page.locator('.sr-summary')).toContainText('Evidence #1')
+    await expect(page.locator('.sr-summary')).toContainText('MCP · LangChain/LangGraph')
+    expect(problems).toEqual([])
+  })
+})
+
 test.describe('without WebGL @no-webgl', () => {
   test.use({ locale: 'en-US' })
 

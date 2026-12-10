@@ -96,52 +96,116 @@ export default {
       linesAdded: 'Linhas adicionadas',
     },
   },
-  // Text painted on the mural case cards (src/scene/textures/caseCards.js).
-  caseCards: {
-    header: {
-      byline: 'JOÃO RAMOS  /  ENGENHEIRO DE SOFTWARE',
-      title: 'DO LEGADO À ESCALA',
-      stamp: 'ALTERDATA · DESDE 05/2025',
-    },
-    secureApps: {
-      title: 'APLICAÇÕES SEGURAS',
-      subtitle: 'Interfaces, APIs e acesso confiável',
-      flow: [
-        ['WEB', 'React · Next.js'],
-        ['API', 'Node · Python'],
-        ['ACESSO', 'JWT · Keycloak'],
-      ],
-      stack: 'TypeScript · REST · roles',
-      testing: ['TESTES AUTOMATIZADOS', 'pytest · integração · Playwright'],
-      note: 'Cabeçalhos de segurança no frontend',
-      footer: ['ALTERDATA · ENGENHEIRO DE SOFTWARE', 'Desde 05/2025'],
-    },
-    dataMigration: {
-      title: 'MIGRAÇÃO & DADOS',
-      subtitle: 'Conversões confiáveis, do legado ao destino',
-      metric: '>1 MILHÃO',
-      metricDetail: 'DE ARQUIVOS  →  ~5 MIN',
-      context: 'eSocial · Delphi Tokyo → Python · de horas/dias',
-      flow: [
-        ['COLETOR', 'Python'],
-        ['PACOTES', 'internos'],
-        ['FARM', 'agentes'],
-        ['CARGA', 'validada'],
-      ],
-      stack: ['PostgreSQL · SQL Server', 'Firebird · SQLite · ETL', 'Arquitetura com tech lead'],
-      footer: ['Especialista em Migração de Dados', '08/2023 – 07/2025'],
-    },
-    aiCloud: {
-      title: 'IA, CLOUD & MENTORIA',
-      subtitle: 'IA e infraestrutura a serviço do negócio',
-      flow: [
-        ['FOLHA', 'rubricas'],
-        ['MATCHING', 'IA + contexto'],
-        ['DESTINO', 'PostgreSQL'],
-      ],
-      pipeline: ['Rubricas e eventos → PostgreSQL', 'Python · APIs de LLM · MCP eSocial'],
-      infrastructure: ['Docker · CI/CD · Google Cloud', 'Fly.io · Grafana · Datadog · Git'],
-      footer: ['Projeto MCP eSocial · código aberto', 'Mentoria técnica · Alterdata Labs'],
+  // The mural dossier: UI around the scroll-through and the text painted on each paper
+  // (layout in src/data/mural.json, painting in src/scene/textures/muralPapers.js).
+  mural: {
+    hint: 'Role para investigar',
+    hintKeys: '↑ ↓ ou deslize',
+    board: 'Quadro inteiro',
+    counter: '{current} / {total}',
+    step: 'Papel {current} de {total}: {label}',
+    rail: 'Papéis do mural',
+    papers: {
+      case: {
+        label: 'Ficha do caso',
+        kicker: 'ARQUIVO Nº 0001',
+        title: 'JOÃO PEDRO DA CUNHA RAMOS',
+        fields: [
+          ['OCUPAÇÃO', 'Engenheiro de Software · Alterdata'],
+          ['ORIGEM', 'Teresópolis, RJ, Brasil'],
+          ['IDIOMAS', 'Português (nativo) · Inglês (avançado)'],
+          ['PROCURA', 'Software Engineer · Full Stack · Backend .NET · AI Engineer'],
+        ],
+        stamp: 'CASO EM ABERTO',
+      },
+      origin: {
+        label: 'Origem: Teresópolis',
+        caption: 'Dedo de Deus · Teresópolis, RJ',
+      },
+      motive: {
+        label: 'Motivo',
+        kicker: 'MOTIVO',
+        title: 'Tecnologia para tornar a vida das pessoas mais leve',
+        timeline: [
+          ['INFÂNCIA', 'Tomb Raider, Quake e manutenção de PCs com o pai'],
+          ['ENFERMAGEM', 'Queria ajudar pessoas; já era quem resolvia a tecnologia de todos'],
+          ['PANDEMIA', 'Eletrônica e edição de vídeo'],
+          ['ALTERDATA', 'Suporte e o primeiro banco de dados: amor à primeira consulta'],
+          ['HOJE', 'Engenheiro de Software'],
+        ],
+      },
+      witnesses: {
+        label: 'Testemunhas',
+        kicker: 'TESTEMUNHAS',
+        notes: ['colaborativo', 'comunicativo', 'ensina e documenta', 'prestativo', 'proativo', 'curioso', 'enxerga o cliente'],
+        aside: 'No dia a dia, leve e bem-humorado.',
+      },
+      evidence: {
+        label: 'Prova nº 1',
+        kicker: 'PROVA Nº 1',
+        metric: '>1 MILHÃO',
+        metricDetail: 'de arquivos em ~5 min',
+        lines: [
+          'Migração eSocial: o coletor em Python substituiu o processo em Delphi, que levava horas ou dias.',
+          'PostgreSQL · SQL Server · Firebird · ETL',
+        ],
+        source: 'Especialista em Migração de Dados · Alterdata · 2023 a 2025',
+      },
+      backend: {
+        label: 'Backend & APIs',
+        kicker: 'FICHA TÉCNICA',
+        title: 'BACKEND & APIs',
+        groups: [
+          ['LINGUAGENS', 'C#/.NET · Python · Node.js'],
+          ['FRAMEWORKS', 'ASP.NET Core · EF Core · FastAPI · Django · NestJS'],
+          ['APIs', 'REST · OpenAPI/Swagger'],
+          ['ACESSO', 'JWT · OAuth 2.0 · Keycloak'],
+          ['ARQUITETURA', 'Clean Architecture · SOLID'],
+        ],
+      },
+      frontend: {
+        label: 'Frontend & 3D',
+        kicker: 'FICHA TÉCNICA',
+        title: 'FRONTEND & 3D',
+        groups: [
+          ['WEB', 'React · Next.js · TypeScript · Tailwind CSS'],
+          ['3D', 'Three.js · WebGL · React Three Fiber'],
+          ['ASSETS', 'Blender + Python · GLB · KTX2'],
+        ],
+        stamp: 'ESTE QUARTO É A PROVA',
+      },
+      data: {
+        label: 'Dados & ML',
+        kicker: 'FICHA TÉCNICA',
+        title: 'DADOS & ML',
+        groups: [
+          ['SQL', 'SQL avançado · PostgreSQL'],
+          ['ETL', 'Conversão e migração de bases · validação'],
+          ['ANÁLISE', 'pandas · scikit-learn'],
+        ],
+      },
+      ai: {
+        label: 'IA & Agentes',
+        kicker: 'FICHA TÉCNICA',
+        title: 'IA & AGENTES',
+        groups: [
+          ['MODELOS', 'Claude/Anthropic API · OpenAI · Ollama'],
+          ['AGENTES', 'MCP · LangChain/LangGraph'],
+          ['RECUPERAÇÃO', 'RAG · chunking · reranking'],
+          ['AUTOMAÇÃO', 'n8n'],
+        ],
+        note: 'Projeto MCP eSocial · código aberto',
+      },
+      method: {
+        label: 'Modus operandi',
+        kicker: 'MODUS OPERANDI',
+        groups: [
+          ['ENTREGA', 'Docker · GitHub Actions · GCP · AWS'],
+          ['QUALIDADE', 'Playwright · pytest · Vitest'],
+          ['TIME', 'Scrum · squads · mentoria de colegas e QA'],
+        ],
+        footer: 'Próximo passo: o porta-retratos tem o contato.',
+      },
     },
   },
 }

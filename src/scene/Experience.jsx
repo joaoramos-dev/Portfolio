@@ -5,6 +5,8 @@ import { CAMERA_CLIP, CAMERA_FOV, CAMERA_VIEWS } from '../config/scene.js'
 import { useAdaptiveDpr } from '../hooks/useAdaptiveDpr.js'
 import { useBootSequence } from '../hooks/useBootSequence.js'
 import { useFocusController } from '../hooks/useFocusController.js'
+import { useMuralSteps } from '../hooks/useMuralSteps.js'
+import MURAL from '../data/mural.json'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
 import { useScenePartsLoaded } from '../hooks/useScenePartsLoaded.js'
 import { useSoundPreference } from '../hooks/useSoundPreference.js'
@@ -39,6 +41,7 @@ export default function Experience({ onContextLost, lite = false }) {
   // rendering, since every software-rendered frame is expensive.
   const reducedMotion = useReducedMotion() || lite
   const { focus, changeFocus, hovered, hover, cameraMoving } = useFocusController(reducedMotion)
+  const { muralStep, goToMuralStep, muralMoving } = useMuralSteps({ focus, cameraMoving, count: MURAL.papers.length, reducedMotion })
   const { ready: sceneReady, loaded } = useScenePartsLoaded(SCENE_PARTS)
   const [soundEnabled, toggleSound] = useSoundPreference()
   const { bootStep, clockStart } = useBootSequence({ sceneReady, reducedMotion, soundEnabled })
@@ -81,6 +84,7 @@ export default function Experience({ onContextLost, lite = false }) {
       hovered,
       hover,
       interactionsEnabled: sceneReady && !cameraMoving && focus === 'overview',
+      cameraMoving,
       sceneReady,
       bootStep,
       bootClockStart: clockStart,
@@ -89,8 +93,26 @@ export default function Experience({ onContextLost, lite = false }) {
       lowQuality: quality.lowQuality,
       lite,
       terminalPointer,
+      muralStep,
+      goToMuralStep,
+      muralMoving,
     }),
-    [focus, changeFocus, hovered, hover, cameraMoving, sceneReady, bootStep, clockStart, reducedMotion, quality.lowQuality, lite],
+    [
+      focus,
+      changeFocus,
+      hovered,
+      hover,
+      cameraMoving,
+      sceneReady,
+      bootStep,
+      clockStart,
+      reducedMotion,
+      quality.lowQuality,
+      lite,
+      muralStep,
+      goToMuralStep,
+      muralMoving,
+    ],
   )
 
   return (

@@ -26,12 +26,16 @@ const LAMP_SCALE = { props: LIGHTMAP_SCALE.propsLamp, backdrop: LIGHTMAP_SCALE.b
 // Every lightmapped material and its full (room power 1) intensity.
 const roomLitMaterials = new Map()
 
-/** Applies the room + lamp atlases of `atlas` ('props' | 'backdrop') to a material. */
+/**
+ * Applies the room + lamp atlases of `atlas` ('props' | 'backdrop') to a material.
+ * material.userData.softLightmap asks for filtered sampling (surfaces seen up close).
+ */
 export function registerLightmap(material, texture, lampTexture, atlas) {
+  const soft = Boolean(material.userData.softLightmap)
   material.lightMap = texture
   material.lightMapIntensity = LIGHTMAP_SCALE[atlas]
-  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas])
-  material.customProgramCacheKey = () => `lamp-lightmap-${atlas}`
+  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft })
+  material.customProgramCacheKey = () => `lamp-lightmap-${atlas}${soft ? '-soft' : ''}`
   material.needsUpdate = true
   roomLitMaterials.set(material, LIGHTMAP_SCALE[atlas])
 }

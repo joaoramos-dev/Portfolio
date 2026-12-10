@@ -4,7 +4,7 @@ import MonitorScreen from '../../terminal/MonitorScreen.jsx'
 import { useCrtModel } from './useCrtModel.js'
 import { useHoverHighlight } from './useHoverHighlight.js'
 import { useLampModel } from './useLampModel.js'
-import { useMuralPropsModel } from './useMuralPropsModel.js'
+import { useMuralPropsModel, useMuralStepDim } from './useMuralPropsModel.js'
 import { usePropsLightmap } from './usePropsLightmap.js'
 import { useRoomModel } from './useRoomModel.js'
 import { useShaderWarmup } from './useShaderWarmup.js'
@@ -37,6 +37,7 @@ export default function AssetModel({ onLoaded }) {
   const room = useRoomModel()
   const { crt, screenGeometry } = useCrtModel(room)
   const mural = useMuralPropsModel()
+  useMuralStepDim(mural)
   const lamp = useLampModel(room)
   const models = useMemo(() => [room, crt, lamp, mural], [room, crt, lamp, mural])
   usePropsLightmap(models)

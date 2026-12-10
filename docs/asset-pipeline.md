@@ -43,7 +43,8 @@ Full order, from the repository root:
    ```powershell
    py scripts\assets\optimize_glb_for_web.py assets\source\models\desk_room_fixed.glb assets\source\models\desk_room_web.glb --max-dimension 1024 --jpeg-quality 88 --photo-image assets\family-photo.jpg --force
    ```
-3. Mural props (procedural, from the `PinBoard` of the room):
+3. Mural props (procedural, from the `PinBoard` of the room; layout in `src/data/mural.json`,
+   so editing a paper's size, place or tacks means re-running this step and the bake):
    ```powershell
    blender --background --factory-startup --python-exit-code 1 --python scripts\blender\create_mural_case_props.py -- --source-glb assets\source\models\desk_room_fixed.glb --blend-output assets\source\blender\mural_case_props.blend --glb-output assets\source\models\mural_case_props.glb
    ```

@@ -96,52 +96,116 @@ export default {
       linesAdded: 'Lines added',
     },
   },
-  // Text painted on the mural case cards (src/scene/textures/caseCards.js).
-  caseCards: {
-    header: {
-      byline: 'JOÃO RAMOS  /  SOFTWARE ENGINEER',
-      title: 'FROM LEGACY TO SCALE',
-      stamp: 'ALTERDATA · SINCE 05/2025',
-    },
-    secureApps: {
-      title: 'SECURE APPLICATIONS',
-      subtitle: 'Interfaces, APIs and trusted access',
-      flow: [
-        ['WEB', 'React · Next.js'],
-        ['API', 'Node · Python'],
-        ['ACCESS', 'JWT · Keycloak'],
-      ],
-      stack: 'TypeScript · REST · roles',
-      testing: ['AUTOMATED TESTING', 'pytest · integration · Playwright'],
-      note: 'Frontend security headers',
-      footer: ['ALTERDATA · SOFTWARE ENGINEER', 'Since 05/2025'],
-    },
-    dataMigration: {
-      title: 'MIGRATION & DATA',
-      subtitle: 'Reliable conversions, legacy to target',
-      metric: '>1 MILLION',
-      metricDetail: 'FILES  →  ~5 MIN',
-      context: 'eSocial · Delphi Tokyo → Python · was hours/days',
-      flow: [
-        ['COLLECTOR', 'Python'],
-        ['PACKAGES', 'internal'],
-        ['FARM', 'agents'],
-        ['LOAD', 'validated'],
-      ],
-      stack: ['PostgreSQL · SQL Server', 'Firebird · SQLite · ETL', 'Architecture with tech lead'],
-      footer: ['Data Migration Specialist', '08/2023 – 07/2025'],
-    },
-    aiCloud: {
-      title: 'AI, CLOUD & MENTORING',
-      subtitle: 'AI and infrastructure serving the business',
-      flow: [
-        ['PAYROLL', 'pay codes'],
-        ['MATCHING', 'AI + context'],
-        ['TARGET', 'PostgreSQL'],
-      ],
-      pipeline: ['Pay codes and events → PostgreSQL', 'Python · LLM APIs · MCP eSocial'],
-      infrastructure: ['Docker · CI/CD · Google Cloud', 'Fly.io · Grafana · Datadog · Git'],
-      footer: ['MCP eSocial project · open source', 'Technical mentoring · Alterdata Labs'],
+  // The mural dossier: UI around the scroll-through and the text painted on each paper
+  // (layout in src/data/mural.json, painting in src/scene/textures/muralPapers.js).
+  mural: {
+    hint: 'Scroll to investigate',
+    hintKeys: '↑ ↓ or swipe',
+    board: 'Whole board',
+    counter: '{current} / {total}',
+    step: 'Paper {current} of {total}: {label}',
+    rail: 'Mural papers',
+    papers: {
+      case: {
+        label: 'Case file',
+        kicker: 'FILE NO. 0001',
+        title: 'JOÃO PEDRO DA CUNHA RAMOS',
+        fields: [
+          ['OCCUPATION', 'Software Engineer · Alterdata'],
+          ['FROM', 'Teresópolis, RJ, Brazil'],
+          ['LANGUAGES', 'Portuguese (native) · English (advanced)'],
+          ['SEEKING', 'Software Engineer · Full Stack · Backend .NET · AI Engineer'],
+        ],
+        stamp: 'OPEN CASE',
+      },
+      origin: {
+        label: 'Origin: Teresópolis',
+        caption: 'Dedo de Deus · Teresópolis, Brazil',
+      },
+      motive: {
+        label: 'Motive',
+        kicker: 'MOTIVE',
+        title: "Technology that makes people's lives lighter",
+        timeline: [
+          ['CHILDHOOD', 'Tomb Raider, Quake and fixing PCs with my father'],
+          ['NURSING', "Wanted to help people; already the one fixing everyone's tech"],
+          ['PANDEMIC', 'Electronics and video editing'],
+          ['ALTERDATA', 'Support and my first database: love at first query'],
+          ['TODAY', 'Software Engineer'],
+        ],
+      },
+      witnesses: {
+        label: 'Witnesses',
+        kicker: 'WITNESSES',
+        notes: ['collaborative', 'communicative', 'teaches & documents', 'helpful', 'proactive', 'curious', 'sees the customer'],
+        aside: 'Easygoing and funny, day to day.',
+      },
+      evidence: {
+        label: 'Evidence #1',
+        kicker: 'EVIDENCE #1',
+        metric: '>1 MILLION',
+        metricDetail: 'files in ~5 min',
+        lines: [
+          'eSocial migration: a Python collector replaced the Delphi process, which took hours or days.',
+          'PostgreSQL · SQL Server · Firebird · ETL',
+        ],
+        source: 'Data Migration Specialist · Alterdata · 2023 to 2025',
+      },
+      backend: {
+        label: 'Backend & APIs',
+        kicker: 'TECH SHEET',
+        title: 'BACKEND & APIs',
+        groups: [
+          ['LANGUAGES', 'C#/.NET · Python · Node.js'],
+          ['FRAMEWORKS', 'ASP.NET Core · EF Core · FastAPI · Django · NestJS'],
+          ['APIs', 'REST · OpenAPI/Swagger'],
+          ['ACCESS', 'JWT · OAuth 2.0 · Keycloak'],
+          ['ARCHITECTURE', 'Clean Architecture · SOLID'],
+        ],
+      },
+      frontend: {
+        label: 'Frontend & 3D',
+        kicker: 'TECH SHEET',
+        title: 'FRONTEND & 3D',
+        groups: [
+          ['WEB', 'React · Next.js · TypeScript · Tailwind CSS'],
+          ['3D', 'Three.js · WebGL · React Three Fiber'],
+          ['ASSETS', 'Blender + Python · GLB · KTX2'],
+        ],
+        stamp: 'THIS ROOM IS THE EVIDENCE',
+      },
+      data: {
+        label: 'Data & ML',
+        kicker: 'TECH SHEET',
+        title: 'DATA & ML',
+        groups: [
+          ['SQL', 'Advanced SQL · PostgreSQL'],
+          ['ETL', 'Database conversion and migration · validation'],
+          ['ANALYSIS', 'pandas · scikit-learn'],
+        ],
+      },
+      ai: {
+        label: 'AI & Agents',
+        kicker: 'TECH SHEET',
+        title: 'AI & AGENTS',
+        groups: [
+          ['MODELS', 'Claude/Anthropic API · OpenAI · Ollama'],
+          ['AGENTS', 'MCP · LangChain/LangGraph'],
+          ['RETRIEVAL', 'RAG · chunking · reranking'],
+          ['AUTOMATION', 'n8n'],
+        ],
+        note: 'MCP eSocial project · open source',
+      },
+      method: {
+        label: 'Modus operandi',
+        kicker: 'MODUS OPERANDI',
+        groups: [
+          ['DELIVERY', 'Docker · GitHub Actions · GCP · AWS'],
+          ['QUALITY', 'Playwright · pytest · Vitest'],
+          ['TEAM', 'Scrum · squads · mentoring peers and QA'],
+        ],
+        footer: 'Next step: the photo frame has the contact details.',
+      },
     },
   },
 }
