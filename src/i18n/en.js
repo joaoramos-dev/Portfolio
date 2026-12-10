@@ -3,7 +3,6 @@ import { PROFILE } from '../data/profile.js'
 /** English copy. Keep the key set identical to pt-BR.js (checked in dev by i18n/index.js). */
 export default {
   meta: {
-    title: `${PROFILE.name} — ${PROFILE.role.en} | Portfolio`,
     description: 'An interactive 3D portfolio — a space to explore work, projects, and ideas.',
   },
   scene: {
