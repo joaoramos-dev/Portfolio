@@ -17,7 +17,9 @@ export function useCrtModel(room) {
       const source = room.getObjectByName(node.name)
       if (source?.isMesh) node.material = source.material
       node.castShadow = true
-      node.receiveShadow = node.name !== 'Monitor'
+      // Every part receives shadows: the key light only enters through the window (window.js),
+      // so without the window wall's shadow the monitor would catch the street light.
+      node.receiveShadow = true
     })
     return clone
   }, [scene, room])

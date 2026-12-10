@@ -1,15 +1,17 @@
 import { Environment, Lightformer } from '@react-three/drei'
-import { BACKGROUND_COLOR, FOG, KEY_LIGHT } from '../config/scene.js'
+import { BACKGROUND_COLOR, FOG, KEY_LIGHT, LITE_KEY_INTENSITY } from '../config/scene.js'
 import { useScene } from './SceneContext.js'
 
 /**
  * Background, fog, the realtime key light and a dim studio environment for reflections.
  * Ambient, fill/rim lights, the CRT/desk point lights and the lamp spot are baked into the
  * lightmaps (see LightmapDriver). The key light stays realtime: it gives the metal frames
- * their highlights and casts the slat/desk shadows; only its bounce light is baked.
+ * their highlights and casts the window/blind shadow; only its bounce light is baked.
+ * In lite mode there are no shadow maps, so the window cannot mask the key light: it drops
+ * to a dim unshadowed fill (LITE_KEY_INTENSITY).
  */
 export default function SceneLighting() {
-  const { roomPower } = useScene()
+  const { roomPower, lite } = useScene()
   const { shadow } = KEY_LIGHT
   return (
     <>
@@ -17,9 +19,9 @@ export default function SceneLighting() {
       <fog attach="fog" args={[FOG.color, FOG.near, FOG.far]} />
       <directionalLight
         position={KEY_LIGHT.position}
-        intensity={KEY_LIGHT.intensity * roomPower}
+        intensity={(lite ? LITE_KEY_INTENSITY : KEY_LIGHT.intensity) * roomPower}
         color={KEY_LIGHT.color}
-        castShadow
+        castShadow={!lite}
         shadow-mapSize-width={shadow.mapSize}
         shadow-mapSize-height={shadow.mapSize}
         shadow-camera-near={shadow.camera.near}

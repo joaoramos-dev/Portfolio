@@ -26,6 +26,17 @@ function watchPage(page) {
 
 const loadingOverlay = (page) => page.locator('.loading-overlay')
 
+/**
+ * The chromium project renders WebGL in software (SwiftShader): the app runs the scene in lite
+ * mode with a dismissible notice instead of blocking it.
+ */
+async function expectLiteNotice(page) {
+  const notice = page.locator('.lite-notice')
+  await expect(notice).toContainText(/hardware acceleration|aceleração de hardware/)
+  await notice.getByRole('button').click()
+  await expect(notice).toHaveCount(0)
+}
+
 for (const [locale, title] of Object.entries(TITLES)) {
   test.describe(`${locale} visitor`, () => {
     test.use({ locale })
@@ -39,6 +50,7 @@ for (const [locale, title] of Object.entries(TITLES)) {
       // The overlay unmounts once every scene part reports ready (models, textures, lightmaps).
       await expect(loadingOverlay(page)).toHaveCount(0, { timeout: 150_000 })
       await expect(page.locator('.static-fallback')).toHaveCount(0)
+      await expectLiteNotice(page)
       // Self-hosted fonts resolve under the family names the CSS and the terminal canvas use.
       for (const font of ['9px "DM Mono"', '12px "DM Sans"', '600 20px "Playfair Display"']) {
         expect(await page.evaluate(async (spec) => (await document.fonts.load(spec)).length, font), font).toBeGreaterThan(0)

@@ -74,7 +74,7 @@ O site usa os assets já versionados em `public/`; o pipeline abaixo só é nece
 1. A sala é corrigida no Blender a partir de um pacote de terceiros e reduzida para web.
 2. `npm run bake:lightmap` faz o bake no Cycles (Blender headless) dos atlas da sala e da luminária.
 3. `npm run assets:lightmap` copia a UV do lightmap para os modelos, codifica os lightmaps em KTX2 e gera os GLBs web (KTX2 + meshopt).
-4. `npm run bake:wall` e `npm run encode:textures` geram as texturas da parede e do piso.
+4. `npm run bake:wall`, `npm run compose:poster` e `npm run encode:textures` geram as texturas da parede, do quadro e do piso.
 5. `npm run check:ktx2` confere o PSNR de cada textura; os hashes de cache são atualizados automaticamente.
 
 Os scripts recusam entradas desatualizadas (bake e modelos divergentes, bake rápido). As pastas `bake/` e `artifacts/` e as fontes da sala derivadas do pacote de terceiros **não são versionadas**.
@@ -106,6 +106,7 @@ Como: KTX2 (ETC1S/UASTC) em vez de JPEG/PNG, meshopt sem perda, lightmaps no lug
 - **Código** (`src/`, `scripts/`, configuração): [MIT](LICENSE).
 - **Conteúdo pessoal** (fotografia, textos de apresentação, dados de contato): todos os direitos reservados.
 - **Sala de escritório**: derivada do pacote de terceiros `OfficeAssets_free`, usada apenas para exibição no site; os arquivos de origem não são distribuídos.
+- **Capa de Resident Evil 2** (quadro na parede, `assets/source/textures/backdrop_wall/re2_cover.webp` e derivados): © CAPCOM CO., LTD. Usada como homenagem de fã; não está coberta pela licença MIT.
 - **Textura Wood Table 001**: [Poly Haven](https://polyhaven.com/a/wood_table_001), [CC0](https://polyhaven.com/license).
 - **Transcoder Basis** (`public/basis/`): Apache-2.0, distribuído com o three.js.
 

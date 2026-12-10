@@ -32,6 +32,14 @@ export const TERMINAL_HTML_Z_INDEX_RANGE = [16777271, 0]
 /** The lamp asset is pushed this far back so its base sits fully on the table. */
 export const LAMP_TABLE_INSET = 0.09
 
+/**
+ * The cork board (room model node PinBoard, back face at x = -0.123) and its case cards are
+ * moved this far along x so the board hangs on the wall (BACKDROP_WALL, x = -0.225) with a
+ * 5 mm mounting gap. Applied in useRoomModel/useMuralPropsModel and in the lightmap bake.
+ */
+export const MURAL_WALL_SHIFT = -0.097
+const shiftX = ([x, y, z]) => [x + MURAL_WALL_SHIFT, y, z]
+
 // --- Camera -------------------------------------------------------------------------------
 
 export const CAMERA_FOV = 34
@@ -40,7 +48,7 @@ export const CAMERA_CLIP = { near: 0.1, far: 40 }
 export const CAMERA_VIEWS = {
   overview: { position: [3.15, 1.75, 1.15], target: [0.18, 0.88, 1.16] },
   computer: { position: [1.65, 1.2, 0.93], target: CRT_SCREEN_CENTER },
-  mural: { position: [1.15, 1.35, 1.47], target: [-0.12, 1.31, 1.46] },
+  mural: { position: shiftX([1.15, 1.35, 1.47]), target: shiftX([-0.12, 1.31, 1.46]) },
   photo: { position: [0.5, 0.87, 1.19], target: [-0.034, 0.82, 1.116] },
 }
 
@@ -63,7 +71,7 @@ export const CAMERA_SETTLE_MS = CAMERA_TWEEN.duration * 1000 + 150
 /** Invisible boxes that make the focusable objects clickable from the overview. */
 export const HOTSPOTS = [
   { focus: 'computer', position: [0.08, 1.12, 0.476], size: [0.7, 0.74, 0.72] },
-  { focus: 'mural', position: [-0.12, 1.31, 1.38], size: [0.09, 0.62, 0.82] },
+  { focus: 'mural', position: shiftX([-0.12, 1.31, 1.38]), size: [0.09, 0.62, 0.82] },
   { focus: 'photo', position: [-0.03, 0.82, 1.12], size: [0.24, 0.27, 0.14] },
 ]
 
@@ -77,31 +85,45 @@ export const SMOKE_EMITTERS = [
 
 // --- Backdrop -----------------------------------------------------------------------------
 
-/** Climbing plant on the wall: stem control points and leaves (size = [width, height]). */
-export const WALL_PLANT = {
-  stem: [
-    [-0.147, 2.92, -0.24],
-    [-0.146, 2.42, -0.13],
-    [-0.145, 1.88, 0.1],
-    [-0.144, 1.3, 0.04],
-  ],
-  leafX: -0.139,
-  leaves: [
-    { y: 2.77, z: -0.2, angle: -0.98, size: [0.12, 0.2], color: '#424a28' },
-    { y: 2.68, z: -0.06, angle: 0.9, size: [0.13, 0.23], color: '#515a32' },
-    { y: 2.56, z: -0.24, angle: -1.08, size: [0.14, 0.22], color: '#5b6135' },
-    { y: 2.45, z: -0.03, angle: 0.82, size: [0.11, 0.19], color: '#384326' },
-    { y: 2.33, z: -0.17, angle: -0.92, size: [0.15, 0.24], color: '#62673a' },
-    { y: 2.21, z: 0.04, angle: 0.98, size: [0.12, 0.21], color: '#454e2b' },
-    { y: 2.1, z: -0.1, angle: -1.12, size: [0.14, 0.23], color: '#515a31' },
-    { y: 1.98, z: 0.13, angle: 0.88, size: [0.12, 0.2], color: '#63673b' },
-    { y: 1.86, z: -0.03, angle: -0.94, size: [0.15, 0.24], color: '#404a29' },
-    { y: 1.74, z: 0.2, angle: 1.04, size: [0.13, 0.22], color: '#596136' },
-    { y: 1.62, z: 0.01, angle: -1.02, size: [0.14, 0.22], color: '#4b542e' },
-    { y: 1.5, z: 0.19, angle: 0.96, size: [0.11, 0.19], color: '#62683b' },
-    { y: 1.39, z: 0.04, angle: -0.9, size: [0.13, 0.2], color: '#454d2b' },
-  ],
+/**
+ * Back wall plane (three.js units, metres), shared by Wall.jsx, the wall texture baker and the
+ * Blender lightmap bake. Wide enough that ultrawide screens (21:9) never see past its edges.
+ */
+export const BACKDROP_WALL = { position: [-0.225, 1.42, 1.4], size: [6, 2.9] }
+
+const WALL_X = BACKDROP_WALL.position[0]
+
+/**
+ * Baseboard flush against the wall: a 16 mm skirt board with a 22 mm cap on top. Kept thin
+ * (as real ones are) so the desk's back legs stand in front of it, never inside it.
+ * size: [depth (x), height (y)]; center: [x, y]; both run the full wall length.
+ */
+export const BACKDROP_BASEBOARD = {
+  length: BACKDROP_WALL.size[0] + 0.05,
+  skirt: { size: [0.016, 0.3], center: [WALL_X + 0.008, 0.18] },
+  rail: { size: [0.022, 0.035], center: [WALL_X + 0.011, 0.33] },
 }
+
+/**
+ * The window the key light comes through (WindowOccluders.jsx and the lightmap bake). An
+ * invisible wall at x = planeX, between the light and the room, blocks the key light except
+ * through an opening with blind slats. The opening is placed (src/scene/backdrop/window.js)
+ * so the light lands on wallBand of the back wall: a narrow strip at the far left of the view.
+ */
+export const WINDOW = {
+  planeX: 1.6,
+  wallBand: { y: [0.8, 2.95], z: [2.45, 3.9] },
+  slats: { pitch: 0.09, thickness: 0.045, depth: 0.02 },
+  extent: { y: [-3, 9], z: [-7, 12] },
+  thickness: 0.05,
+}
+
+/**
+ * Framed print on the wall, left of the desk lamp: centre and print size in three.js metres.
+ * printSize matches the 1024 x 1132 px print of scripts/assets/compose_poster.mjs.
+ * ambient: emissive tint standing in for the baked light the wall gets there (Poster.jsx).
+ */
+export const BACKDROP_POSTER = { center: [WALL_X, 1.47, 2.27], printSize: [0.3, 0.332], frameWidth: 0.02, depth: 0.022, ambient: '#5a4330' }
 
 // --- Rendering ----------------------------------------------------------------------------
 
@@ -115,19 +137,25 @@ export const FOG = { color: BACKGROUND_COLOR, near: 8, far: 18 }
 export const MAX_DPR = typeof window === 'undefined' ? 1 : Math.min(Math.max(window.devicePixelRatio || 1, 1), 1.25)
 export const MIN_DPR = 1
 export const DPR_STEP = 0.25
+/** Fixed pixel ratio of the lite mode (WebGL rendered in software, see lib/webgl.js). */
+export const LITE_DPR = 0.75
+/** Key light intensity in lite mode: no shadow map, so a dim unshadowed fill instead. */
+export const LITE_KEY_INTENSITY = 0.8
 
 /**
- * The realtime key light (warm window light). Every other light is baked into the lightmaps;
- * this one stays realtime for the metal highlights and the slat/desk shadows.
+ * The realtime key light: street light through the window (WINDOW), aimed at the origin.
+ * Every other light is baked into the lightmaps. Its direction must stay (3.5, 3.2, 3.4), the
+ * realtime sun of scripts/blender/bake_lightmap.py; it sits 3x that far out so the window wall
+ * (x = WINDOW.planeX) is inside its shadow camera.
  */
 export const KEY_LIGHT = {
-  position: [3.5, 3.2, 3.4],
-  intensity: 0.72,
-  color: '#ffbd78',
+  position: [10.5, 9.6, 10.2],
+  intensity: 20,
+  color: '#ffa15a',
   shadow: {
-    mapSize: 1024,
-    camera: { near: 0.1, far: 12, left: -4, right: 4, top: 4, bottom: -2 },
+    mapSize: 2048,
+    camera: { near: 0.5, far: 30, left: -5, right: 5, top: 5, bottom: -3 },
     bias: -0.00015,
-    radius: 3,
+    radius: 6,
   },
 }

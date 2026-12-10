@@ -12,6 +12,7 @@ import { useT } from '../i18n/index.js'
 import { retainKTX2Loader } from '../lib/ktx2/sharedLoader.js'
 import { watchContextLoss } from '../lib/webgl.js'
 import FocusPanel from '../ui/FocusPanel.jsx'
+import LiteModeNotice from '../ui/LiteModeNotice.jsx'
 import LoadingOverlay from '../ui/LoadingOverlay.jsx'
 import SceneNav from '../ui/SceneNav.jsx'
 import ScreenReaderSummary from '../ui/ScreenReaderSummary.jsx'
@@ -29,15 +30,19 @@ const GL_OPTIONS = { antialias: false, alpha: false, powerPreference: 'high-perf
  * The interactive portfolio: the 3D desk scene plus its HTML overlays (loading indicator,
  * focus panel, keyboard navigation, sound switch, screen-reader summary).
  * Calls onContextLost if the browser does not restore a lost WebGL context.
+ * lite: WebGL is rendered in software (hardware acceleration off); the scene drops shadows,
+ * post-processing and smoke, renders at LITE_DPR and shows a dismissible notice.
  */
-export default function Experience({ onContextLost }) {
+export default function Experience({ onContextLost, lite = false }) {
   const t = useT()
-  const reducedMotion = useReducedMotion()
+  // Lite mode behaves like reduced motion: camera cuts, an instant boot and on-demand
+  // rendering, since every software-rendered frame is expensive.
+  const reducedMotion = useReducedMotion() || lite
   const { focus, changeFocus, hovered, hover, cameraMoving } = useFocusController(reducedMotion)
   const { ready: sceneReady, loaded } = useScenePartsLoaded(SCENE_PARTS)
   const [soundEnabled, toggleSound] = useSoundPreference()
   const { bootStep, clockStart } = useBootSequence({ sceneReady, reducedMotion, soundEnabled })
-  const quality = useAdaptiveDpr()
+  const quality = useAdaptiveDpr(lite)
   const terminalPointer = useRef(false)
   // Backdrop textures must not start decoding before the renderer has initialized the KTX2
   // loader (initRenderer); the models wait for the first commit.
@@ -82,9 +87,10 @@ export default function Experience({ onContextLost }) {
       roomPower: ROOM_POWER_BY_STEP[bootStep],
       reducedMotion,
       lowQuality: quality.lowQuality,
+      lite,
       terminalPointer,
     }),
-    [focus, changeFocus, hovered, hover, cameraMoving, sceneReady, bootStep, clockStart, reducedMotion, quality.lowQuality],
+    [focus, changeFocus, hovered, hover, cameraMoving, sceneReady, bootStep, clockStart, reducedMotion, quality.lowQuality, lite],
   )
 
   return (
@@ -94,7 +100,7 @@ export default function Experience({ onContextLost }) {
         <div className="scene-renderer" role="region" aria-label={t('scene.label')}>
           <Canvas
             frameloop={reducedMotion ? 'demand' : 'always'}
-            shadows
+            shadows={!lite}
             dpr={quality.dpr}
             camera={CAMERA}
             gl={GL_OPTIONS}
@@ -106,6 +112,7 @@ export default function Experience({ onContextLost }) {
         <LoadingOverlay done={sceneReady} />
         <FocusPanel />
         <SoundToggle enabled={soundEnabled} onToggle={toggleSound} />
+        {lite && <LiteModeNotice />}
         <ScreenReaderSummary />
       </div>
     </SceneContext.Provider>

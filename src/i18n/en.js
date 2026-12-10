@@ -45,6 +45,11 @@ export default {
     photo: 'Photo frame: contact',
     overview: 'Back to overview',
   },
+  lite: {
+    notice:
+      "Lite mode: the browser's hardware acceleration is off. Turn it on in the settings (System › Use hardware acceleration) to see the full scene.",
+    dismiss: 'Dismiss notice',
+  },
   sound: {
     label: 'Startup sound',
     on: 'Sound: on',

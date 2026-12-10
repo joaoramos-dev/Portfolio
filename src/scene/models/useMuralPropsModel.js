@@ -1,6 +1,7 @@
 import { useEffect, useMemo } from 'react'
 import { useGLTF } from '@react-three/drei'
 import { ASSET_URLS } from '../../config/assets.js'
+import { MURAL_WALL_SHIFT } from '../../config/scene.js'
 import { useT } from '../../i18n/index.js'
 import { createCaseCardTexture, getCaseCardKind } from '../textures/caseCards.js'
 import { mapMaterials } from './materials.js'
@@ -33,6 +34,7 @@ export function useMuralPropsModel() {
         }),
       )
     })
+    clone.position.x += MURAL_WALL_SHIFT
     clone.userData.ownedMaterials = ownedMaterials
     return clone
   }, [scene, t])

@@ -8,6 +8,7 @@ import { createContext, useContext } from 'react'
  *   sceneReady, bootStep, bootClockStart, power-on sequence (useBootSequence)
  *   roomPower,                            light multiplier for the current boot step
  *   reducedMotion, lowQuality,            motion preference and adaptive-quality flag
+ *   lite,                                 WebGL rendered in software: no shadows, smoke, post-fx
  *   terminalPointer,                      ref: pointer is over the CRT screen (suppresses other hovers)
  * }
  */
