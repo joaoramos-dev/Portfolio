@@ -100,7 +100,7 @@ export default function Experience({ onContextLost, lite = false }) {
         <div className="scene-renderer" role="region" aria-label={t('scene.label')}>
           <Canvas
             frameloop={reducedMotion ? 'demand' : 'always'}
-            shadows={!lite}
+            shadows={lite ? false : 'percentage'}
             dpr={quality.dpr}
             camera={CAMERA}
             gl={GL_OPTIONS}

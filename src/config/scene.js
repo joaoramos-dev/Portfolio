@@ -156,6 +156,8 @@ export const KEY_LIGHT = {
     mapSize: 2048,
     camera: { near: 0.5, far: 30, left: -5, right: 5, top: 5, bottom: -3 },
     bias: -0.00015,
-    radius: 6,
+    // three 0.187 dropped PCFSoftShadowMap; PCFShadowMap (Canvas shadows="percentage") honours this radius
+    // (in texels), unlike PCFSoft, which ignored it. 1.5 matches the old blind-stripe softness.
+    radius: 1.5,
   },
 }
