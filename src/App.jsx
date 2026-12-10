@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator, getLanguage, LanguageProvider } from './i18n/index.js'
+import { TERMINAL_PROMPT } from './data/profile.js'
 import { getWebGLSupport } from './lib/webgl.js'
 import Experience from './scene/Experience.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
@@ -17,10 +18,11 @@ export default function App() {
   const handleContextLost = useCallback(() => setFailure('context-lost'), [])
 
   useEffect(() => {
-    // index.html ships the pt-BR defaults for crawlers; switch them for English visitors.
+    // index.html ships the pt-BR description for crawlers; switch it for English visitors. The
+    // tab title is the terminal prompt in every language.
     const t = createTranslator(language)
     document.documentElement.lang = language
-    document.title = t('meta.title')
+    document.title = TERMINAL_PROMPT
     document.querySelector('meta[name="description"]')?.setAttribute('content', t('meta.description'))
   }, [language])
 

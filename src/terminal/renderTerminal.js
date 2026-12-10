@@ -2,11 +2,12 @@
 // every function takes the canvas context and what to show.
 import { CRT_BOOT_HEADERS, CRT_BOOT_LINES } from '../config/boot.js'
 import { CRT_SCREEN } from '../config/scene.js'
+import { TERMINAL_PROMPT } from '../data/profile.js'
 
 const { width: WIDTH, height: HEIGHT } = CRT_SCREEN
 const FONT = '9px "DM Mono", Consolas, monospace'
 const TITLE_FONT = '8px "DM Mono", Consolas, monospace'
-const PROMPT = 'joaoramos@dev:~$ '
+const PROMPT = `${TERMINAL_PROMPT} `
 const WINDOW_TITLE = 'joaoramos@dev: ~'
 const TEXT_X = 13
 const LINE_HEIGHT = 13

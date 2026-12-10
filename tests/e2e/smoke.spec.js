@@ -1,9 +1,6 @@
 import { expect, test } from '@playwright/test'
 
-const TITLES = {
-  'pt-BR': 'João Ramos — Engenheiro de Software | Portfólio',
-  'en-US': 'João Ramos — Software Engineer | Portfolio',
-}
+const TAB_TITLE = 'joaoramos@dev:~$'
 
 // Noise from software rendering (SwiftShader) and GPU drivers, not from the app.
 const IGNORED_CONSOLE_ERRORS = [/GL Driver Message/i, /GPU stall due to ReadPixels/i, /Automatic fallback to software WebGL/i]
@@ -37,14 +34,14 @@ async function expectLiteNotice(page) {
   await expect(notice).toHaveCount(0)
 }
 
-for (const [locale, title] of Object.entries(TITLES)) {
+for (const locale of ['pt-BR', 'en-US']) {
   test.describe(`${locale} visitor`, () => {
     test.use({ locale })
 
     test('loads the scene without errors', async ({ page }) => {
       const problems = watchPage(page)
       await page.goto('/')
-      await expect(page).toHaveTitle(title)
+      await expect(page).toHaveTitle(TAB_TITLE)
       await expect(page.locator('html')).toHaveAttribute('lang', locale === 'en-US' ? 'en' : 'pt-BR')
       await expect(page.locator('.experience canvas')).toBeVisible()
       // The overlay unmounts once every scene part reports ready (models, textures, lightmaps).
@@ -105,7 +102,7 @@ test.describe('without WebGL @no-webgl', () => {
   test('shows the static fallback with working links', async ({ page }) => {
     const problems = watchPage(page)
     await page.goto('/')
-    await expect(page).toHaveTitle(TITLES['en-US'])
+    await expect(page).toHaveTitle(TAB_TITLE)
     const fallback = page.locator('.static-fallback')
     await expect(fallback).toBeVisible()
     await expect(fallback.getByRole('status')).toContainText('does not support WebGL')

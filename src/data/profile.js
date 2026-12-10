@@ -2,6 +2,9 @@
 // the static HTML fallback, the screen-reader summary and the JSON-LD in index.html.
 export const GITHUB_USERNAME = 'joaoramos-dev'
 
+/** Shell prompt of the CRT terminal, also used as the browser tab title (same in every language). */
+export const TERMINAL_PROMPT = 'joaoramos@dev:~$'
+
 export const PROFILE = {
   name: 'João Ramos',
   fullName: 'João Pedro da Cunha Ramos',

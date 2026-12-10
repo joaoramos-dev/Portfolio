@@ -3,7 +3,6 @@ import { PROFILE } from '../data/profile.js'
 /** Brazilian Portuguese copy. Keep the key set identical to en.js (checked in dev by i18n/index.js). */
 export default {
   meta: {
-    title: `${PROFILE.name} — ${PROFILE.role['pt-BR']} | Portfólio`,
     description: 'Um portfólio interativo em 3D — um espaço para explorar trabalho, projetos e ideias.',
   },
   scene: {
