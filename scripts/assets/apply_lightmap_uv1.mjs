@@ -43,6 +43,7 @@ import { prune } from '@gltf-transform/functions'
 import { ALL_EXTENSIONS } from '@gltf-transform/extensions'
 import { MeshoptDecoder } from 'meshoptimizer'
 import { BoxGeometry, Euler, Matrix3, Matrix4, PlaneGeometry, Quaternion, Triangle, Vector2, Vector3 } from 'three'
+import { BACKDROP_BASEBOARD, BACKDROP_WALL } from '../../src/config/scene.js'
 import { runMain } from '../lib/cli.mjs'
 import { sha256File } from '../lib/hash.mjs'
 import { fromRoot, relativeToRoot } from '../lib/paths.mjs'
@@ -197,12 +198,14 @@ async function transplantModel(io, srcFile, bakedFile) {
 }
 
 // --- backdrop (three.js geometry built in src/scene/backdrop/{Wall,Floor}.jsx) ---
+const [WALL_X, WALL_Y, WALL_Z] = BACKDROP_WALL.position
+const { length: BASEBOARD_LENGTH, skirt, rail } = BACKDROP_BASEBOARD
 const BACKDROP = {
   // [baked node, geometry, position, rotation] exactly as in src/scene/backdrop/Wall.jsx and Floor.jsx
-  wall: ['BackdropWall', new PlaneGeometry(3.6, 2.9), [-0.2, 1.42, 1.16], [0, Math.PI / 2, 0]],
+  wall: ['BackdropWall', new PlaneGeometry(...BACKDROP_WALL.size), [WALL_X, WALL_Y, WALL_Z], [0, Math.PI / 2, 0]],
   floor: ['BackdropFloor', new PlaneGeometry(12, 12), [0, 0.004, 0.75], [-Math.PI / 2, 0, 0]],
-  baseboardSkirt: ['BackdropBaseboard_Skirt', new BoxGeometry(0.075, 0.3, 3.65), [-0.16, 0.18, 1.16], [0, 0, 0]],
-  baseboardRail: ['BackdropBaseboard_Rail', new BoxGeometry(0.025, 0.035, 3.65), [-0.115, 0.33, 1.16], [0, 0, 0]],
+  baseboardSkirt: ['BackdropBaseboard_Skirt', new BoxGeometry(...skirt.size, BASEBOARD_LENGTH), [...skirt.center, WALL_Z], [0, 0, 0]],
+  baseboardRail: ['BackdropBaseboard_Rail', new BoxGeometry(...rail.size, BASEBOARD_LENGTH), [...rail.center, WALL_Z], [0, 0, 0]],
 }
 async function backdropUv1(io) {
   const doc = await io.read(path.join(bakedDir, BACKDROP_BAKE))

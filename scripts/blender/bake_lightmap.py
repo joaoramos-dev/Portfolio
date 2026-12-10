@@ -14,7 +14,7 @@ Options (all optional):
     --device cpu|gpu      Cycles device (default gpu, falls back to CPU)
     --preview [PATH]      also render a Cycles preview (default bake/preview.png)
     --preview-samples N   preview samples (default 192)
-    --bake-realtime-sun   bake the main directional light in as well
+    --bake-realtime-sun   bake the main directional (window) light in as well
     --quick               low-quality smoke test: 32 samples, 512 px atlases,
                           outputs to bake/quick/ and leaves src/data/ untouched
 
@@ -24,13 +24,14 @@ What it does
    (desk_room_web.glb, crt_alinhado.glb, desk_lamp_realistic.glb,
    mural_case_props.glb) in the exact frame the React app uses:
      - the lamp is pushed LAMP_TABLE_INSET (0.09 m) toward the viewer,
+     - the cork board and case cards are moved MURAL_WALL_SHIFT onto the wall,
      - the room's hidden duplicate Computer/Monitor/Lamp01 subtree is kept
        (the app sources their materials by node name) but excluded from render,
      - the separate CRT/lamp models borrow those room materials for bounce.
-2. Recreates the three.js-only backdrop (wall, floor, baseboards, window-blind
-   slat occluders, branch + leaves) in Blender coordinates.
+2. Recreates the three.js-only backdrop (wall, floor, baseboards, ivy; the window
+   occluders only with --bake-realtime-sun) in Blender coordinates.
 3. Recreates the Canvas lights of src/scene/SceneLighting.jsx, with values from
-   src/config/scene.js (KEY_LIGHT etc.) (roomPower = 1),
+   src/config/scene.js (roomPower = 1), except the realtime window light (KEY_LIGHT),
    mapping three.js photometric units to Blender (see SUN_LIGHTS notes; unit-
    tested). The drei <Environment> is left realtime and is not baked.
 4. Builds a second lightmap UV set ("UV1", exported as TEXCOORD_1) for every
@@ -101,6 +102,9 @@ def parse_args():
                         help="Cycles device; gpu falls back to CPU if no backend is available")
     parser.add_argument("--preview", nargs="?", const="", default=None, metavar="PATH",
                         help="render a Cycles preview (default <bake dir>/preview.png)")
+    parser.add_argument("--backdrop-json", required=True, metavar="PATH",
+                        help="wall size/position and ivy layout from the app "
+                             "(written by scripts/assets/run_blender.mjs)")
     parser.add_argument("--bake-realtime-sun", action="store_true",
                         help="bake the main directional light in instead of keeping it realtime")
     return parser.parse_args(argv)
@@ -108,6 +112,8 @@ def parse_args():
 
 ARGS = parse_args()
 REPO_ROOT = os.path.abspath(ARGS.repo_root)
+with open(ARGS.backdrop_json, encoding="utf-8") as _backdrop_file:
+    BACKDROP_INPUT = json.load(_backdrop_file)
 QUICK = ARGS.quick
 
 
@@ -194,15 +200,17 @@ BACKDROP_BIAS = {
 SUN_LIGHTS = [
     # (three position, intensity, color, casts shadows)  -- target is the origin
     ((-2.0, 4.0, 2.0), 0.12, "#dfc9aa", False),
-    ((3.5, 3.2, 3.4), 0.72, "#ffbd78", True),
+    ((3.5, 3.2, 3.4), 20.0, "#ffa15a", True),
     ((3.0, 3.0, -2.0), 0.015, "#a39d88", False),
 ]
 # Main shadow: 1024 map over an 8 m frustum + PCF radius 3 ~= 2-3 cm blur at desk range.
 SUN_SHADOW_ANGLE_DEG = 2.0
 POINT_LIGHTS = [
-    # (three position, intensity cd, color, distance cutoff m) -- decay 2, no shadows
-    ((0.48, 1.22, 0.58), 0.025, "#74c6a2", 0.8),
-    ((0.45, 1.30, 1.15), 1.60, "#ffcc91", 1.45),
+    # (three position, intensity cd, color, distance cutoff m, shadow radius m or None)
+    # decay 2. Every light is baked, so shadows cost nothing at runtime: the desk fill casts
+    # soft contact shadows; the faint CRT glow stays unshadowed.
+    ((0.48, 1.22, 0.58), 0.025, "#74c6a2", 0.8, None),
+    ((0.45, 1.30, 1.15), 1.60, "#ffcc91", 1.45, 0.2),
 ]
 SPOT = {
     # Runtime position: DeskLampLight copies the bulb anchor world position every frame
@@ -215,22 +223,28 @@ SPOT = {
     "penumbra": 0.9,
     "distance": 3.2,
     "color": "#ffb85f",
+    # Baked with shadows (the props under the lamp shade their own cast shadows); the
+    # radius is the bulb's, which sets the penumbra width.
+    "shadow_radius": 0.03,
 }
+
 AMBIENT_INTENSITY = 0.08        # <ambientLight intensity={0.08 * roomPower} color="#d9bd99" />
 AMBIENT_WORLD_COLOR = "#d9bd99"
 # drei <Environment> (two Lightformers, environmentIntensity 0.12) is intentionally NOT
 # baked: it is image-based light that also drives the specular reflections, which a
 # lightMap cannot reproduce. Keep it realtime; the lightmap holds everything else.
 BAKE_ENVIRONMENT = False
-# The main directional light (0.72, #ffbd78, the only shadow caster) stays REALTIME in
-# the app: metal parts (table/chair frames, lamp socket) have no diffuse lobe, so only a
-# realtime light can give them their highlights. Its DIRECT diffuse (with its shadows,
-# incl. the blind slats) is therefore subtracted from the bake, while its bounce light
-# stays in the lightmap: lightmap = bake(all lights, direct+indirect)
-#                                    - bake(main sun only, direct).
-# Pass --bake-realtime-sun to bake it in fully instead (all-lightmap variant).
+# The main directional light (KEY_LIGHT: 20, #ffa15a, the only shadow caster) stays REALTIME in
+# the app: it is street light through a window (src/scene/backdrop/window.js) and only
+# reaches a narrow band of the back wall, so its bounce light is negligible and it is left
+# out of the bake entirely (the window occluders are not built either: their huge invisible
+# wall would only block the baked ambient light). Its direction is (3.5, 3.2, 3.4), the
+# direction of KEY_LIGHT.position in src/config/scene.js.
+# Pass --bake-realtime-sun to bake it in fully instead (all-lightmap variant): then the
+# window occluders are built as shadow-only blockers so the light keeps its window shape.
 REALTIME_SUN_POSITION = (3.5, 3.2, 3.4)
-SUBTRACT_REALTIME_SUN = not ARGS.bake_realtime_sun
+SUBTRACT_REALTIME_SUN = False
+BAKE_REALTIME_SUN = ARGS.bake_realtime_sun
 LM_LIGHTS = {"realtime_sun": None, "others": [], "lamp": None}
 
 DIFFUSE_BOUNCES = ARGS.bounces
@@ -239,7 +253,7 @@ DIFFUSE_BOUNCES = ARGS.bounces
 # factor), measured from assets/source/textures/backdrop_wall/wall_albedo.png (* #a0a0a0) and
 # wood_table_001_diff_2k.jpg (* #b29c7c). Only used for bounce light.
 BACKDROP_COLORS = {
-    "BackdropWall": ((0.0760, 0.0355, 0.0173), 0.93),
+    "BackdropWall": ((0.0551, 0.0415, 0.0368), 0.93),
     "BackdropFloor": ((0.0231, 0.0038, 0.0007), 0.96),
     "Baseboard_A": ("#3c2417", 0.76),
     "Baseboard_B": ("#624128", 0.70),
@@ -249,6 +263,8 @@ BACKDROP_COLORS = {
 #   E_linear = srgb_to_linear(png) * scale  ->  three: colorSpace = SRGBColorSpace,
 #   lightMapIntensity = scale (the GPU decodes sRGB8 to linear for free).
 LM_SCALE_PERCENTILE = 99.9
+# Dilation margin of every bake (bpy.ops.object.bake margin=...).
+BAKE_MARGIN_PX = 12
 
 # ---------------------------------------------------------------------------
 # Small utilities
@@ -395,6 +411,12 @@ def build_scene():
     for o in MODEL_GROUPS["room"]:
         if INTENDED[o] in ROOM_HIDDEN:
             o.hide_render = True
+            # Not enough on its own: the hidden room lamp still blocked the (shadowed) lamp
+            # spot in the bake, since its shade surrounds the bulb.
+            o.visible_shadow = False
+            o.visible_diffuse = False
+            o.visible_glossy = False
+            o.visible_transmission = False
 
 
     # Separate CRT/lamp meshes borrow the room's materials for bounce light.
@@ -431,10 +453,21 @@ def build_scene():
             break
     if lamp_root is None:
         lamp_root = MODEL_GROUPS["lamp"][0]
+    # The spot sits inside the bulb and its cone already stands in for the shade, so no lamp
+    # part may shadow it (the arm meshes reach the head too). Blocking it there also put
+    # near-field hot spots in the lamp atlas and wrecked its 8-bit quantization.
+    for o in MODEL_GROUPS["lamp"]:
+        o.visible_shadow = False
     LAMP_ROOT_ORIGINAL = lamp_root.location.copy()
     lamp_root.location.y += LAMP_TABLE_INSET  # three -Z == Blender +Y
 
-    return scene, lamp_root, LAMP_ROOT_ORIGINAL
+    # Hang the cork board and its case cards on the wall, like MURAL_WALL_SHIFT in the app
+    # (three X == Blender X). Undone before export, as the lamp inset is.
+    mural_shifted = [room_by_intended["PinBoard"]] + [o for o in MODEL_GROUPS["mural"] if o.parent is None]
+    for o in mural_shifted:
+        o.location.x += BACKDROP_INPUT["muralShift"]
+
+    return scene, lamp_root, LAMP_ROOT_ORIGINAL, mural_shifted
 
 
 # ---------------------------------------------------------------------------
@@ -487,96 +520,78 @@ def build_backdrop(scene):
     base_a_mat = new_material("LM_Baseboard_A", *BACKDROP_COLORS["Baseboard_A"])
     base_b_mat = new_material("LM_Baseboard_B", *BACKDROP_COLORS["Baseboard_B"])
 
-    # Wall: three planeGeometry(3.6, 2.9) rotated +90 deg about Y at [-0.2,1.42,1.16]:
-    # 3.6 m along three Z (Blender -Y), 2.9 m tall, normal +X. Blender's plane is rotated
-    # about its Y axis, so its local X becomes the height: local size = (2.9 tall, 3.6 wide).
+    # Wall: three planeGeometry(width, height) rotated +90 deg about Y at BACKDROP_WALL.position
+    # (src/config/scene.js): width along three Z (Blender -Y), normal +X. Blender's plane is
+    # rotated about its Y axis, so its local X becomes the height: local size = (height, width).
     # (v1 had these swapped, which mis-registered the whole wall lightmap.)
-    wall = add_plane("BackdropWall", t2b((-0.2, 1.42, 1.16)), (2.9, 3.6), 90.0, wall_mat)
+    wall_x, wall_y, wall_z = BACKDROP_INPUT["wall"]["position"]
+    wall_width, wall_height = BACKDROP_INPUT["wall"]["size"]
+    wall = add_plane("BackdropWall", t2b((wall_x, wall_y, wall_z)), (wall_height, wall_width), 90.0, wall_mat)
     # Floor: 12 x 12 at three [0,0.004,0.75].
     floor = add_plane("BackdropFloor", t2b((0.0, 0.004, 0.75)), (12.0, 12.0), 0.0, floor_mat)
     # Baseboards.
-    base_a = add_box("Baseboard_A", t2b((-0.16, 0.18, 1.16)), (0.075, 3.65, 0.30), base_a_mat)
-    base_b = add_box("Baseboard_B", t2b((-0.115, 0.33, 1.16)), (0.025, 3.65, 0.035), base_b_mat)
+    # Baseboards (BACKDROP_BASEBOARD): Blender box dims = (depth, length, height).
+    baseboard = BACKDROP_INPUT["baseboard"]
+    skirt, rail = baseboard["skirt"], baseboard["rail"]
+    base_a = add_box("Baseboard_A", t2b((*skirt["center"], wall_z)),
+                     (skirt["size"][0], baseboard["length"], skirt["size"][1]), base_a_mat)
+    base_b = add_box("Baseboard_B", t2b((*rail["center"], wall_z)),
+                     (rail["size"][0], baseboard["length"], rail["size"][1]), base_b_mat)
     BACKDROP_OBJECTS = [wall, floor, base_a, base_b]
 
-    # Window-blind slat occluders: holdout-like, cast shadow, invisible to camera.
+    # Window wall + blind slats (src/scene/backdrop/window.js): only needed when the window
+    # light is baked in (--bake-realtime-sun). Shadow rays only, invisible to everything else.
+    occluders = BACKDROP_INPUT["windowOccluders"] if BAKE_REALTIME_SUN else []
     slat_mat = new_material("LM_Slats", "#111111", 1.0)
-    for i in range(9):
-        o = add_box(
-            "ShadowSlat_%02d" % i,
-            t2b((0.72, 2.65 - i * 0.16, 2.8)),
-            (0.28, 2.7, 0.024),
-            slat_mat,
-        )
+    for i, box in enumerate(occluders):
+        sx, sy, sz = box["size"]
+        o = add_box("WindowOccluder_%02d" % i, t2b(box["position"]), (sx, sz, sy), slat_mat)
         o.visible_camera = False
-        o.visible_diffuse = True
+        o.visible_diffuse = False
+        o.visible_glossy = False
+        o.visible_transmission = False
         o.visible_shadow = True
 
-    # Branch along the wall (three CatmullRom points, approximated as polyline).
-    pts_three = [
-        (-0.147, 2.92, -0.24),
-        (-0.146, 2.42, -0.13),
-        (-0.145, 1.88, 0.10),
-        (-0.144, 1.30, 0.04),
-    ]
-    curve = bpy.data.curves.new("LM_BranchCurve", "CURVE")
+    # Ivy (src/scene/backdrop/ivy.js via --backdrop-json): stems as poly curves and every leaf
+    # as a diamond in one mesh, oriented like WallPlant.jsx (three: rotate Y +90deg, then the
+    # in-plane angle about Z, then the outward tilt about X). They only cast shadows/bounce.
+    ivy = BACKDROP_INPUT["ivy"]
+    curve = bpy.data.curves.new("LM_IvyStems", "CURVE")
     curve.dimensions = "3D"
-    spline = curve.splines.new("POLY")
-    spline.points.add(len(pts_three) - 1)
-    for i, p in enumerate(pts_three):
-        b = t2b(p)
-        spline.points[i].co = (b.x, b.y, b.z, 1.0)
-    curve.bevel_depth = 0.006
-    curve.bevel_resolution = 2
-    curve.resolution_u = 4
-    branch = bpy.data.objects.new("BackdropBranch", curve)
-    scene.collection.objects.link(branch)
-    branch.data.materials.append(new_material("LM_Branch", "#292719", 0.9))
+    for vine in ivy["vines"]:
+        spline = curve.splines.new("POLY")
+        spline.points.add(len(vine) - 1)
+        for i, p in enumerate(vine):
+            b = t2b(p)
+            spline.points[i].co = (b.x, b.y, b.z, 1.0)
+    curve.bevel_depth = 0.0028
+    curve.bevel_resolution = 1
+    stems = bpy.data.objects.new("BackdropIvyStems", curve)
+    scene.collection.objects.link(stems)
+    stems.data.materials.append(new_material("LM_IvyStems", "#2a2619", 0.9))
 
-    # Leaves: flat double-sided diamonds in the wall plane (approximation).
-    leaves = [
-        (2.77, -0.20, -0.98, 0.12, 0.20, "#424a28"),
-        (2.68, -0.06, 0.90, 0.13, 0.23, "#515a32"),
-        (2.56, -0.24, -1.08, 0.14, 0.22, "#5b6135"),
-        (2.45, -0.03, 0.82, 0.11, 0.19, "#384326"),
-        (2.33, -0.17, -0.92, 0.15, 0.24, "#62673a"),
-        (2.21, 0.04, 0.98, 0.12, 0.21, "#454e2b"),
-        (2.10, -0.10, -1.12, 0.14, 0.23, "#515a31"),
-        (1.98, 0.13, 0.88, 0.12, 0.20, "#63673b"),
-        (1.86, -0.03, -0.94, 0.15, 0.24, "#404a29"),
-        (1.74, 0.20, 1.04, 0.13, 0.22, "#596136"),
-        (1.62, 0.01, -1.02, 0.14, 0.22, "#4b542e"),
-        (1.50, 0.19, 0.96, 0.11, 0.19, "#62683b"),
-        (1.39, 0.04, -0.90, 0.13, 0.20, "#454d2b"),
-    ]
-    for i, (ly, lz, angle, sx, sy, col) in enumerate(leaves):
-        me = bpy.data.meshes.new("LM_Leaf_%02d_mesh" % i)
-        verts = [
-            (0.0, 0.0, 0.0),
-            (0.0, 0.385, 0.5),
-            (0.0, 0.0, 1.0),
-            (0.0, -0.385, 0.5),
-        ]
-        faces = [(0, 1, 2, 3)]
-        me.from_pydata(verts, [], faces)
-        me.update()
-        o = bpy.data.objects.new("BackdropLeaf_%02d" % i, me)
-        scene.collection.objects.link(o)
-        # local geometry: x = wall normal plane, y = width, z = up
-        o.scale = (1.0, sx, sy)
-        o.rotation_mode = "XYZ"
-        o.rotation_euler = (angle, 0.0, 0.0)
-        o.location = t2b((-0.139, ly, lz))
-        mat = new_material("LM_Leaf_%02d" % i, col, 0.86)
-        bsdf = mat.node_tree.nodes.get("Principled BSDF")
-        em = hex_to_linear("#46502a")
-        bsdf.inputs["Emission Color"].default_value = (em[0], em[1], em[2], 1.0)
-        bsdf.inputs["Emission Strength"].default_value = 0.0  # app glow is cosmetic, not a light
-        mat.use_backface_culling = False
-        o.data.materials.append(mat)
+    up_to_wall = Quaternion((0.0, 1.0, 0.0), math.pi / 2)
+    diamond = [Vector((0.0, 0.0, 0.0)), Vector((0.38, 0.5, 0.0)), Vector((0.0, 1.0, 0.0)), Vector((-0.38, 0.5, 0.0))]
+    verts, faces = [], []
+    for leaf in ivy["leaves"]:
+        q = up_to_wall @ Quaternion((0.0, 0.0, 1.0), leaf["angle"]) @ Quaternion((1.0, 0.0, 0.0), -leaf["tilt"])
+        origin = Vector(leaf["position"])
+        base = len(verts)
+        for corner in diamond:
+            p = origin + q @ (corner * leaf["size"])
+            verts.append(tuple(t2b((p.x, p.y, p.z))))
+        faces.append((base, base + 1, base + 2, base + 3))
+    me = bpy.data.meshes.new("LM_IvyLeaves_mesh")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    leaves_obj = bpy.data.objects.new("BackdropIvyLeaves", me)
+    scene.collection.objects.link(leaves_obj)
+    leaf_mat = new_material("LM_IvyLeaves", "#55672f", 0.5)
+    leaf_mat.use_backface_culling = False
+    leaves_obj.data.materials.append(leaf_mat)
 
-    log("built backdrop (%d bake receivers + %d slats + branch/leaves)" %
-        (len(BACKDROP_OBJECTS), 9))
+    log("built backdrop (%d bake receivers + %d window occluders + ivy: %d vines, %d leaves)" %
+        (len(BACKDROP_OBJECTS), len(occluders), len(ivy["vines"]), len(ivy["leaves"])))
     return BACKDROP_OBJECTS
 
 
@@ -629,12 +644,12 @@ def add_distance_window(data, cutoff):
     nt.links.new(sq.outputs[0], em.inputs["Strength"])
 
 
-def add_point(scene, pos_three, intensity, hex_color, cutoff):
+def add_point(scene, pos_three, intensity, hex_color, cutoff, shadow_radius):
     data = bpy.data.lights.new("LM_Point", type="POINT")
     data.energy = 4.0 * math.pi * intensity  # candela -> Blender W (verified by unit bake)
     data.color = hex_to_linear(hex_color)
-    data.shadow_soft_size = 0.0
-    _set_shadow(data, False)  # three pointLights have castShadow=false
+    data.shadow_soft_size = shadow_radius or 0.0
+    _set_shadow(data, shadow_radius is not None)
     add_distance_window(data, cutoff)
     obj = bpy.data.objects.new("LM_Point", data)
     scene.collection.objects.link(obj)
@@ -656,8 +671,8 @@ def add_spot(scene, cfg):
     data.color = hex_to_linear(cfg["color"])
     data.spot_size = min(math.radians(179.0), 2.0 * half)
     data.spot_blend = spot_blend_from_penumbra(half, cfg["penumbra"])
-    data.shadow_soft_size = 0.0
-    _set_shadow(data, False)  # app spotlight has castShadow={false}
+    data.shadow_soft_size = cfg["shadow_radius"]
+    _set_shadow(data, True)
     add_distance_window(data, cfg["distance"])
     obj = bpy.data.objects.new("LM_LampSpot", data)
     scene.collection.objects.link(obj)
@@ -674,13 +689,15 @@ def build_lights(scene):
     for o in [o for o in bpy.data.objects if o.type == "LIGHT"]:
         bpy.data.objects.remove(o, do_unlink=True)
     for pos, intensity, color, shadow in SUN_LIGHTS:
+        if tuple(pos) == REALTIME_SUN_POSITION and not BAKE_REALTIME_SUN:
+            continue
         obj = add_sun(scene, pos, intensity, color, shadow)
         if tuple(pos) == REALTIME_SUN_POSITION:
             LM_LIGHTS["realtime_sun"] = obj
         else:
             LM_LIGHTS["others"].append(obj)
-    for pos, intensity, color, cutoff in POINT_LIGHTS:
-        add_point(scene, pos, intensity, color, cutoff)
+    for pos, intensity, color, cutoff, shadow_radius in POINT_LIGHTS:
+        add_point(scene, pos, intensity, color, cutoff, shadow_radius)
     LM_LIGHTS["lamp"] = add_spot(scene, SPOT)
 
     world = bpy.data.worlds.new("LM_World")
@@ -1190,14 +1207,26 @@ def linear_to_srgb_np(x):
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1.0 / 2.4) - 0.055)
 
 
-def encode_lightmap(img):
-    """Baked DIFFUSE (colour off) -> three.js irradiance E -> 8-bit sRGB-curve + scale."""
+def encode_lightmap(img, scale_exclude=()):
+    """Baked DIFFUSE (colour off) -> three.js irradiance E -> 8-bit sRGB-curve + scale.
+
+    scale_exclude: atlas tiles (x, y, w, h in px) left out of the scale percentile, grown by
+    BAKE_MARGIN_PX since the bake margin bleeds their texels into the gaps around them. The lamp's
+    own parts sit centimetres from the spot; once the spot casts shadows, the lit texels
+    elsewhere thin out and those near-field hot spots would set the scale (thousands instead
+    of ~50), crushing everything else into a few 8-bit codes. They clip instead.
+    """
     px = image_pixels(img)
     irradiance = px[:, :, :3].astype(np.float64) * math.pi  # bake = E/pi (unit-tested)
     lum = irradiance.max(axis=2)
     covered = lum > 1e-6
+    reference = covered.copy()
+    for x, y, w, h in scale_exclude:
+        m = BAKE_MARGIN_PX
+        reference[max(0, int(y) - m):int(math.ceil(y + h)) + m, max(0, int(x) - m):int(math.ceil(x + w)) + m] = False
     vals = lum[covered] if covered.any() else np.array([1.0])
-    p = float(np.percentile(vals, LM_SCALE_PERCENTILE))
+    ref_vals = lum[reference] if reference.any() else vals
+    p = float(np.percentile(ref_vals, LM_SCALE_PERCENTILE))
     # round the scale up to 2 significant digits so it is easy to type as lightMapIntensity
     mag = 10.0 ** math.floor(math.log10(max(p, 1e-6)))
     scale = math.ceil(p / mag * 10.0) / 10.0 * mag
@@ -1309,7 +1338,7 @@ def main():
     os.makedirs(WEB_OUT_DIR, exist_ok=True)
     os.makedirs(TEX_OUT_DIR, exist_ok=True)
 
-    scene, lamp_root, lamp_root_original = build_scene()
+    scene, lamp_root, lamp_root_original, mural_shifted = build_scene()
     build_backdrop(scene)
     build_lights(scene)
     device_backend = setup_cycles(scene, ARGS.device)
@@ -1353,9 +1382,10 @@ def main():
         render_preview(scene, PREVIEW_PATH)
     restore_material_overrides(overrides)
 
-    props_rgb, props_lm_stats = encode_lightmap(lm_props)
+    lamp_tiles = [d["rect"] for d in prop_items if d["obj"] in lamp_objs]
+    props_rgb, props_lm_stats = encode_lightmap(lm_props, lamp_tiles)
     back_rgb, back_lm_stats = encode_lightmap(lm_back)
-    lamp_props_rgb, lamp_props_stats = encode_lightmap(lamp_props)
+    lamp_props_rgb, lamp_props_stats = encode_lightmap(lamp_props, lamp_tiles)
     lamp_back_rgb, lamp_back_stats = encode_lightmap(lamp_back)
     log("props lamp lightmap %s" % lamp_props_stats)
     log("backdrop lamp lightmap %s" % lamp_back_stats)
@@ -1373,6 +1403,8 @@ def main():
 
     # Restore the lamp's original local frame before export.
     lamp_root.location = lamp_root_original
+    for o in mural_shifted:
+        o.location.x -= BACKDROP_INPUT["muralShift"]
 
     # --- exports -----------------------------------------------------------
     # Room first (its hidden duplicates carry the materials the app reuses).
@@ -1425,7 +1457,7 @@ def main():
         "bake_samples": SAMPLES,
         "ao_samples": AO_SAMPLES,
         "diffuse_bounces": DIFFUSE_BOUNCES,
-        "realtime_sun_excluded": SUBTRACT_REALTIME_SUN,
+        "realtime_sun_excluded": not BAKE_REALTIME_SUN,
         "encoding": {
             "type": "srgb8_scaled",
             "file_format": "PNG, 8-bit RGB, no alpha, no gAMA/iCCP chunk",

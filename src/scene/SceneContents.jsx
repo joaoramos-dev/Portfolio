@@ -4,7 +4,7 @@ import { SMOKE_EMITTERS } from '../config/scene.js'
 import { isSmokeActive } from '../config/boot.js'
 import ErrorBoundary from '../ui/ErrorBoundary.jsx'
 import Floor from './backdrop/Floor.jsx'
-import ShadowSlats from './backdrop/ShadowSlats.jsx'
+import WindowOccluders from './backdrop/WindowOccluders.jsx'
 import Wall from './backdrop/Wall.jsx'
 import CameraDirector from './CameraDirector.jsx'
 import DevPerformanceOverlay from './DevPerformanceOverlay.jsx'
@@ -23,7 +23,8 @@ import StaticShadowBake from './StaticShadowBake.jsx'
  *
  * - ktx2Ready: the renderer has initialized the KTX2 loader (backdrop textures may decode).
  * - modelsEnabled: the model subtree may mount (set after the first commit).
- * - quality: useAdaptiveDpr() result.
+ * - quality: useAdaptiveDpr() result. quality.lite skips the adaptive monitor, the shadow
+ *   bake, smoke and post-processing.
  */
 export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, quality }) {
   const { sceneReady, bootStep, reducedMotion } = useScene()
@@ -31,7 +32,7 @@ export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, qualit
     <>
       {/* Only sample once the boot sequence has finished: loading and the boot FPS dip would
         otherwise force the pixel ratio down while the scene is still warming up. */}
-      {bootStep === 'ready' && sceneReady && (
+      {bootStep === 'ready' && sceneReady && !quality.lite && (
         <PerformanceMonitor
           onDecline={quality.lowerQuality}
           onIncline={quality.raiseQuality}
@@ -48,7 +49,7 @@ export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, qualit
           </Suspense>
         </ErrorBoundary>
       )}
-      <ShadowSlats />
+      <WindowOccluders />
       {ktx2Ready && (
         <ErrorBoundary label="Floor" onError={loaded.floor}>
           <Suspense fallback={null}>
@@ -59,14 +60,15 @@ export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, qualit
       <CameraDirector />
       {/* Contact shadows under the props are part of the baked lightmap; the key light's
         shadow map is baked once everything has loaded. */}
-      {sceneReady && <StaticShadowBake />}
+      {sceneReady && !quality.lite && <StaticShadowBake />}
       <ErrorBoundary label="AssetModel" onError={loaded.model}>
         <Suspense fallback={null}>{modelsEnabled && <AssetModel onLoaded={loaded.model} />}</Suspense>
       </ErrorBoundary>
-      {SMOKE_EMITTERS.map(({ id, ...emitter }) => (
-        <SmokePlume key={id} {...emitter} animate={!reducedMotion} active={isSmokeActive(bootStep)} lowQuality={quality.lowQuality} />
-      ))}
-      <PostFx />
+      {!quality.lite &&
+        SMOKE_EMITTERS.map(({ id, ...emitter }) => (
+          <SmokePlume key={id} {...emitter} animate={!reducedMotion} active={isSmokeActive(bootStep)} lowQuality={quality.lowQuality} />
+        ))}
+      {!quality.lite && <PostFx />}
       {import.meta.env.DEV && <DevPerformanceOverlay />}
     </>
   )

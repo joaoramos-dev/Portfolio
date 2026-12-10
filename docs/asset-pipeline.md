@@ -23,7 +23,7 @@ The office room comes from a third-party pack (`OfficeAssets_free`) whose redist
 licence is unknown. `desk_room_fixed.glb`, `desk_room_web.glb` and
 `mural_case_props.blend` stay on the author's machine and are git-ignored, as are the
 intermediate folders `bake/` and `artifacts/`. A fresh clone can run `sync:projects`,
-`bake:wall`, `encode:textures` and `assets:revisions`, but not the room repair, the bake,
+`bake:wall`, `compose:poster`, `encode:textures` and `assets:revisions`, but not the room repair, the bake,
 `lightmap:uv1`, `optimize:models` or `check:ktx2`.
 
 ## Running the pipeline
@@ -49,7 +49,8 @@ Full order, from the repository root:
    ```
 4. Lightmap bake: `npm run bake:lightmap` (options after `--`, see below).
 5. `npm run assets:lightmap`, which chains `lightmap:uv1`, `encode:lightmaps` and `optimize:models`.
-6. `npm run bake:wall` then `npm run encode:textures` for the wall and floor.
+6. `npm run bake:wall`, `npm run compose:poster`, then `npm run encode:textures` for the wall,
+   the poster print (Resident Evil 2 cover, © CAPCOM, fan tribute) and the floor.
 7. `npm run check:ktx2` (optional quality report).
 
 `optimize:models`, `encode:lightmaps` and `encode:textures` finish with
@@ -163,8 +164,7 @@ textures and only get the meshopt step.
 | floor roughness | 2048 → 1024 px | ETC1S, linear |
 | floor normal | 2048 → 1024 px | UASTC RDO 1.25, linear |
 | wall albedo / roughness | source size | ETC1S, sRGB / linear |
-| wall normal | source size | UASTC RDO 1.25, linear |
-| wall window shadow | source size | UASTC, linear, alpha kept |
+| wall normal | 1536×744 | UASTC RDO 1.25, linear |
 
 Images are flipped vertically before encoding to match the `flipY = true` the planes were
 authored with (KTX2 uploads without flipping). Source JPG/PNG files are kept.

@@ -1,15 +1,19 @@
 import { useCallback, useEffect, useState } from 'react'
 import { createTranslator, getLanguage, LanguageProvider } from './i18n/index.js'
-import { isWebGLAvailable } from './lib/webgl.js'
+import { getWebGLSupport } from './lib/webgl.js'
 import Experience from './scene/Experience.jsx'
 import ErrorBoundary from './ui/ErrorBoundary.jsx'
 import StaticFallback from './ui/StaticFallback.jsx'
 
-/** Picks the 3D experience or the static fallback (no WebGL, render error, lost GPU context). */
+/**
+ * Picks the 3D experience (lite when WebGL only runs in software) or the static fallback
+ * (no WebGL, render error, lost GPU context).
+ */
 export default function App() {
   const [language] = useState(() => getLanguage())
+  const [support] = useState(getWebGLSupport)
   // 'unsupported' | 'context-lost' | null. Render errors are handled by the ErrorBoundary.
-  const [failure, setFailure] = useState(() => (isWebGLAvailable() ? null : 'unsupported'))
+  const [failure, setFailure] = useState(() => (support === 'none' ? 'unsupported' : null))
   const handleContextLost = useCallback(() => setFailure('context-lost'), [])
 
   useEffect(() => {
@@ -27,7 +31,7 @@ export default function App() {
           <StaticFallback reason={failure} />
         ) : (
           <ErrorBoundary label="Experience" fallback={<StaticFallback reason="error" />}>
-            <Experience onContextLost={handleContextLost} />
+            <Experience onContextLost={handleContextLost} lite={support === 'software'} />
           </ErrorBoundary>
         )}
       </main>

@@ -45,6 +45,11 @@ export default {
     photo: 'Porta-retratos: contato',
     overview: 'Voltar à visão geral',
   },
+  lite: {
+    notice:
+      'Modo leve: a aceleração de hardware do navegador está desligada. Ative-a nas configurações (Sistema › Usar aceleração de hardware) para ver a cena completa.',
+    dismiss: 'Fechar aviso',
+  },
   sound: {
     label: 'Som de inicialização',
     on: 'Som: ligado',

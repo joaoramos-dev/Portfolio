@@ -1,63 +1,87 @@
-import { useEffect, useMemo } from 'react'
-import { BufferGeometry, CatmullRomCurve3, DoubleSide, Shape, ShapeGeometry, TubeGeometry, Vector3 } from 'three'
-import { WALL_PLANT } from '../../config/scene.js'
+import { useEffect, useLayoutEffect, useMemo, useRef } from 'react'
+import { CatmullRomCurve3, Color, DoubleSide, Object3D, Quaternion, Shape, ShapeGeometry, TubeGeometry, Vector3 } from 'three'
+import { mergeGeometries } from 'three/examples/jsm/utils/BufferGeometryUtils.js'
+import { createIvyLayout } from './ivy.js'
 
+/**
+ * Unit ivy leaf (1 m long, tip at +Y, face towards +Z): a pointed ovate blade folded along
+ * the midrib and curled back at the tip, so it catches light like a real leaf.
+ */
 function createLeafGeometry() {
   const shape = new Shape()
   shape.moveTo(0, 0)
-  shape.quadraticCurveTo(0.42, 0.18, 0.34, 0.61)
-  shape.quadraticCurveTo(0.21, 0.9, 0, 1)
-  shape.quadraticCurveTo(-0.28, 0.72, -0.34, 0.43)
-  shape.quadraticCurveTo(-0.35, 0.14, 0, 0)
-  return new ShapeGeometry(shape, 8)
+  shape.bezierCurveTo(0.34, 0.06, 0.46, 0.42, 0.3, 0.68)
+  shape.bezierCurveTo(0.2, 0.84, 0.08, 0.94, 0, 1)
+  shape.bezierCurveTo(-0.08, 0.94, -0.2, 0.84, -0.3, 0.68)
+  shape.bezierCurveTo(-0.46, 0.42, -0.34, 0.06, 0, 0)
+  const geometry = new ShapeGeometry(shape, 6)
+  const position = geometry.attributes.position
+  for (let index = 0; index < position.count; index += 1) {
+    const x = position.getX(index)
+    const y = position.getY(index)
+    position.setZ(index, Math.abs(x) * 0.32 - y * y * 0.12)
+  }
+  geometry.computeVertexNormals()
+  return geometry
 }
 
-function createLeafVeinGeometry() {
-  return new BufferGeometry().setFromPoints([
-    new Vector3(0, 0.02, 0.004),
-    new Vector3(0.015, 0.28, 0.004),
-    new Vector3(0, 0.55, 0.004),
-    new Vector3(0, 0.94, 0.004),
-  ])
-}
-
-/** A climbing plant hanging down the wall: one stem and unit-sized leaves scaled per leaf. */
-export default function WallPlant() {
-  const stemGeometry = useMemo(
-    () => new TubeGeometry(new CatmullRomCurve3(WALL_PLANT.stem.map((point) => new Vector3(...point))), 20, 0.006, 5, false),
-    [],
+function createStemGeometry(vines) {
+  const tubes = vines.map(
+    (points) => new TubeGeometry(new CatmullRomCurve3(points.map((point) => new Vector3(...point))), points.length * 2, 0.0028, 4, false),
   )
+  const merged = mergeGeometries(tubes)
+  tubes.forEach((tube) => tube.dispose())
+  return merged
+}
+
+const UP_TO_WALL = new Quaternion().setFromAxisAngle(new Vector3(0, 1, 0), Math.PI / 2)
+const Z_AXIS = new Vector3(0, 0, 1)
+const X_AXIS = new Vector3(1, 0, 0)
+
+/** Ivy hanging from the ceiling in the top-right corner: merged stems plus one instanced leaf mesh. */
+export default function WallPlant() {
+  const layout = useMemo(() => createIvyLayout(), [])
   const leafGeometry = useMemo(() => createLeafGeometry(), [])
-  const leafVeinGeometry = useMemo(() => createLeafVeinGeometry(), [])
+  const stemGeometry = useMemo(() => createStemGeometry(layout.vines), [layout])
+  const leavesRef = useRef(null)
+
   useEffect(
     () => () => {
-      stemGeometry.dispose()
       leafGeometry.dispose()
-      leafVeinGeometry.dispose()
+      stemGeometry.dispose()
     },
-    [stemGeometry, leafGeometry, leafVeinGeometry],
+    [leafGeometry, stemGeometry],
   )
+
+  useLayoutEffect(() => {
+    const mesh = leavesRef.current
+    const dummy = new Object3D()
+    const inPlane = new Quaternion()
+    const outward = new Quaternion()
+    const color = new Color()
+    layout.leaves.forEach((leaf, index) => {
+      inPlane.setFromAxisAngle(Z_AXIS, leaf.angle)
+      outward.setFromAxisAngle(X_AXIS, -leaf.tilt)
+      dummy.position.set(...leaf.position)
+      dummy.quaternion.copy(UP_TO_WALL).multiply(inPlane).multiply(outward)
+      dummy.scale.setScalar(leaf.size)
+      dummy.updateMatrix()
+      mesh.setMatrixAt(index, dummy.matrix)
+      mesh.setColorAt(index, color.set(leaf.color))
+    })
+    mesh.instanceMatrix.needsUpdate = true
+    mesh.instanceColor.needsUpdate = true
+    mesh.computeBoundingSphere()
+  }, [layout])
 
   return (
     <>
       <mesh geometry={stemGeometry} castShadow receiveShadow>
-        <meshStandardMaterial color="#292719" roughness={0.9} />
+        <meshStandardMaterial color="#2a2619" roughness={0.9} />
       </mesh>
-      {WALL_PLANT.leaves.map((leaf, index) => (
-        <group
-          key={index}
-          position={[WALL_PLANT.leafX, leaf.y, leaf.z]}
-          rotation={[0, Math.PI / 2, leaf.angle]}
-          scale={[leaf.size[0], leaf.size[1], 1]}
-        >
-          <mesh geometry={leafGeometry} castShadow receiveShadow>
-            <meshStandardMaterial color={leaf.color} emissive="#46502a" emissiveIntensity={0.11} roughness={0.86} side={DoubleSide} />
-          </mesh>
-          <line geometry={leafVeinGeometry}>
-            <lineBasicMaterial color="#9a9760" transparent opacity={0.42} />
-          </line>
-        </group>
-      ))}
+      <instancedMesh ref={leavesRef} args={[leafGeometry, undefined, layout.leaves.length]} castShadow receiveShadow>
+        <meshStandardMaterial roughness={0.5} side={DoubleSide} emissive="#2b3a1a" emissiveIntensity={0.45} />
+      </instancedMesh>
     </>
   )
 }

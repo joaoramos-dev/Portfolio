@@ -2,6 +2,7 @@ import { useEffect, useMemo } from 'react'
 import { useThree } from '@react-three/fiber'
 import { useGLTF } from '@react-three/drei'
 import { ASSET_URLS } from '../../config/assets.js'
+import { MURAL_WALL_SHIFT } from '../../config/scene.js'
 import { withSharedKTX2 } from '../../lib/ktx2/sharedLoader.js'
 import { disposeMaterials, mapMaterials, tuneMaterialTextures } from './materials.js'
 
@@ -44,6 +45,13 @@ export function useRoomModel() {
           material.emissiveIntensity = 0.26
           material.needsUpdate = true
         }
+        // The folding-table frame is powder-coated steel: paint is a dielectric, so it takes
+        // the baked light (the source asset marks it as bare metal with no textures).
+        if (material.name === 'M_Table_2048') {
+          material.metalness = 0
+          material.roughness = 0.55
+          material.color.set('#d6ccb8')
+        }
         // Aged beige plastic for the computer set.
         if (COMPUTER_PARTS.includes(node.name) && material.name === 'M_Computer_2048') {
           material.color.set('#d3b993')
@@ -51,6 +59,7 @@ export function useRoomModel() {
         tuneMaterialTextures(material, anisotropy)
       }
     })
+    clone.getObjectByName('PinBoard').position.x += MURAL_WALL_SHIFT
     for (const name of REPLACED_OBJECTS) {
       const object = clone.getObjectByName(name)
       if (object) object.visible = false

@@ -34,7 +34,7 @@ export const WALL_TEXTURE_PATHS = {
   albedo: 'textures/backdrop_wall/wall_albedo.ktx2',
   roughness: 'textures/backdrop_wall/wall_roughness.ktx2',
   normal: 'textures/backdrop_wall/wall_normal.ktx2',
-  windowShadow: 'textures/backdrop_wall/wall_window_shadow.ktx2',
+  poster: 'textures/backdrop_wall/poster_re2.ktx2',
 }
 
 /** Basis transcoder (copied from three/examples) used by the shared KTX2Loader. */

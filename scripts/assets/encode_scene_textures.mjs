@@ -5,14 +5,14 @@
 // - The floor (wood_table_001) is resized from 2048 to 1024 px with a Lanczos
 //   kernel before encoding; the source JPGs (assets/source/textures/) are kept untouched.
 // - Color/albedo maps use ETC1S (sRGB). Roughness maps use ETC1S (linear) to keep
-//   the files small, normal maps use UASTC (linear) for detail. The wall window
-//   shadow keeps its alpha and uses UASTC linear so a near-black RGB stays neutral.
+//   the files small, normal maps use UASTC (linear) for detail.
 // - Textures loaded with drei's useTexture/TextureLoader use flipY = true, while
 //   KTX2 textures are uploaded as-is (no flip). To keep the planes looking
 //   identical we flip every source image vertically before encoding.
 //
 // Inputs:  assets/source/textures/wood_table_001/*_2k.jpg,
-//          assets/source/textures/backdrop_wall/*.png (from `npm run bake:wall`)
+//          assets/source/textures/backdrop_wall/*.png (from `npm run bake:wall` and
+//          `npm run compose:poster`)
 // Outputs: public/textures/wood_table_001/*_1k.ktx2, public/textures/backdrop_wall/*.ktx2
 //          (versioned)
 //
@@ -34,16 +34,13 @@ const JOBS = [
   { label: 'floor normal', src: 'textures/wood_table_001/wood_table_001_nor_gl_2k.jpg', out: 'textures/wood_table_001/wood_table_001_nor_gl_1k.ktx2', resize: [1024, 1024], kind: 'uastc-normal', oetf: 'linear' },
   { label: 'wall albedo', src: 'textures/backdrop_wall/wall_albedo.png', out: 'textures/backdrop_wall/wall_albedo.ktx2', kind: 'etc1s', oetf: 'srgb' },
   { label: 'wall roughness', src: 'textures/backdrop_wall/wall_roughness.png', out: 'textures/backdrop_wall/wall_roughness.ktx2', kind: 'etc1s', oetf: 'linear' },
-  { label: 'wall normal', src: 'textures/backdrop_wall/wall_normal.png', out: 'textures/backdrop_wall/wall_normal.ktx2', kind: 'uastc-normal', oetf: 'linear' },
-  { label: 'wall window shadow', src: 'textures/backdrop_wall/wall_window_shadow.png', out: 'textures/backdrop_wall/wall_window_shadow.ktx2', kind: 'uastc-shadow', oetf: 'linear' },
+  { label: 'wall normal', src: 'textures/backdrop_wall/wall_normal.png', out: 'textures/backdrop_wall/wall_normal.ktx2', resize: [1536, 744], kind: 'uastc-normal', oetf: 'linear' },
+  { label: 'poster print', src: 'textures/backdrop_wall/poster_re2.png', out: 'textures/backdrop_wall/poster_re2.ktx2', kind: 'etc1s', oetf: 'srgb' },
 ]
 
 function toktxArgs(job) {
   if (job.kind === 'uastc-normal') {
     return ['--encode', 'uastc', '--uastc_quality', '3', '--uastc_rdo_l', '1.25', '--uastc_rdo_d', '65536', '--zcmp', '20', '--assign_oetf', 'linear', '--genmipmap']
-  }
-  if (job.kind === 'uastc-shadow') {
-    return ['--encode', 'uastc', '--uastc_quality', '3', '--zcmp', '20', '--assign_oetf', 'linear', '--genmipmap']
   }
   return ['--encode', 'etc1s', '--clevel', '4', '--qlevel', '255', '--assign_oetf', job.oetf, '--genmipmap']
 }

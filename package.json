@@ -33,6 +33,7 @@
     "optimize:models": "node scripts/assets/optimize_models.mjs && npm run assets:revisions",
     "assets:lightmap": "npm run lightmap:uv1 && npm run encode:lightmaps && npm run optimize:models",
     "bake:wall": "node scripts/assets/bake_backdrop_wall.mjs",
+    "compose:poster": "node scripts/assets/compose_poster.mjs",
     "encode:textures": "node scripts/assets/encode_scene_textures.mjs && npm run assets:revisions",
     "assets:revisions": "node scripts/assets/write_asset_revisions.mjs",
     "check:ktx2": "node scripts/assets/check_ktx2_quality.mjs"
