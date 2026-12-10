@@ -149,7 +149,7 @@ export default {
           'Migração eSocial: o coletor em Python substituiu o processo em Delphi, que levava horas ou dias.',
           'PostgreSQL · SQL Server · Firebird · ETL',
         ],
-        source: 'Especialista em Migração de Dados · Alterdata · 2023 a 2025',
+        source: ['Especialista em Migração de Dados', 'Alterdata · 2023 a 2025'],
       },
       backend: {
         label: 'Backend & APIs',

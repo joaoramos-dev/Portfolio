@@ -368,7 +368,8 @@ function paintClipping(ctx, pen, w, h, copy, { random }) {
   const sourceY = h - 26
   paintNewsprint(ctx, 12, y + 1, w - 24, Math.max(0, sourceY - 9 - y), random)
   pen.rule(12, sourceY - 5.5, w - 12, { color: 'rgba(42,33,25,.4)' })
-  pen.paragraph(copy.source, 12, sourceY, w - 24, { family: MONO, size: 3.3, color: MUTED })
+  // Source on two fixed lines (role, then company and dates), so the dates never split.
+  copy.source.forEach((line, index) => pen.text(line, 12, sourceY + index * 4.6, { family: MONO, size: 3.3, color: MUTED }))
 }
 
 /** Small sketch at the foot of a dossier, one per competence area. */

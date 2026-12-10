@@ -149,7 +149,7 @@ export default {
           'eSocial migration: a Python collector replaced the Delphi process, which took hours or days.',
           'PostgreSQL · SQL Server · Firebird · ETL',
         ],
-        source: 'Data Migration Specialist · Alterdata · 2023 to 2025',
+        source: ['Data Migration Specialist', 'Alterdata · 2023 to 2025'],
       },
       backend: {
         label: 'Backend & APIs',
