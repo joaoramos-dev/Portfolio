@@ -1,24 +1,42 @@
 /* Scene menu, sound switch and screen-reader summary (src/ui). The summary is visually hidden
    until it contains keyboard focus (see base.css). */
 
+:root {
+  /* Height the bottom HUD reserves (icons, open view's name, way back); other overlays sit above it. */
+  --hud-bottom: clamp(14px, 3vh, 28px);
+  --hud-height: calc(var(--hud-bottom) + 92px);
+}
+
 .scene-nav {
   position: absolute;
-  top: clamp(12px, 2.6vh, 24px);
+  bottom: var(--hud-bottom);
   left: 50%;
   z-index: 7;
   display: flex;
-  gap: 4px;
+  width: max-content;
+  flex-direction: column;
+  align-items: center;
+  gap: 24px;
   transform: translateX(-50%);
   transition: opacity 0.6s ease-out;
 }
 
-/* A soft shadow behind the icons keeps them legible over the lit scene. */
+.scene-nav-icons {
+  display: flex;
+  gap: clamp(28px, 5vw, 64px);
+}
+
+/* A dark fade up from the bottom edge, full width, keeps the HUD legible over bright paper. */
 .scene-nav::before {
   content: '';
   position: absolute;
-  inset: -14px -40px;
+  bottom: calc(-1 * var(--hud-bottom));
+  left: 50%;
   z-index: -1;
-  background: radial-gradient(closest-side, rgba(10, 7, 5, 0.5), transparent);
+  width: 100vw;
+  height: calc(var(--hud-height) + 160px);
+  background: linear-gradient(to top, rgba(8, 6, 4, 0.82), rgba(8, 6, 4, 0.55) 60%, transparent);
+  transform: translateX(-50%);
   pointer-events: none;
 }
 
@@ -26,7 +44,7 @@
   opacity: 0;
 }
 
-.scene-nav button {
+.scene-nav-icons button {
   position: relative;
   display: grid;
   place-items: center;
@@ -54,17 +72,17 @@
   filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7));
 }
 
-.scene-nav button:hover {
+.scene-nav-icons button:hover {
   color: #f2e6d8;
   background: rgba(233, 223, 210, 0.06);
 }
 
 /* The open view: lit icon with the board's red thread as a dot below it. */
-.scene-nav button[aria-pressed='true'] {
+.scene-nav-icons button[aria-pressed='true'] {
   color: #e3b17b;
 }
 
-.scene-nav button[aria-pressed='true']::after {
+.scene-nav-icons button[aria-pressed='true']::after {
   content: '';
   position: absolute;
   bottom: 3px;
@@ -76,7 +94,7 @@
   background: #c94f3d;
 }
 
-/* Short name under the icon, shown on hover and keyboard focus. */
+/* Short name under the icon: on hover and keyboard focus, and always for the open view. */
 .scene-nav-label {
   position: absolute;
   top: calc(100% + 4px);
@@ -97,44 +115,88 @@
   pointer-events: none;
 }
 
-.scene-nav button:hover .scene-nav-label,
-.scene-nav button:focus-visible .scene-nav-label {
+.scene-nav-icons button:hover .scene-nav-label,
+.scene-nav-icons button:focus-visible .scene-nav-label,
+.scene-nav-icons button[aria-pressed='true'] .scene-nav-label {
   opacity: 1;
   transform: translate(-50%, 0);
 }
 
-.scene-nav button:disabled {
+.scene-nav-icons button:disabled {
   cursor: default;
 }
 
-.scene-nav button:focus-visible {
+.scene-nav-icons button:focus-visible {
   outline: 1px solid #e3b17b;
   outline-offset: -2px;
 }
 
-/* Narrow screens: tighter icons so the menu clears the sound switch. */
-@media (max-width: 480px) {
-  .scene-nav {
-    gap: 0;
-  }
+/* The way back to the desk, under the icons while a view is open. */
+.scene-nav-back {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 4px 6px;
+  border: 0;
+  background: none;
+  color: #e3b17b;
+  font:
+    11px 'DM Sans',
+    sans-serif;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  cursor: pointer;
+  animation: focus-arrive 0.28s ease-out both;
+}
 
-  .scene-nav button {
-    width: 40px;
-    height: 40px;
+.scene-nav-back:hover {
+  color: #f2cfa6;
+}
+
+.scene-nav-back kbd {
+  padding: 2px 5px;
+  border: 1px solid rgba(226, 203, 175, 0.22);
+  border-radius: 2px;
+  color: #9f9384;
+  font:
+    9px 'DM Mono',
+    monospace;
+}
+
+.scene-nav-back:focus-visible {
+  outline: 1px solid #e3b17b;
+  outline-offset: 2px;
+}
+
+@media (pointer: coarse) {
+  .scene-nav-back kbd {
+    display: none;
+  }
+}
+
+/* Narrow screens: the notice moves to the top so the HUD keeps the bottom. */
+@media (max-width: 600px) {
+  .lite-notice {
+    top: 56px;
+    bottom: auto;
   }
 }
 
 @media (hover: none) {
-  .scene-nav button:hover {
+  .scene-nav-icons button:hover {
     background: none;
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .scene-nav,
-  .scene-nav button,
+  .scene-nav-icons button,
   .scene-nav-label {
     transition: none;
+  }
+
+  .scene-nav-back {
+    animation: none;
   }
 }
 

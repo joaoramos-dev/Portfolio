@@ -29,9 +29,10 @@ const ICONS = {
 }
 
 /**
- * Game-style menu: one icon per hotspot, centred at the top. The icon of the open view is lit;
- * pressing it again returns to the overview (as do Esc and the panel's back button). When a view
- * opened from here is left, focus returns to the button that opened it.
+ * Game-style HUD at the bottom centre: one icon per hotspot, spaced apart. The icon of the open
+ * view is lit with its name under it, and the way back to the desk (also Esc, or the lit icon
+ * pressed again) sits below. When a view opened from here is left, focus returns to the button
+ * that opened it.
  */
 export default function SceneNav() {
   const { focus, changeFocus, sceneReady } = useScene()
@@ -50,33 +51,40 @@ export default function SceneNav() {
 
   return (
     <nav className={`scene-nav${sceneReady ? '' : ' scene-nav-waiting'}`} aria-label={t('nav.label')}>
-      {FOCUS_TARGETS.map((target) => {
-        const open = focus === target
-        return (
-          <button
-            key={target}
-            ref={(element) => {
-              buttons.current[target] = element
-            }}
-            type="button"
-            disabled={!sceneReady}
-            aria-label={t(`nav.${target}`)}
-            aria-pressed={open}
-            onClick={() => {
-              if (open) return changeFocus('overview')
-              openedFrom.current = target
-              changeFocus(target)
-            }}
-          >
-            <svg viewBox="0 0 24 24" aria-hidden="true">
-              {ICONS[target]}
-            </svg>
-            <span className="scene-nav-label" aria-hidden="true">
-              {t(`nav.short.${target}`)}
-            </span>
-          </button>
-        )
-      })}
+      <div className="scene-nav-icons">
+        {FOCUS_TARGETS.map((target) => {
+          const open = focus === target
+          return (
+            <button
+              key={target}
+              ref={(element) => {
+                buttons.current[target] = element
+              }}
+              type="button"
+              disabled={!sceneReady}
+              aria-label={t(`nav.${target}`)}
+              aria-pressed={open}
+              onClick={() => {
+                if (open) return changeFocus('overview')
+                openedFrom.current = target
+                changeFocus(target)
+              }}
+            >
+              <svg viewBox="0 0 24 24" aria-hidden="true">
+                {ICONS[target]}
+              </svg>
+              <span className="scene-nav-label" aria-hidden="true">
+                {t(`nav.short.${target}`)}
+              </span>
+            </button>
+          )
+        })}
+      </div>
+      {focus !== 'overview' && (
+        <button type="button" className="scene-nav-back" onClick={() => changeFocus('overview')}>
+          {t('focus.back')} <kbd>Esc</kbd>
+        </button>
+      )}
     </nav>
   )
 }
