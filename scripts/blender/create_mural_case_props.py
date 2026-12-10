@@ -201,7 +201,10 @@ def add_pin(collection, name, center, cap_material, metal_material):
 
 def add_thread(collection, name, start: Vector, end: Vector, material, sag: float):
     """Create a small round thread tube between two tack heads."""
-    segments, sides, radius = 18, 6, 0.0008
+    # About one segment per centimetre (4 to 18): on short threads, rings a few millimetres
+    # apart are too close for the lightmap UV transfer to tell their vertices apart.
+    segments = max(4, min(18, round((end - start).length / 0.01)))
+    sides, radius = 6, 0.0008
     points = []
     for index in range(segments + 1):
         t = index / segments

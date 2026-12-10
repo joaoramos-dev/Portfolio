@@ -28,36 +28,36 @@
     "stats": {
       "props": {
         "scale": 6.8,
-        "irradiance_max": 247.8855,
+        "irradiance_max": 279.8827,
         "irradiance_p50": 0.0578,
-        "irradiance_p99_9": 6.7766,
-        "fraction_texels_clipped": 0.001032,
+        "irradiance_p99_9": 6.7746,
+        "fraction_texels_clipped": 0.001001,
         "quantization_rel_error_p50": 0.0159,
-        "quantization_rel_error_p99": 0.777
+        "quantization_rel_error_p99": 0.7773
       },
       "backdrop": {
         "scale": 3.0,
         "irradiance_max": 31.2301,
         "irradiance_p50": 0.0451,
-        "irradiance_p99_9": 2.9971,
+        "irradiance_p99_9": 2.9972,
         "fraction_texels_clipped": 0.000991,
         "quantization_rel_error_p50": 0.0128,
         "quantization_rel_error_p99": 0.0874
       },
       "props_lamp": {
         "scale": 31.0,
-        "irradiance_max": 17980.3871,
+        "irradiance_max": 17982.0438,
         "irradiance_p50": 0.0132,
-        "irradiance_p99_9": 30.2243,
-        "fraction_texels_clipped": 0.004641,
-        "quantization_rel_error_p50": 0.0424,
+        "irradiance_p99_9": 30.2396,
+        "fraction_texels_clipped": 0.004662,
+        "quantization_rel_error_p50": 0.0425,
         "quantization_rel_error_p99": 1.0
       },
       "backdrop_lamp": {
         "scale": 9.2,
         "irradiance_max": 42.2308,
         "irradiance_p50": 0.0027,
-        "irradiance_p99_9": 9.1543,
+        "irradiance_p99_9": 9.1542,
         "fraction_texels_clipped": 0.000945,
         "quantization_rel_error_p50": 0.0768,
         "quantization_rel_error_p99": 1.0
