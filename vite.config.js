@@ -46,7 +46,7 @@ function htmlHeadPlugin() {
   }
 }
 
-// Packages bundled into the long-cached 'three' and 'vendor' chunks (see manualChunks).
+// Packages bundled into the long-cached 'three' and 'vendor' chunks (see codeSplitting).
 const THREE_CHUNK_MODULES =
   /[\\/]node_modules[\\/](three|three-stdlib|postprocessing|@react-three|maath|troika-|camera-controls|meshline|stats-gl|detect-gpu)/
 const VENDOR_CHUNK_MODULES = /[\\/]node_modules[\\/](react|react-dom|scheduler|gsap)[\\/]/
@@ -55,18 +55,20 @@ export default defineConfig({
   base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), htmlHeadPlugin()],
   build: {
-    // The whole page is the 3D scene, so the `three` chunk (~1.1 MB, ~300 KB gzip) is
+    // The whole page is the 3D scene, so the `three` chunk (~1.25 MB, ~350 KB gzip) is
     // needed up front anyway: lazy-loading the scene would only delay its boot screen.
     // It is a separate, long-cached chunk; raise the warning limit to match it.
-    chunkSizeWarningLimit: 1200,
-    rollupOptions: {
+    chunkSizeWarningLimit: 1300,
+    rolldownOptions: {
       output: {
         // Keep the large, rarely-changing 3D libraries in their own cached chunk.
-        manualChunks: (id) => {
-          if (!id.includes('node_modules')) return undefined
-          if (THREE_CHUNK_MODULES.test(id)) return 'three'
-          if (VENDOR_CHUNK_MODULES.test(id)) return 'vendor'
-          return undefined
+        // A group also captures its modules' dependencies, so 'vendor' runs first:
+        // otherwise React would be pulled into 'three' through @react-three/fiber.
+        codeSplitting: {
+          groups: [
+            { name: 'three', test: THREE_CHUNK_MODULES, priority: 10 },
+            { name: 'vendor', test: VENDOR_CHUNK_MODULES, priority: 20 },
+          ],
         },
       },
     },
