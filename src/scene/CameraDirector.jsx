@@ -20,8 +20,14 @@ function viewFor(focus, muralStep, size) {
       compact: size.width < COMPACT_PAPER.maxWidth,
     })
   }
-  if (focus === 'mural' && size.width < COMPACT_PAPER.maxWidth) {
-    return boardView({ board: MURAL.board, wallShift: MURAL_WALL_SHIFT, fovDegrees: CAMERA_FOV, aspect: size.width / size.height })
+  if (focus === 'mural') {
+    return boardView({
+      board: MURAL.board,
+      wallShift: MURAL_WALL_SHIFT,
+      fovDegrees: CAMERA_FOV,
+      aspect: size.width / size.height,
+      compact: size.width < COMPACT_PAPER.maxWidth,
+    })
   }
   return CAMERA_VIEWS[focus] || CAMERA_VIEWS.overview
 }

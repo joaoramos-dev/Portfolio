@@ -18,7 +18,7 @@ function MuralScrollHud() {
   const label = paper ? t(`mural.papers.${paper.id}.label`) : t('mural.board')
   return (
     <>
-      <div className={`mural-scroll${paper ? ' mural-scroll-paper' : ''}`} aria-hidden="true">
+      <div className="mural-scroll" aria-hidden="true">
         <span className="mural-scroll-mouse" />
         <span className="mural-scroll-swipe" />
         <span className="mural-scroll-count">
@@ -39,23 +39,19 @@ function MuralScrollHud() {
   )
 }
 
-/** Caption for the focused object, with a way back to the overview (also Esc). */
+/**
+ * Caption for the focused object. The way back lives in the bottom HUD (SceneNav). On the mural
+ * the papers carry the content, so its title stays for screen readers only, next to the scroll cue.
+ */
 export default function FocusPanel() {
-  const { focus, changeFocus } = useScene()
+  const { focus } = useScene()
   const t = useT()
   if (focus === 'overview') return null
-  const back = (
-    <button type="button" className="focus-back" onClick={() => changeFocus('overview')}>
-      {t('focus.back')} <kbd>Esc</kbd>
-    </button>
-  )
   if (focus === 'mural') {
-    // Game-like HUD: the papers carry the content, so the panel keeps only the title and the way back.
     return (
       <>
-        <aside className="focus-panel focus-panel-mural">
+        <aside className="focus-panel sr-only">
           <h2>{t('focus.mural.title')}</h2>
-          {back}
         </aside>
         <MuralScrollHud />
       </>
@@ -63,12 +59,9 @@ export default function FocusPanel() {
   }
   return (
     <aside className="focus-panel" aria-live="polite">
-      <div>
-        <span className="focus-kicker">{t('focus.kicker')}</span>
-        <h2>{t(`focus.${focus}.title`)}</h2>
-        <p>{t(`focus.${focus}.text`)}</p>
-      </div>
-      {back}
+      <span className="focus-kicker">{t('focus.kicker')}</span>
+      <h2>{t(`focus.${focus}.title`)}</h2>
+      <p>{t(`focus.${focus}.text`)}</p>
     </aside>
   )
 }
