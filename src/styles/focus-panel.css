@@ -38,7 +38,7 @@
   line-height: 1.55;
 }
 
-.focus-panel button {
+.focus-panel .focus-back {
   display: flex;
   align-items: center;
   gap: 14px;
@@ -92,4 +92,126 @@
 .focus-panel button:focus-visible {
   outline: 1px solid #e3b17b;
   outline-offset: 3px;
+}
+
+/* Mural scroll-through: paper rail and scroll hint */
+
+.mural-rail {
+  display: flex;
+  align-items: center;
+  gap: 4px;
+  margin: 14px 0 0;
+  padding: 0;
+  list-style: none;
+}
+
+.mural-rail button {
+  display: block;
+  width: 18px;
+  height: 18px;
+  padding: 0;
+  border: 0;
+  background: none;
+  cursor: pointer;
+}
+
+.mural-rail button::before {
+  content: '';
+  display: block;
+  width: 6px;
+  height: 6px;
+  margin: auto;
+  border: 1px solid rgba(227, 177, 123, 0.55);
+  border-radius: 50%;
+  transition:
+    background-color 0.2s,
+    transform 0.2s;
+}
+
+.mural-rail button:hover::before {
+  background: rgba(227, 177, 123, 0.45);
+}
+
+.mural-rail button[aria-current]::before {
+  background: #c94f3d;
+  border-color: #c94f3d;
+  transform: scale(1.35);
+}
+
+/* The board: a small square, set apart from the papers. */
+.mural-rail-board {
+  margin-left: 6px;
+  padding-left: 8px;
+  border-left: 1px solid rgba(211, 153, 90, 0.27);
+}
+
+.mural-rail-board button::before {
+  border-radius: 1px;
+}
+
+.mural-hint {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin: 12px 0 0;
+  color: #e9dfd2;
+  font:
+    500 12px 'DM Sans',
+    sans-serif;
+  letter-spacing: 0.02em;
+  animation: focus-arrive 0.3s ease-out both;
+}
+
+.mural-hint small {
+  display: block;
+  margin-top: 2px;
+  color: #9f9384;
+  font:
+    9px 'DM Mono',
+    monospace;
+  letter-spacing: 0.12em;
+}
+
+/* Mouse outline with a wheel that rolls down. */
+.mural-hint-wheel {
+  position: relative;
+  flex: none;
+  width: 16px;
+  height: 24px;
+  border: 1px solid rgba(227, 177, 123, 0.7);
+  border-radius: 8px;
+}
+
+.mural-hint-wheel::after {
+  content: '';
+  position: absolute;
+  top: 5px;
+  left: 50%;
+  width: 2px;
+  height: 5px;
+  margin-left: -1px;
+  border-radius: 1px;
+  background: #c94f3d;
+  animation: mural-wheel 1.6s ease-in-out infinite;
+}
+
+@keyframes mural-wheel {
+  0% {
+    opacity: 0;
+    transform: translateY(-2px);
+  }
+  30% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(8px);
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .mural-hint,
+  .mural-hint-wheel::after {
+    animation: none;
+  }
 }

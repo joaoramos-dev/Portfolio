@@ -1,0 +1,262 @@
+{
+  "$comment": "Layout of the mural papers, read by the site (camera, content textures) and by scripts/blender/create_mural_case_props.py (geometry). Board frame: origin at the centre of the cork's usable area, u to the viewer's right (-z in the room), v up (+y), metres. Sizes are [width, height]. roll is the paper's in-plane rotation in degrees (positive = counter-clockwise for the viewer). Order is the scroll order. pins: pin positions in the paper's own frame, as fractions of its half-size. thread: pairs of paper ids joined by the red string, between their closest pair of pins.",
+  "board": {
+    "center": [
+      1.384,
+      1.3
+    ],
+    "frontX": -0.092,
+    "usable": [
+      0.69,
+      0.64
+    ]
+  },
+  "papers": [
+    {
+      "id": "case",
+      "kind": "file",
+      "size": [
+        0.24,
+        0.17
+      ],
+      "center": [
+        -0.17,
+        0.17
+      ],
+      "roll": -1.5,
+      "paper": "#8c8062",
+      "pins": [
+        [
+          -0.8,
+          0.82
+        ],
+        [
+          0.8,
+          0.82
+        ]
+      ]
+    },
+    {
+      "id": "origin",
+      "kind": "polaroid",
+      "size": [
+        0.1,
+        0.125
+      ],
+      "center": [
+        0.02,
+        0.2
+      ],
+      "roll": 3,
+      "paper": "#d9d2c3",
+      "pins": [
+        [
+          0,
+          0.86
+        ]
+      ]
+    },
+    {
+      "id": "motive",
+      "kind": "timeline",
+      "size": [
+        0.26,
+        0.09
+      ],
+      "center": [
+        -0.16,
+        0
+      ],
+      "roll": 1,
+      "paper": "#8b826e",
+      "pins": [
+        [
+          -0.86,
+          0.7
+        ],
+        [
+          0.86,
+          0.7
+        ]
+      ]
+    },
+    {
+      "id": "witnesses",
+      "kind": "notes",
+      "size": [
+        0.12,
+        0.12
+      ],
+      "center": [
+        0.2,
+        0.2
+      ],
+      "roll": -3,
+      "paper": "#a8995a",
+      "pins": [
+        [
+          0,
+          0.84
+        ],
+        [
+          0.74,
+          -0.86
+        ]
+      ]
+    },
+    {
+      "id": "evidence",
+      "kind": "clipping",
+      "size": [
+        0.13,
+        0.15
+      ],
+      "center": [
+        0.05,
+        0
+      ],
+      "roll": -2,
+      "paper": "#a59c88",
+      "pins": [
+        [
+          0,
+          0.86
+        ],
+        [
+          0,
+          -0.86
+        ]
+      ]
+    },
+    {
+      "id": "backend",
+      "kind": "dossier",
+      "size": [
+        0.145,
+        0.165
+      ],
+      "center": [
+        -0.255,
+        -0.19
+      ],
+      "roll": -1.2,
+      "paper": "#8a7652",
+      "pins": [
+        [
+          0,
+          0.86
+        ]
+      ]
+    },
+    {
+      "id": "frontend",
+      "kind": "dossier",
+      "size": [
+        0.145,
+        0.165
+      ],
+      "center": [
+        -0.085,
+        -0.19
+      ],
+      "roll": 1.4,
+      "paper": "#8b826e",
+      "pins": [
+        [
+          0,
+          0.86
+        ]
+      ]
+    },
+    {
+      "id": "data",
+      "kind": "dossier",
+      "size": [
+        0.145,
+        0.165
+      ],
+      "center": [
+        0.085,
+        -0.19
+      ],
+      "roll": -0.8,
+      "paper": "#8a7652",
+      "pins": [
+        [
+          0,
+          0.86
+        ]
+      ]
+    },
+    {
+      "id": "ai",
+      "kind": "dossier",
+      "size": [
+        0.145,
+        0.165
+      ],
+      "center": [
+        0.255,
+        -0.19
+      ],
+      "roll": 1.1,
+      "paper": "#8b826e",
+      "pins": [
+        [
+          0,
+          0.86
+        ]
+      ]
+    },
+    {
+      "id": "method",
+      "kind": "index",
+      "size": [
+        0.14,
+        0.09
+      ],
+      "center": [
+        0.22,
+        0.03
+      ],
+      "roll": 2,
+      "paper": "#c9bfa6",
+      "pins": [
+        [
+          0,
+          0.78
+        ]
+      ]
+    }
+  ],
+  "thread": [
+    [
+      "case",
+      "origin"
+    ],
+    [
+      "motive",
+      "evidence"
+    ],
+    [
+      "evidence",
+      "backend"
+    ],
+    [
+      "evidence",
+      "frontend"
+    ],
+    [
+      "evidence",
+      "data"
+    ],
+    [
+      "evidence",
+      "ai"
+    ],
+    [
+      "witnesses",
+      "method"
+    ]
+  ]
+}

@@ -66,6 +66,11 @@ export const CAMERA_TWEEN = { duration: 1.9, ease: 'power3.inOut' }
 /** Hotspots stay disabled until the camera tween has settled (tween + a short margin). */
 export const CAMERA_SETTLE_MS = CAMERA_TWEEN.duration * 1000 + 150
 
+/** Camera move between two mural steps (whole board or one paper); shorter than a focus change. */
+export const MURAL_STEP_TWEEN = { duration: 0.9, ease: 'power2.inOut' }
+/** Mural input stays paused until the step tween has settled. */
+export const MURAL_STEP_SETTLE_MS = MURAL_STEP_TWEEN.duration * 1000 + 80
+
 // --- Effects ------------------------------------------------------------------------------
 
 /** Raymarched smoke plumes: the cigarette in the ashtray and the coffee mug. */

@@ -1,4 +1,4 @@
-r"""Create editable, physical evidence cards for the desk pinboard.
+r"""Create the mural dossier on the desk pinboard: papers, tacks and red string.
 
 The reference desk is imported from its existing GLB into an empty scene. The
 saved Blender file keeps that reference scene plus the new props; the exported
@@ -10,7 +10,11 @@ Requires Blender 5.2 or newer. Run from the repository root:
         --blend-output assets/source/blender/mural_case_props.blend \
         --glb-output assets/source/models/mural_case_props.glb
 
+The papers, their tacks and the string come from src/data/mural.json, the same layout the
+site uses for the camera and the painted content (one source of truth).
+
 Inputs:  --source-glb    room GLB containing the "PinBoard" mesh
+         --layout        mural layout JSON (default: src/data/mural.json)
 Outputs: --blend-output  editable .blend (reference room + props, images packed)
          --glb-output    props-only GLB (source for scripts/assets/apply_lightmap_uv1.mjs)
 """
@@ -18,6 +22,7 @@ Outputs: --blend-output  editable .blend (reference room + props, images packed)
 from __future__ import annotations
 
 import argparse
+import json
 import math
 import sys
 from pathlib import Path
@@ -38,6 +43,7 @@ def parse_args() -> argparse.Namespace:
     parser.add_argument("--source-glb", required=True)
     parser.add_argument("--blend-output", required=True)
     parser.add_argument("--glb-output", required=True)
+    parser.add_argument("--layout", default=str(Path(__file__).resolve().parents[2] / "src" / "data" / "mural.json"))
     return parser.parse_args(argv)
 
 
@@ -52,8 +58,10 @@ def material(name: str, color: tuple[float, float, float, float], roughness: flo
 
 
 def add_paper_card(collection, name, center, width, height, back_x, front_x, color, roll=0.0):
-    """Create a slightly bowed paper sheet with thickness and UV-mapped front."""
-    segments = 4
+    """Create a slightly bowed paper sheet with thickness. The front face (material 1,
+    M_<name>_Content) maps the full 0..1 UV square: u to the viewer's right, v up, so the
+    site's canvas (flipY = false after the glTF V flip) lands upright."""
+    segments = 6
     vertices: list[tuple[float, float, float]] = []
     uvs: list[tuple[float, float]] = []
     front, back = [], []
@@ -91,7 +99,7 @@ def add_paper_card(collection, name, center, width, height, back_x, front_x, col
     for v in range(segments):
         for u in range(segments):
             faces.append((front[v][u], front[v][u + 1], front[v + 1][u + 1], front[v + 1][u]))
-            face_uvs.append(((u / segments, 0.5 + v / segments * 0.45), ((u + 1) / segments, 0.5 + v / segments * 0.45), ((u + 1) / segments, 0.5 + (v + 1) / segments * 0.45), (u / segments, 0.5 + (v + 1) / segments * 0.45)))
+            face_uvs.append(((u / segments, v / segments), ((u + 1) / segments, v / segments), ((u + 1) / segments, (v + 1) / segments), (u / segments, (v + 1) / segments)))
             face_materials.append(1)
             faces.append((back[v][u], back[v + 1][u], back[v + 1][u + 1], back[v][u + 1]))
             face_uvs.append(((u / segments, v / segments * 0.45), (u / segments, (v + 1) / segments * 0.45), ((u + 1) / segments, (v + 1) / segments * 0.45), ((u + 1) / segments, v / segments * 0.45)))
@@ -119,6 +127,11 @@ def add_paper_card(collection, name, center, width, height, back_x, front_x, col
         polygon.material_index = material_index
         for loop_index, uv in zip(polygon.loop_indices, loop_uvs):
             uv_layer.data[loop_index].uv = uv
+    # Smooth over the gentle bow, sharp at the paper's edges. Flat shading would make the
+    # glTF exporter split every face's vertices, and the lightmap unwrap would then give
+    # each face its own island: visible seams when a paper fills the screen.
+    mesh.shade_smooth()
+    mesh.set_sharp_from_angle(angle=math.radians(30))
     mesh.materials.append(material(f"{name}_Paper", color, 0.92))
     mesh.materials.append(material(f"M_{name}_Content", (1, 1, 1, 1), 0.95))
     obj = bpy.data.objects.new(name, mesh)
@@ -240,7 +253,15 @@ def add_thread(collection, name, start: Vector, end: Vector, material, sag: floa
     return obj
 
 
-def create_props(board):
+def hex_to_linear(value: str) -> tuple[float, float, float, float]:
+    """sRGB hex colour (#rrggbb) to linear RGBA, the space Blender material inputs use."""
+    def channel(text):
+        c = int(text, 16) / 255
+        return c / 12.92 if c <= 0.04045 else ((c + 0.055) / 1.055) ** 2.4
+    return (channel(value[1:3]), channel(value[3:5]), channel(value[5:7]), 1.0)
+
+
+def create_props(board, layout):
     bpy.context.scene.unit_settings.system = "METRIC"
     bpy.context.scene.unit_settings.scale_length = 1.0
     collection = bpy.data.collections.new(COLLECTION_NAME)
@@ -253,58 +274,59 @@ def create_props(board):
     board_width, board_height = max_y - min_y, max_z - min_z
     center_y, center_z = (min_y + max_y) / 2, (min_z + max_z) / 2
 
-    # Keep every prop in front of the cork surface with a clear paper edge.
-    paper_back_x = front_x + 0.0012
-    paper_front_x = front_x + 0.0028
-    header_width, header_height = board_width * 0.80, board_height * 0.17
-    card_width, card_height = board_width * 0.245, board_height * 0.50
-    gap = board_width * 0.065
-    header_center = Vector((0, center_y, max_z - header_height * 0.5 - board_height * 0.04))
-    card_center_z = min_z + board_height * 0.49
+    # Blender is Z-up: glTF (x, y, z) imports as (x, -z, y). The layout's board centre is in
+    # glTF (z, y); check it against the measured board so the site and the bake agree.
+    layout_z, layout_y = layout["board"]["center"]
+    if abs(-layout_z - center_y) > 0.003 or abs(layout_y - center_z) > 0.003 or abs(layout["board"]["frontX"] - front_x) > 0.002:
+        raise RuntimeError(f"mural.json board centre/front {layout['board']} does not match the PinBoard ({-center_y:.4f}, {center_z:.4f}, x {front_x:.4f})")
 
-    cards = [
-        ("MuralCard_Header", header_center, header_width, header_height, (0.72, 0.64, 0.49, 1), -0.008),
-        ("MuralCard_Evidence_01", Vector((0, center_y - (card_width + gap), card_center_z)), card_width, card_height, (0.79, 0.69, 0.43, 1), -0.018),
-        ("MuralCard_Evidence_02", Vector((0, center_y, card_center_z)), card_width, card_height, (0.76, 0.72, 0.62, 1), 0.009),
-        ("MuralCard_Evidence_03", Vector((0, center_y + (card_width + gap), card_center_z)), card_width, card_height, (0.78, 0.68, 0.48, 1), -0.012),
-    ]
-    props = []
-    for name, center, width, height, color, roll in cards:
-        center.x = paper_back_x
-        props.append(add_paper_card(collection, name, center, width, height, paper_back_x, paper_front_x, color, roll))
+    def board_point(u, v, x):
+        """Layout coordinates (u to the viewer's right = +y in Blender, v up) to Blender."""
+        return Vector((x, center_y + u, center_z + v))
 
     red = material("M_CasePin_Red", (0.37, 0.065, 0.038, 1), 0.31)
     brass = material("M_CasePin_Brass", (0.42, 0.28, 0.12, 1), 0.27)
     steel = material("M_CasePin_Steel", (0.18, 0.15, 0.12, 1), 0.36)
     thread_mat = material("M_CaseThread_Red", (0.22, 0.025, 0.021, 1), 0.84)
-    pins = []
-    # Two brass tacks hold the case header; evidence tacks anchor the red string.
-    pins.append(("MuralPin_Header_L", Vector((paper_front_x, center_y - header_width * 0.40, header_center.z + header_height * 0.40)), brass))
-    pins.append(("MuralPin_Header_R", Vector((paper_front_x, center_y + header_width * 0.40, header_center.z + header_height * 0.40)), brass))
-    top_z = card_center_z + card_height * 0.38
-    left_y = center_y - (card_width + gap)
-    pins.extend([
-        ("MuralPin_01_R", Vector((paper_front_x, left_y + card_width * 0.46, top_z)), red),
-        ("MuralPin_02_L", Vector((paper_front_x, center_y - card_width * 0.46, top_z)), brass),
-        ("MuralPin_02_R", Vector((paper_front_x, center_y + card_width * 0.46, top_z)), red),
-        ("MuralPin_03_L", Vector((paper_front_x, center_y + (card_width + gap) - card_width * 0.46, top_z)), brass),
-    ])
-    for name, location, cap in pins:
-        props.append(add_pin(collection, name, location, cap, steel))
-    pin_map = {name: location for name, location, _ in pins}
-    for name, start_name, end_name in [
-        ("MuralThread_01", "MuralPin_01_R", "MuralPin_02_L"),
-        ("MuralThread_02", "MuralPin_02_R", "MuralPin_03_L"),
-    ]:
-        start = pin_map[start_name].copy(); start.x += 0.010
-        end = pin_map[end_name].copy(); end.x += 0.010
-        props.append(add_thread(collection, name, start, end, thread_mat, sag=board_height * 0.018))
+    threaded = {paper_id for pair in layout["thread"] for paper_id in pair}
+
+    props = []
+    pin_points = {}
+    for index, paper in enumerate(layout["papers"]):
+        paper_id = paper["id"]
+        width, height = paper["size"]
+        u, v = paper["center"]
+        roll = math.radians(paper["roll"])
+        # A hair of depth per paper keeps neighbouring sheets from z-fighting.
+        back_x = front_x + 0.0012 + index * 0.0002
+        paper_front = back_x + 0.0016
+        name = f"MuralPaper_{paper_id}"
+        props.append(add_paper_card(collection, name, board_point(u, v, back_x), width, height, back_x, paper_front, hex_to_linear(paper["paper"]), roll))
+        pin_points[paper_id] = []
+        for pin_index, (px, py) in enumerate(paper["pins"]):
+            du, dv = px * width / 2, py * height / 2
+            pu = u + du * math.cos(roll) - dv * math.sin(roll)
+            pv = v + du * math.sin(roll) + dv * math.cos(roll)
+            location = board_point(pu, pv, paper_front)
+            cap = red if paper_id in threaded else brass
+            props.append(add_pin(collection, f"MuralPin_{paper_id}_{pin_index + 1}", location, cap, steel))
+            pin_points[paper_id].append(location)
+
+    # The string runs between the closest pair of tacks of the two papers, just behind the
+    # tack heads, with a slight sag.
+    for from_id, to_id in layout["thread"]:
+        start, end = min(((a, b) for a in pin_points[from_id] for b in pin_points[to_id]), key=lambda pair: (pair[0] - pair[1]).length)
+        start, end = start.copy(), end.copy()
+        start.x += 0.008
+        end.x += 0.008
+        sag = 0.035 * (end - start).length
+        props.append(add_thread(collection, f"MuralThread_{from_id}_{to_id}", start, end, thread_mat, sag=sag))
 
     bpy.context.view_layer.update()
     return props, {
         "board_dimensions_m": [round(value, 5) for value in (board_width, board_height, max(p.x for p in corners) - min(p.x for p in corners))],
         "front_surface_x": round(front_x, 6),
-        "card_dimensions_m": [round(card_width, 5), round(card_height, 5)],
+        "papers": len(layout["papers"]),
     }
 
 
@@ -344,7 +366,8 @@ def main():
     bpy.context.view_layer.objects.active = board
     bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
     board.select_set(False)
-    props, measurements = create_props(board)
+    layout = json.loads(Path(args.layout).read_text(encoding="utf-8"))
+    props, measurements = create_props(board, layout)
     blend_output.parent.mkdir(parents=True, exist_ok=True)
     bpy.ops.file.pack_all()
     bpy.ops.wm.save_as_mainfile(filepath=str(blend_output))
