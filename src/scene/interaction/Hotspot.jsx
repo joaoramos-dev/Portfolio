@@ -1,4 +1,4 @@
-import { useEffect } from 'react'
+import { useEffect, useMemo } from 'react'
 import { useScene } from '../SceneContext.js'
 
 const setCursor = (cursor) => {
@@ -6,17 +6,28 @@ const setCursor = (cursor) => {
 }
 
 /**
- * Invisible box that focuses the camera on `focus` when clicked from the overview and
- * highlights the object on hover. While the pointer is over the CRT screen (which handles
- * its own pointer events) the other hotspots ignore hover.
+ * Empty pointer target (a group, so nothing is rendered) that focuses the camera on `focus`
+ * when clicked from the overview and highlights the object on hover. Its raycast tests the
+ * focus object's own meshes (`targets`), so only the object's silhouette selects it, not a
+ * bounding box around it. While the pointer is over the CRT screen (which handles its own
+ * pointer events) the other hotspots ignore hover.
  */
-export default function Hotspot({ focus, position, size }) {
+export default function Hotspot({ focus, targets }) {
   const { changeFocus, hover, interactionsEnabled, terminalPointer } = useScene()
   useEffect(() => () => setCursor(''), [])
+  const raycast = useMemo(
+    () =>
+      function raycastTargets(raycaster, intersects) {
+        const hit = raycaster.intersectObjects(targets, false)[0]
+        if (hit) intersects.push({ ...hit, object: this })
+      },
+    [targets],
+  )
 
   return (
-    <mesh
-      position={position}
+    <group
+      name={`Hotspot_${focus}`}
+      raycast={raycast}
       onClick={(event) => {
         event.stopPropagation()
         if (interactionsEnabled) changeFocus(focus)
@@ -32,9 +43,6 @@ export default function Hotspot({ focus, position, size }) {
         setCursor('')
         hover(null)
       }}
-    >
-      <boxGeometry args={size} />
-      <meshBasicMaterial transparent opacity={0} colorWrite={false} depthWrite={false} />
-    </mesh>
+    />
   )
 }
