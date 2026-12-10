@@ -6,76 +6,69 @@ import { useScene } from '../scene/SceneContext.js'
 const pad = (value) => String(value).padStart(2, '0')
 
 /**
- * Mural scroll-through controls: which paper is on screen, a rail of dots to jump to any
- * paper (the board dot closes the loop between the last paper and the first), and the hint
- * that scrolling moves through the papers. The hint shows on the whole board only.
+ * Mural scroll-through HUD: an animated mouse (a swipe chevron on touch screens) centred at
+ * the bottom of the screen, with the paper counter under it. Steps change by wheel, swipe and
+ * the arrow, Page, Home and End keys; a live region announces each paper to screen readers.
  */
-function MuralGuide() {
-  const { muralStep, goToMuralStep, cameraMoving } = useScene()
+function MuralScrollHud() {
+  const { muralStep } = useScene()
   const t = useT()
   const total = MURAL.papers.length
-  const onBoard = muralStep === BOARD_STEP
+  const paper = muralStep === BOARD_STEP ? null : MURAL.papers[muralStep]
+  const label = paper ? t(`mural.papers.${paper.id}.label`) : t('mural.board')
   return (
     <>
-      <ol className="mural-rail" aria-label={t('mural.rail')}>
-        {MURAL.papers.map((paper, index) => {
-          const label = t(`mural.papers.${paper.id}.label`)
-          return (
-            <li key={paper.id}>
-              <button
-                type="button"
-                aria-label={t('mural.step', { current: index + 1, total, label })}
-                aria-current={index === muralStep ? 'step' : undefined}
-                title={label}
-                onClick={() => goToMuralStep(index)}
-              />
-            </li>
-          )
-        })}
-        <li className="mural-rail-board">
-          <button
-            type="button"
-            aria-label={t('mural.board')}
-            aria-current={onBoard ? 'step' : undefined}
-            title={t('mural.board')}
-            onClick={() => goToMuralStep(BOARD_STEP)}
-          />
-        </li>
-      </ol>
-      {onBoard && !cameraMoving && (
-        <p className="mural-hint">
-          <span className="mural-hint-wheel" aria-hidden="true" />
-          <span>
-            {t('mural.hint')}
-            <small>{t('mural.hintKeys')}</small>
-          </span>
-        </p>
-      )}
+      <div className={`mural-scroll${paper ? ' mural-scroll-paper' : ''}`} aria-hidden="true">
+        <span className="mural-scroll-mouse" />
+        <span className="mural-scroll-swipe" />
+        <span className="mural-scroll-count">
+          {paper ? (
+            t('mural.counter', { current: pad(muralStep + 1), total: pad(total) })
+          ) : (
+            <>
+              <span className="mural-scroll-wheel-word">{t('mural.hintShort')}</span>
+              <span className="mural-scroll-swipe-word">{t('mural.hintSwipe')}</span>
+            </>
+          )}
+        </span>
+      </div>
+      <p className="sr-only mural-announce" aria-live="polite">
+        {paper ? t('mural.step', { current: muralStep + 1, total, label }) : `${label}. ${t('mural.hint')}, ${t('mural.hintKeys')}`}
+      </p>
     </>
   )
 }
 
 /** Caption for the focused object, with a way back to the overview (also Esc). */
 export default function FocusPanel() {
-  const { focus, changeFocus, muralStep } = useScene()
+  const { focus, changeFocus } = useScene()
   const t = useT()
   if (focus === 'overview') return null
-  const paper = focus === 'mural' && muralStep >= 0 ? MURAL.papers[muralStep] : null
+  const back = (
+    <button type="button" className="focus-back" onClick={() => changeFocus('overview')}>
+      {t('focus.back')} <kbd>Esc</kbd>
+    </button>
+  )
+  if (focus === 'mural') {
+    // Game-like HUD: the papers carry the content, so the panel keeps only the title and the way back.
+    return (
+      <>
+        <aside className="focus-panel focus-panel-mural">
+          <h2>{t('focus.mural.title')}</h2>
+          {back}
+        </aside>
+        <MuralScrollHud />
+      </>
+    )
+  }
   return (
-    <aside className={`focus-panel${focus === 'mural' ? ' focus-panel-mural' : ''}`} aria-live="polite">
+    <aside className="focus-panel" aria-live="polite">
       <div>
-        <span className="focus-kicker">
-          {paper
-            ? `${t('focus.kicker')} · ${t('mural.counter', { current: pad(muralStep + 1), total: pad(MURAL.papers.length) })}`
-            : t('focus.kicker')}
-        </span>
-        <h2>{paper ? t(`mural.papers.${paper.id}.label`) : t(`focus.${focus}.title`)}</h2>
-        {!paper && <p>{t(`focus.${focus}.text`)}</p>}
+        <span className="focus-kicker">{t('focus.kicker')}</span>
+        <h2>{t(`focus.${focus}.title`)}</h2>
+        <p>{t(`focus.${focus}.text`)}</p>
       </div>
-      {focus === 'mural' && <MuralGuide />}
-      <button type="button" className="focus-back" onClick={() => changeFocus('overview')}>
-        {t('focus.back')} <kbd>Esc</kbd>
-      </button>
+      {back}
     </aside>
   )
 }

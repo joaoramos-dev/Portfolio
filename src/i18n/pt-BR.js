@@ -42,7 +42,7 @@ export default {
     computer: 'Computador: terminal de projetos',
     mural: 'Mural: sobre mim',
     photo: 'Porta-retratos: contato',
-    overview: 'Voltar à visão geral',
+    short: { computer: 'Terminal', mural: 'Sobre mim', photo: 'Contato' },
   },
   lite: {
     notice:
@@ -100,6 +100,8 @@ export default {
   // (layout in src/data/mural.json, painting in src/scene/textures/muralPapers.js).
   mural: {
     hint: 'Role para investigar',
+    hintShort: 'ROLE',
+    hintSwipe: 'DESLIZE',
     hintKeys: '↑ ↓ ou deslize',
     board: 'Quadro inteiro',
     counter: '{current} / {total}',

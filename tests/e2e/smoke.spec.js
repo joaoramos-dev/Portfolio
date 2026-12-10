@@ -105,40 +105,44 @@ test.describe('mural scroll-through', () => {
     await expect(loadingOverlay(page)).toHaveCount(0, { timeout: 150_000 })
     await expectLiteNotice(page)
 
-    // The scene nav is visually hidden until it holds keyboard focus.
+    // The scene menu: one icon button per hotspot, named for screen readers.
     const muralButton = page.getByRole('button', { name: 'Board: about me' })
     await expect(muralButton).toBeEnabled()
     await muralButton.focus()
     await page.keyboard.press('Enter')
     const panel = page.locator('.focus-panel')
-    const heading = panel.getByRole('heading', { level: 2 })
-    await expect(heading).toHaveText('About me & skills')
-    await expect(panel.locator('.mural-hint')).toContainText('Scroll to investigate')
+    // The mural HUD keeps only the title and the way back; the papers carry the content.
+    await expect(panel.getByRole('heading', { level: 2 })).toHaveText('About me & skills')
+    await expect(panel).not.toContainText('Software Engineer')
+    const cue = page.locator('.mural-scroll')
+    const count = cue.locator('.mural-scroll-count')
+    // On the whole board the cue shows a word instead of the counter.
+    const boardCue = cue.locator('.mural-scroll-wheel-word')
+    const live = page.locator('.mural-announce')
+    await expect(boardCue).toHaveText('SCROLL')
+    await expect(live).toContainText('Scroll to investigate')
 
     await page.mouse.move(640, 360)
     await page.mouse.wheel(0, 120)
-    await expect(heading).toHaveText('Case file')
-    await expect(panel).toContainText('01 / 10')
-    await expect(panel.locator('.mural-hint')).toHaveCount(0)
+    await expect(live).toHaveText('Paper 1 of 10: Case file')
+    await expect(count).toHaveText('01 / 10')
 
     await page.keyboard.press('ArrowDown')
-    await expect(heading).toHaveText('Origin: Teresópolis')
+    await expect(live).toHaveText('Paper 2 of 10: Origin: Teresópolis')
     await page.keyboard.press('End')
-    await expect(heading).toHaveText('Modus operandi')
-    await expect(panel).toContainText('10 / 10')
+    await expect(live).toHaveText('Paper 10 of 10: Modus operandi')
+    await expect(count).toHaveText('10 / 10')
     // After the last paper comes the whole board, then the first paper again.
     await page.keyboard.press('ArrowDown')
-    await expect(heading).toHaveText('About me & skills')
+    await expect(boardCue).toHaveText('SCROLL')
     await page.keyboard.press('ArrowDown')
-    await expect(heading).toHaveText('Case file')
+    await expect(count).toHaveText('01 / 10')
     await page.keyboard.press('ArrowUp')
-    await expect(heading).toHaveText('About me & skills')
-
-    await panel.getByRole('button', { name: 'Paper 9 of 10: AI & Agents' }).click()
-    await expect(heading).toHaveText('AI & Agents')
+    await expect(boardCue).toHaveText('SCROLL')
 
     await page.keyboard.press('Escape')
     await expect(panel).toHaveCount(0)
+    await expect(cue).toHaveCount(0)
     // The papers' text is also in the DOM, for screen readers and crawlers.
     await expect(page.locator('.sr-summary')).toContainText('Evidence #1')
     await expect(page.locator('.sr-summary')).toContainText('MCP · LangChain/LangGraph')

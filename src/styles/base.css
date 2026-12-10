@@ -43,7 +43,6 @@ body {
 
 /* Visually hidden, still announced by screen readers. */
 .sr-only,
-.scene-nav:not(:focus-within),
 .sr-summary:not(:focus-within) {
   position: absolute !important;
   width: 1px;
