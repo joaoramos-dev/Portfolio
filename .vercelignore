@@ -1,0 +1,11 @@
+# Only what `vite build` needs is uploaded to Vercel.
+artifacts/
+assets/
+bake/
+dist/
+docs/
+test-results/
+tests/
+*.png
+!public/**/*.png
+.env*
