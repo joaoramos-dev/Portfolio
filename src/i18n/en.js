@@ -42,7 +42,7 @@ export default {
     computer: 'Computer: project terminal',
     mural: 'Board: about me',
     photo: 'Photo frame: contact',
-    overview: 'Back to overview',
+    short: { computer: 'Terminal', mural: 'About me', photo: 'Contact' },
   },
   lite: {
     notice:
@@ -100,6 +100,8 @@ export default {
   // (layout in src/data/mural.json, painting in src/scene/textures/muralPapers.js).
   mural: {
     hint: 'Scroll to investigate',
+    hintShort: 'SCROLL',
+    hintSwipe: 'SWIPE',
     hintKeys: '↑ ↓ or swipe',
     board: 'Whole board',
     counter: '{current} / {total}',

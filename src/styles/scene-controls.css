@@ -1,43 +1,143 @@
-/* Keyboard navigation, sound switch and screen-reader summary (src/ui). The navigation and
-   the summary are visually hidden until they contain keyboard focus (see base.css). */
+/* Scene menu, sound switch and screen-reader summary (src/ui). The summary is visually hidden
+   until it contains keyboard focus (see base.css). */
 
 .scene-nav {
   position: absolute;
-  top: clamp(14px, 3vh, 28px);
-  left: clamp(18px, 4vw, 64px);
+  top: clamp(12px, 2.6vh, 24px);
+  left: 50%;
   z-index: 7;
   display: flex;
-  flex-wrap: wrap;
-  gap: 6px;
-  max-width: calc(100vw - 36px);
-  padding: 8px;
-  border: 1px solid rgba(211, 153, 90, 0.27);
-  border-left: 2px solid #c77e3c;
-  background: rgba(14, 10, 8, 0.92);
+  gap: 4px;
+  transform: translateX(-50%);
+  transition: opacity 0.6s ease-out;
+}
+
+/* A soft shadow behind the icons keeps them legible over the lit scene. */
+.scene-nav::before {
+  content: '';
+  position: absolute;
+  inset: -14px -40px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(10, 7, 5, 0.5), transparent);
+  pointer-events: none;
+}
+
+.scene-nav-waiting {
+  opacity: 0;
 }
 
 .scene-nav button {
-  padding: 6px 10px;
-  border: 1px solid rgba(226, 203, 175, 0.22);
+  position: relative;
+  display: grid;
+  place-items: center;
+  width: 44px;
+  height: 44px;
+  padding: 0;
+  border: 0;
+  border-radius: 50%;
   background: none;
-  color: #e3b17b;
-  font:
-    11px 'DM Sans',
-    sans-serif;
+  color: rgba(233, 223, 210, 0.74);
   cursor: pointer;
+  transition:
+    color 0.2s,
+    background-color 0.2s;
 }
 
-.scene-nav button[aria-current='true'] {
-  border-color: #c77e3c;
-  color: #f2cfa6;
+.scene-nav svg {
+  width: 24px;
+  height: 24px;
+  fill: none;
+  stroke: currentColor;
+  stroke-width: 1.5;
+  stroke-linecap: round;
+  stroke-linejoin: round;
+  filter: drop-shadow(0 1px 4px rgba(0, 0, 0, 0.7));
+}
+
+.scene-nav button:hover {
+  color: #f2e6d8;
+  background: rgba(233, 223, 210, 0.06);
+}
+
+/* The open view: lit icon with the board's red thread as a dot below it. */
+.scene-nav button[aria-pressed='true'] {
+  color: #e3b17b;
+}
+
+.scene-nav button[aria-pressed='true']::after {
+  content: '';
+  position: absolute;
+  bottom: 3px;
+  left: 50%;
+  width: 4px;
+  height: 4px;
+  margin-left: -2px;
+  border-radius: 50%;
+  background: #c94f3d;
+}
+
+/* Short name under the icon, shown on hover and keyboard focus. */
+.scene-nav-label {
+  position: absolute;
+  top: calc(100% + 4px);
+  left: 50%;
+  color: #e9dfd2;
+  font:
+    10px 'DM Mono',
+    monospace;
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  white-space: nowrap;
+  opacity: 0;
+  transform: translate(-50%, -3px);
+  transition:
+    opacity 0.2s,
+    transform 0.2s;
+  pointer-events: none;
+}
+
+.scene-nav button:hover .scene-nav-label,
+.scene-nav button:focus-visible .scene-nav-label {
+  opacity: 1;
+  transform: translate(-50%, 0);
 }
 
 .scene-nav button:disabled {
-  color: #6f665b;
   cursor: default;
 }
 
-.scene-nav button:focus-visible,
+.scene-nav button:focus-visible {
+  outline: 1px solid #e3b17b;
+  outline-offset: -2px;
+}
+
+/* Narrow screens: tighter icons so the menu clears the sound switch. */
+@media (max-width: 480px) {
+  .scene-nav {
+    gap: 0;
+  }
+
+  .scene-nav button {
+    width: 40px;
+    height: 40px;
+  }
+}
+
+@media (hover: none) {
+  .scene-nav button:hover {
+    background: none;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .scene-nav,
+  .scene-nav button,
+  .scene-nav-label {
+    transition: none;
+  }
+}
+
 .sound-toggle:focus-visible,
 .sr-summary a:focus-visible {
   outline: 1px solid #e3b17b;

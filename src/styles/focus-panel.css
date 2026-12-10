@@ -94,105 +94,126 @@
   outline-offset: 3px;
 }
 
-/* Mural scroll-through: paper rail and scroll hint */
+/* Mural HUD: a slim title bar with the way back, and the scroll cue at the bottom centre. */
 
-.mural-rail {
+.focus-panel.focus-panel-mural {
   display: flex;
   align-items: center;
-  gap: 4px;
-  margin: 14px 0 0;
-  padding: 0;
-  list-style: none;
+  gap: 18px;
+  width: auto;
+  max-width: calc(100vw - 36px);
+  padding: 9px 14px;
 }
 
-.mural-rail button {
-  display: block;
-  width: 18px;
-  height: 18px;
-  padding: 0;
-  border: 0;
-  background: none;
-  cursor: pointer;
+.focus-panel-mural h2 {
+  margin: 0;
+  overflow: hidden;
+  font-size: 13px;
+  text-overflow: ellipsis;
+  white-space: nowrap;
 }
 
-.mural-rail button::before {
-  content: '';
-  display: block;
-  width: 6px;
-  height: 6px;
-  margin: auto;
-  border: 1px solid rgba(227, 177, 123, 0.55);
-  border-radius: 50%;
-  transition:
-    background-color 0.2s,
-    transform 0.2s;
+.focus-panel-mural .focus-back {
+  flex: none;
+  white-space: nowrap;
 }
 
-.mural-rail button:hover::before {
-  background: rgba(227, 177, 123, 0.45);
-}
-
-.mural-rail button[aria-current]::before {
-  background: #c94f3d;
-  border-color: #c94f3d;
-  transform: scale(1.35);
-}
-
-/* The board: a small square, set apart from the papers. */
-.mural-rail-board {
-  margin-left: 6px;
-  padding-left: 8px;
+.focus-panel-mural .focus-back {
+  margin: 0;
+  padding-left: 18px;
   border-left: 1px solid rgba(211, 153, 90, 0.27);
 }
 
-.mural-rail-board button::before {
-  border-radius: 1px;
+.mural-scroll {
+  position: absolute;
+  left: 50%;
+  bottom: clamp(18px, 4vh, 40px);
+  z-index: 5;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  gap: 8px;
+  transform: translateX(-50%);
+  pointer-events: none;
+  animation: focus-arrive 0.3s ease-out both;
+  transition: opacity 0.4s;
 }
 
-.mural-hint {
-  display: flex;
-  align-items: center;
-  gap: 12px;
-  margin: 12px 0 0;
+/* A soft shadow behind the cue keeps it legible over bright paper. */
+.mural-scroll::before {
+  content: '';
+  position: absolute;
+  inset: -18px -34px;
+  z-index: -1;
+  background: radial-gradient(closest-side, rgba(10, 7, 5, 0.55), transparent);
+}
+
+/* On a paper the cue steps back a little so it does not compete with the text. */
+.mural-scroll-paper {
+  opacity: 0.8;
+}
+
+.mural-scroll-count {
   color: #e9dfd2;
   font:
-    500 12px 'DM Sans',
-    sans-serif;
-  letter-spacing: 0.02em;
-  animation: focus-arrive 0.3s ease-out both;
-}
-
-.mural-hint small {
-  display: block;
-  margin-top: 2px;
-  color: #9f9384;
-  font:
-    9px 'DM Mono',
+    10px 'DM Mono',
     monospace;
-  letter-spacing: 0.12em;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 
 /* Mouse outline with a wheel that rolls down. */
-.mural-hint-wheel {
+.mural-scroll-mouse {
   position: relative;
-  flex: none;
-  width: 16px;
-  height: 24px;
-  border: 1px solid rgba(227, 177, 123, 0.7);
-  border-radius: 8px;
+  width: 20px;
+  height: 31px;
+  border: 1.5px solid rgba(233, 223, 210, 0.85);
+  border-radius: 11px;
+  filter: drop-shadow(0 1px 6px rgba(0, 0, 0, 0.7));
 }
 
-.mural-hint-wheel::after {
+.mural-scroll-mouse::after {
   content: '';
   position: absolute;
-  top: 5px;
+  top: 6px;
   left: 50%;
   width: 2px;
-  height: 5px;
+  height: 6px;
   margin-left: -1px;
   border-radius: 1px;
   background: #c94f3d;
   animation: mural-wheel 1.6s ease-in-out infinite;
+}
+
+/* Touch screens: a chevron that nudges up, for the swipe. */
+.mural-scroll-swipe {
+  display: none;
+  width: 12px;
+  height: 12px;
+  border-top: 1.5px solid rgba(233, 223, 210, 0.85);
+  border-left: 1.5px solid rgba(233, 223, 210, 0.85);
+  transform: rotate(45deg);
+  animation: mural-swipe 1.6s ease-in-out infinite;
+}
+
+.mural-scroll-swipe-word {
+  display: none;
+}
+
+@media (pointer: coarse) {
+  .mural-scroll-mouse,
+  .mural-scroll-wheel-word,
+  .focus-panel-mural kbd {
+    display: none;
+  }
+
+  .mural-scroll-swipe-word {
+    display: inline;
+  }
+
+  .mural-scroll-swipe {
+    display: block;
+  }
 }
 
 @keyframes mural-wheel {
@@ -205,13 +226,41 @@
   }
   100% {
     opacity: 0;
-    transform: translateY(8px);
+    transform: translateY(10px);
+  }
+}
+
+@keyframes mural-swipe {
+  0% {
+    opacity: 0;
+    transform: translateY(6px) rotate(45deg);
+  }
+  40% {
+    opacity: 1;
+  }
+  100% {
+    opacity: 0;
+    transform: translateY(-6px) rotate(45deg);
   }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .mural-hint,
-  .mural-hint-wheel::after {
+  .mural-scroll,
+  .mural-scroll-mouse::after,
+  .mural-scroll-swipe {
     animation: none;
+  }
+}
+
+/* Narrow screens: the title bar spans the bottom, so the cue sits just above it. */
+@media (max-width: 600px) {
+  .focus-panel.focus-panel-mural {
+    right: 16px;
+    left: 16px;
+    justify-content: space-between;
+  }
+
+  .mural-scroll {
+    bottom: 76px;
   }
 }

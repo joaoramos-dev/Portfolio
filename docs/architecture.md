@@ -85,8 +85,12 @@ flowchart TD
   and the site derives the camera view per paper (`lib/muralViews.js`) and the canvas per
   paper (`scene/textures/muralPapers.js`) from it. With the mural focused, `useMuralSteps`
   turns one wheel or trackpad gesture, swipe or arrow key into one step, from the whole
-  board through papers 01 to 10 and back to the board. `FocusPanel` shows the paper, a rail
-  of dots to jump to any paper, and the scroll hint. Tacks and string are merged per
+  board through papers 01 to 10 and back to the board. `SceneNav` is a game-style menu of
+  line icons (computer, board, photo) centred at the top; the icon of the open view is lit and
+  pressing it again returns to the overview. On the mural, `FocusPanel` is a
+  game-style HUD: a slim bar with the title and the way back, and a scroll cue at the bottom
+  centre (an animated mouse, or a swipe chevron on touch screens) with the paper counter. A
+  live region announces each paper to screen readers. Tacks and string are merged per
   material at load, so they cost 3 draw calls.
 
 ### SceneContext
