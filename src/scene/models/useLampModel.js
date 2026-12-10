@@ -5,6 +5,12 @@ import { LAMP_TABLE_INSET } from '../../config/scene.js'
 import { disposeMaterials, mapMaterials } from './materials.js'
 
 const UNSHADOWED_PARTS = ['Portfolio_Lamp_Bulb_Glass', 'Portfolio_Lamp_Filament']
+/**
+ * The bulb glass sits inside the shade and no camera view shows it (hiding it changes no
+ * pixel), but its transmission material makes three render the whole scene a second time
+ * every frame (152 -> 88 draw calls). It stays in the GLB for a future close-up.
+ */
+const HIDDEN_PARTS = ['Portfolio_Lamp_Bulb_Glass']
 
 /**
  * The articulated desk lamp. Like the CRT it borrows the room's materials by mesh name,
@@ -19,6 +25,7 @@ export function useLampModel(room) {
     const ownedMaterials = []
     clone.traverse((node) => {
       if (!node.isMesh) return
+      if (HIDDEN_PARTS.includes(node.name)) node.visible = false
       const source = room.getObjectByName(node.name)
       if (source?.isMesh && source.material) {
         node.material = source.material
