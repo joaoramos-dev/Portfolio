@@ -4,7 +4,6 @@ Portfólio interativo em uma única cena WebGL: uma mesa de trabalho à noite, c
 
 **[Demo ao vivo](https://joaoramos-dev.vercel.app/)** · **[English version](README.en.md)**
 
-[![Deploy](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml)
 [![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
 ![React 18](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
@@ -34,7 +33,7 @@ Portfólio interativo em uma única cena WebGL: uma mesa de trabalho à noite, c
 | Build | Vite 6, Node 26 LTS |
 | Assets 3D | Blender 5.2 (bake no Cycles, scripts `bpy`), glTF Transform, meshoptimizer, KTX-Software 4.4.2 (`toktx`/`ktx`), sharp |
 | Qualidade | ESLint, Prettier, Vitest, Playwright (`npm run lint`, `npm test`, `npm run test:e2e`) |
-| CI/CD | GitHub Actions, GitHub Pages, Dependabot |
+| CI/CD | GitHub Actions, Vercel, Dependabot |
 
 ## Arquitetura
 
@@ -96,9 +95,9 @@ Como: KTX2 (ETC1S/UASTC) em vez de JPEG/PNG, meshopt sem perda, lightmaps no lug
 
 | Workflow | Gatilho | O que faz |
 | --- | --- | --- |
-| [`deploy.yml`](.github/workflows/deploy.yml) | push em `main`, manual | build com base `/Portfolio/` e publicação no GitHub Pages |
-| [`ci.yml`](.github/workflows/ci.yml) | pull requests, push fora de `main` | lint, formatação, testes unitários, build e testes e2e |
-| [`sync-projects.yml`](.github/workflows/sync-projects.yml) | diário (03:17 UTC), manual | atualiza `public/data/projects.json`; dispara o deploy só se houve mudança |
+| Vercel (integração Git) | push em `main`; previews em PRs | build e publicação em [joaoramos-dev.vercel.app](https://joaoramos-dev.vercel.app/) |
+| [`ci.yml`](.github/workflows/ci.yml) | pull requests, push em `main` | lint, formatação, testes unitários, build e testes e2e |
+| [`sync-projects.yml`](.github/workflows/sync-projects.yml) | diário (03:17 UTC), manual | atualiza `public/data/projects.json`; o commit dispara o deploy na Vercel |
 | [Dependabot](.github/dependabot.yml) | semanal | dependências npm (three e `@react-three/*` agrupados) e GitHub Actions |
 
 ## Licença e créditos

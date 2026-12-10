@@ -16,7 +16,6 @@ jobs:
     runs-on: ubuntu-latest
     permissions:
       contents: write # commit and push public/data/projects.json
-      actions: write # dispatch deploy.yml after a push
     steps:
       - name: Check out repository
         uses: actions/checkout@v7
@@ -48,13 +47,3 @@ jobs:
           git pull --rebase origin "$GITHUB_REF_NAME"
           git push origin "HEAD:$GITHUB_REF_NAME"
           echo 'pushed=true' >> "$GITHUB_OUTPUT"
-
-      # Pushes made with GITHUB_TOKEN do not trigger other workflows, so the push
-      # above does not start deploy.yml. Dispatch it explicitly, and only when a
-      # commit was pushed (a workflow_run trigger would also fire on no-op runs).
-      - name: Trigger deployment
-        if: steps.commit.outputs.pushed == 'true'
-        run: gh workflow run deploy.yml --ref "$GITHUB_REF_NAME"
-        env:
-          GH_TOKEN: ${{ github.token }}
-          GH_REPO: ${{ github.repository }}
