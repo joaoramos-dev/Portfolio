@@ -9,6 +9,32 @@
   -webkit-font-smoothing: antialiased;
 }
 
+/* The site's own cursor: a reticle drawn like the HUD icons (1.5px cream line); over anything
+   clickable it turns gold with the red dot of an open view. The hotspots in the 3D scene set
+   body.is-pointing (Hotspot.jsx). Fallbacks are the system cursors. */
+:root {
+  --cursor-default:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%230a0705' stroke-opacity='.55' stroke-width='3.5'/%3E%3Ccircle cx='12' cy='12' r='6.5' fill='none' stroke='%23e9dfd2' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='12' r='1.8' fill='%23e9dfd2' stroke='%230a0705' stroke-opacity='.55'/%3E%3C/svg%3E")
+      12 12,
+    auto;
+  --cursor-pointer:
+    url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='24' height='24' viewBox='0 0 24 24'%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%230a0705' stroke-opacity='.55' stroke-width='3.5'/%3E%3Ccircle cx='12' cy='12' r='8.5' fill='none' stroke='%23e3b17b' stroke-width='1.5'/%3E%3Ccircle cx='12' cy='12' r='2.6' fill='%23c94f3d' stroke='%230a0705' stroke-opacity='.55'/%3E%3C/svg%3E")
+      12 12,
+    pointer;
+}
+
+html,
+body {
+  cursor: var(--cursor-default);
+}
+
+body.is-pointing,
+a,
+button:not(:disabled),
+[role='button'] {
+  cursor: var(--cursor-pointer);
+}
+
 * {
   box-sizing: border-box;
 }

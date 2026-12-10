@@ -40,28 +40,20 @@ function MuralScrollHud() {
 }
 
 /**
- * Caption for the focused object. The way back lives in the bottom HUD (SceneNav). On the mural
- * the papers carry the content, so its title stays for screen readers only, next to the scroll cue.
+ * The focused object's title and hint, for screen readers only: on screen the object speaks
+ * for itself and the bottom HUD (SceneNav) names the view. The mural adds its scroll cue.
  */
 export default function FocusPanel() {
   const { focus } = useScene()
   const t = useT()
   if (focus === 'overview') return null
-  if (focus === 'mural') {
-    return (
-      <>
-        <aside className="focus-panel sr-only">
-          <h2>{t('focus.mural.title')}</h2>
-        </aside>
-        <MuralScrollHud />
-      </>
-    )
-  }
   return (
-    <aside className="focus-panel" aria-live="polite">
-      <span className="focus-kicker">{t('focus.kicker')}</span>
-      <h2>{t(`focus.${focus}.title`)}</h2>
-      <p>{t(`focus.${focus}.text`)}</p>
-    </aside>
+    <>
+      <aside className="focus-panel sr-only" aria-live="polite">
+        <h2>{t(`focus.${focus}.title`)}</h2>
+        {focus !== 'mural' && <p>{t(`focus.${focus}.text`)}</p>}
+      </aside>
+      {focus === 'mural' && <MuralScrollHud />}
+    </>
   )
 }

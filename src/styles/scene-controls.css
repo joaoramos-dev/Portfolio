@@ -1,4 +1,4 @@
-/* Scene menu, sound switch and screen-reader summary (src/ui). The summary is visually hidden
+/* Scene HUD and screen-reader summary (src/ui). The summary is visually hidden
    until it contains keyboard focus (see base.css). */
 
 :root {
@@ -55,7 +55,7 @@
   border-radius: 50%;
   background: none;
   color: rgba(233, 223, 210, 0.74);
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   transition:
     color 0.2s,
     background-color 0.2s;
@@ -107,6 +107,8 @@
   text-transform: uppercase;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
   white-space: nowrap;
+  /* Balances the trailing letter spacing so the name centres under its icon. */
+  padding-left: 0.14em;
   opacity: 0;
   transform: translate(-50%, -3px);
   transition:
@@ -123,7 +125,7 @@
 }
 
 .scene-nav-icons button:disabled {
-  cursor: default;
+  cursor: var(--cursor-default);
 }
 
 .scene-nav-icons button:focus-visible {
@@ -145,7 +147,7 @@
     sans-serif;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
   white-space: nowrap;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
   animation: focus-arrive 0.28s ease-out both;
 }
 
@@ -200,31 +202,9 @@
   }
 }
 
-.sound-toggle:focus-visible,
 .sr-summary a:focus-visible {
   outline: 1px solid #e3b17b;
   outline-offset: 2px;
-}
-
-.sound-toggle {
-  position: absolute;
-  top: clamp(14px, 3vh, 28px);
-  right: clamp(18px, 4vw, 64px);
-  z-index: 5;
-  padding: 4px 8px;
-  border: 1px solid rgba(226, 203, 175, 0.18);
-  background: rgba(14, 10, 8, 0.4);
-  color: #9f9384;
-  font:
-    9px 'DM Mono',
-    monospace;
-  letter-spacing: 0.16em;
-  text-transform: uppercase;
-  cursor: pointer;
-}
-
-.sound-toggle:hover {
-  color: #e3b17b;
 }
 
 .sr-summary {
@@ -305,7 +285,7 @@
   font:
     14px/1 'DM Mono',
     monospace;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }
 
 .lite-notice button:hover {

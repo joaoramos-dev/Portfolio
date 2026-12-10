@@ -22,7 +22,6 @@ export default {
     links: 'Contact & links',
   },
   focus: {
-    kicker: 'POINT OF INTEREST',
     back: '← Back to desk',
     computer: {
       title: 'Project terminal',
@@ -48,11 +47,6 @@ export default {
     notice:
       "Lite mode: the browser's hardware acceleration is off. Turn it on in the settings (System › Use hardware acceleration) to see the full scene.",
     dismiss: 'Dismiss notice',
-  },
-  sound: {
-    label: 'Startup sound',
-    on: 'Sound: on',
-    off: 'Sound: off',
   },
   about: {
     label: 'Portfolio summary',
