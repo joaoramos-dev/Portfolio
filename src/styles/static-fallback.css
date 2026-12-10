@@ -99,5 +99,5 @@
   font:
     12px 'DM Sans',
     sans-serif;
-  cursor: pointer;
+  cursor: var(--cursor-pointer);
 }

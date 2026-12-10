@@ -28,7 +28,7 @@ How the runtime in `src/` is organised and why. For the offline asset tooling se
 | `terminal/` | `commands.js` | Command registry, completion and parsing (pure). |
 | | `useTerminal.js` | Transcript, history, async command results, scrolling. |
 | | `renderTerminal.js`, `MonitorScreen.jsx`, `TerminalInput.jsx`, `useCrtBootLines.js` | Canvas drawing, the CRT screen mesh/texture, the hidden real `<input>` with a live region. |
-| `ui/` | `SceneNav`, `FocusPanel`, `LoadingOverlay`, `SoundToggle`, `ScreenReaderSummary`, `StaticFallback`, `ErrorBoundary` | HTML overlays and fallbacks. |
+| `ui/` | `SceneNav`, `FocusPanel`, `LoadingOverlay`, `ScreenReaderSummary`, `StaticFallback`, `ErrorBoundary` | HTML overlays and fallbacks. |
 | `styles/` | `*.css` | One stylesheet per overlay group. |
 
 ## Component composition
@@ -44,7 +44,6 @@ flowchart TD
   CANVAS["R3F Canvas<br/>frameloop always | demand"]
   LO["LoadingOverlay"]
   FP["FocusPanel"]
-  ST["SoundToggle"]
   SR["ScreenReaderSummary"]
   SC["SceneContents"]
   LIGHT["SceneLighting"]
@@ -65,7 +64,6 @@ flowchart TD
   EXP --> CANVAS --> SC
   EXP --> LO
   EXP --> FP
-  EXP --> ST
   EXP --> SR
   SC --> LIGHT
   SC --> LMD

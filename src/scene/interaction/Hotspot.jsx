@@ -1,8 +1,9 @@
 import { useEffect, useMemo } from 'react'
 import { useScene } from '../SceneContext.js'
 
-const setCursor = (cursor) => {
-  document.body.style.cursor = cursor
+/** Switches the site cursor to its pointer form while a hotspot is under the pointer (base.css). */
+const setPointing = (pointing) => {
+  document.body.classList.toggle('is-pointing', pointing)
 }
 
 /**
@@ -14,7 +15,7 @@ const setCursor = (cursor) => {
  */
 export default function Hotspot({ focus, targets }) {
   const { changeFocus, hover, interactionsEnabled, terminalPointer } = useScene()
-  useEffect(() => () => setCursor(''), [])
+  useEffect(() => () => setPointing(false), [])
   const raycast = useMemo(
     () =>
       function raycastTargets(raycaster, intersects) {
@@ -35,12 +36,12 @@ export default function Hotspot({ focus, targets }) {
       onPointerOver={(event) => {
         event.stopPropagation()
         if (!interactionsEnabled || (terminalPointer.current && focus !== 'computer')) return
-        setCursor('pointer')
+        setPointing(true)
         hover(focus)
       }}
       onPointerOut={() => {
         if (terminalPointer.current) return
-        setCursor('')
+        setPointing(false)
         hover(null)
       }}
     />

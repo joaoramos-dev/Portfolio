@@ -22,7 +22,6 @@ export default {
     links: 'Contato e links',
   },
   focus: {
-    kicker: 'PONTO DE INVESTIGAÇÃO',
     back: '← Voltar à mesa',
     computer: {
       title: 'Terminal de projetos',
@@ -48,11 +47,6 @@ export default {
     notice:
       'Modo leve: a aceleração de hardware do navegador está desligada. Ative-a nas configurações (Sistema › Usar aceleração de hardware) para ver a cena completa.',
     dismiss: 'Fechar aviso',
-  },
-  sound: {
-    label: 'Som de inicialização',
-    on: 'Som: ligado',
-    off: 'Som: desligado',
   },
   about: {
     label: 'Resumo do portfólio',

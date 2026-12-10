@@ -1,42 +1,4 @@
-/* Focus panel */
-
-.focus-panel {
-  position: absolute;
-  left: clamp(18px, 4vw, 64px);
-  bottom: clamp(18px, 5vh, 54px);
-  z-index: 5;
-  width: min(370px, calc(100vw - 36px));
-  padding: 18px 20px;
-  border: 1px solid rgba(211, 153, 90, 0.27);
-  border-left: 2px solid #c77e3c;
-  background: linear-gradient(115deg, rgba(14, 10, 8, 0.92), rgba(14, 10, 8, 0.72));
-  color: #e9dfd2;
-  box-shadow: 0 12px 40px rgba(0, 0, 0, 0.32);
-  backdrop-filter: blur(8px);
-  animation: focus-arrive 0.28s ease-out both;
-}
-
-.focus-kicker {
-  color: #c58b59;
-  font:
-    9px 'DM Mono',
-    monospace;
-  letter-spacing: 0.16em;
-}
-
-.focus-panel h2 {
-  margin: 7px 0 6px;
-  font-size: 17px;
-  font-weight: 500;
-  letter-spacing: 0.015em;
-}
-
-.focus-panel p {
-  margin: 0;
-  color: #c4b9ab;
-  font-size: 12px;
-  line-height: 1.55;
-}
+/* Focus view overlays: the arrival keyframes and the mural scroll cue. */
 
 @keyframes focus-arrive {
   from {
@@ -49,29 +11,13 @@
   }
 }
 
-@media (max-width: 600px) {
-  .focus-panel {
-    right: 16px;
-    left: 16px;
-    bottom: calc(var(--hud-height) + 12px);
-    width: auto;
-    padding: 14px 16px;
-  }
-
-  .focus-panel h2 {
-    font-size: 15px;
-  }
-
-  .focus-panel p {
-    font-size: 11px;
-  }
-}
-
 /* Mural scroll cue: centred just above the bottom HUD (scene-controls.css). */
 
 .mural-scroll {
   position: absolute;
   left: 50%;
+  /* The individual translate property centres it; the arrival animation owns transform. */
+  translate: -50% 0;
   bottom: calc(var(--hud-height) + 18px);
   /* Above the HUD's dark fade (SceneNav, z-index 7), which reaches up behind the cue. */
   z-index: 8;
@@ -79,10 +25,8 @@
   flex-direction: column;
   align-items: center;
   gap: 8px;
-  transform: translateX(-50%);
   pointer-events: none;
   animation: focus-arrive 0.3s ease-out both;
-  transition: opacity 0.4s;
 }
 
 .mural-scroll-count {
@@ -91,6 +35,8 @@
     10px 'DM Mono',
     monospace;
   letter-spacing: 0.18em;
+  /* Letter spacing trails the last glyph; the same space on the left keeps the text centred. */
+  padding-left: 0.18em;
   text-shadow: 0 1px 6px rgba(0, 0, 0, 0.8);
 }
 

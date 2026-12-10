@@ -1,24 +1,18 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react'
+import { useEffect, useRef, useState } from 'react'
 import { BOOT_TIMELINE, INITIAL_BOOT_STEP } from '../config/boot.js'
 import { playStartupSound } from '../lib/audio/startupAudio.js'
 
 /**
  * Runs the power-on sequence (config/boot.js) once the scene is ready, at most once per
- * mount. With reduced motion the room jumps straight to 'ready', silently.
+ * mount, with the startup sound. With reduced motion the room jumps straight to 'ready', silently.
  *
  * Returns the current step and `clockStart`, a ref holding the performance.now() at which
  * the current timed effect (the lamp boot flicker) started.
  */
-export function useBootSequence({ sceneReady, reducedMotion, soundEnabled }) {
+export function useBootSequence({ sceneReady, reducedMotion }) {
   const [bootStep, setBootStep] = useState(INITIAL_BOOT_STEP)
   const clockStart = useRef(0)
   const started = useRef(false)
-  // Read when the sequence starts; toggling the sound must not restart it.
-  const soundEnabledRef = useRef(soundEnabled)
-  // Synced in a layout effect (not during render), which still runs before the boot effect below.
-  useLayoutEffect(() => {
-    soundEnabledRef.current = soundEnabled
-  }, [soundEnabled])
 
   useEffect(() => {
     if (!sceneReady) return undefined
@@ -40,7 +34,7 @@ export function useBootSequence({ sceneReady, reducedMotion, soundEnabled }) {
       enter()
       return 0
     })
-    if (soundEnabledRef.current) void playStartupSound()
+    void playStartupSound()
     return () => timers.forEach(window.clearTimeout)
   }, [sceneReady, reducedMotion])
 

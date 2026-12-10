@@ -9,7 +9,6 @@ import { useMuralSteps } from '../hooks/useMuralSteps.js'
 import MURAL from '../data/mural.json'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
 import { useScenePartsLoaded } from '../hooks/useScenePartsLoaded.js'
-import { useSoundPreference } from '../hooks/useSoundPreference.js'
 import { useT } from '../i18n/index.js'
 import { retainKTX2Loader } from '../lib/ktx2/sharedLoader.js'
 import { watchContextLoss } from '../lib/webgl.js'
@@ -18,7 +17,6 @@ import LiteModeNotice from '../ui/LiteModeNotice.jsx'
 import LoadingOverlay from '../ui/LoadingOverlay.jsx'
 import SceneNav from '../ui/SceneNav.jsx'
 import ScreenReaderSummary from '../ui/ScreenReaderSummary.jsx'
-import SoundToggle from '../ui/SoundToggle.jsx'
 import { initRenderer } from './renderer.js'
 import { SceneContext } from './SceneContext.js'
 import SceneContents from './SceneContents.jsx'
@@ -30,7 +28,7 @@ const GL_OPTIONS = { antialias: false, alpha: false, powerPreference: 'high-perf
 
 /**
  * The interactive portfolio: the 3D desk scene plus its HTML overlays (loading indicator,
- * focus panel, keyboard navigation, sound switch, screen-reader summary).
+ * focus panel, bottom HUD, screen-reader summary).
  * Calls onContextLost if the browser does not restore a lost WebGL context.
  * lite: WebGL is rendered in software (hardware acceleration off); the scene drops shadows,
  * post-processing and smoke, renders at LITE_DPR and shows a dismissible notice.
@@ -43,8 +41,7 @@ export default function Experience({ onContextLost, lite = false }) {
   const { focus, changeFocus, hovered, hover, cameraMoving } = useFocusController(reducedMotion)
   const { muralStep, goToMuralStep, muralMoving } = useMuralSteps({ focus, cameraMoving, count: MURAL.papers.length, reducedMotion })
   const { ready: sceneReady, loaded } = useScenePartsLoaded(SCENE_PARTS)
-  const [soundEnabled, toggleSound] = useSoundPreference()
-  const { bootStep, clockStart } = useBootSequence({ sceneReady, reducedMotion, soundEnabled })
+  const { bootStep, clockStart } = useBootSequence({ sceneReady, reducedMotion })
   const quality = useAdaptiveDpr(lite)
   const terminalPointer = useRef(false)
   // Backdrop textures must not start decoding before the renderer has initialized the KTX2
@@ -133,7 +130,6 @@ export default function Experience({ onContextLost, lite = false }) {
         </div>
         <LoadingOverlay done={sceneReady} />
         <FocusPanel />
-        <SoundToggle enabled={soundEnabled} onToggle={toggleSound} />
         {lite && <LiteModeNotice />}
         <ScreenReaderSummary />
       </div>
