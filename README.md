@@ -2,7 +2,7 @@
 
 Portfólio interativo em uma única cena WebGL: uma mesa de trabalho à noite, com terminal CRT funcional, mural e iluminação pré-calculada no Blender.
 
-**[Demo ao vivo](https://joaoramos-dev.github.io/Portfolio/)** · **[English version](README.en.md)**
+**[Demo ao vivo](https://joaoramos-dev.vercel.app/)** · **[English version](README.en.md)**
 
 [![Deploy](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml)
 [![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
@@ -112,4 +112,4 @@ Como: KTX2 (ETC1S/UASTC) em vez de JPEG/PNG, meshopt sem perda, lightmaps no lug
 
 ## Autor
 
-**João Ramos** — [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Site](https://joaoramos-dev.github.io/Portfolio/)
+**João Ramos** — [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Site](https://joaoramos-dev.vercel.app/)

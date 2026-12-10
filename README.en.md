@@ -2,7 +2,7 @@
 
 An interactive portfolio in a single WebGL scene: a desk at night with a working CRT terminal, a project board and lighting baked in Blender.
 
-**[Live demo](https://joaoramos-dev.github.io/Portfolio/)** · **[Versão em português](README.md)**
+**[Live demo](https://joaoramos-dev.vercel.app/)** · **[Versão em português](README.md)**
 
 [![Deploy](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/deploy.yml)
 [![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
@@ -111,4 +111,4 @@ How: KTX2 (ETC1S/UASTC) instead of JPEG/PNG, lossless meshopt, lightmaps instead
 
 ## Author
 
-**João Ramos** · [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Website](https://joaoramos-dev.github.io/Portfolio/)
+**João Ramos** · [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Website](https://joaoramos-dev.vercel.app/)
