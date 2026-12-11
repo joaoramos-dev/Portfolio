@@ -7,10 +7,37 @@ import ptBR from './pt-BR.js'
 export const DEFAULT_LANGUAGE = 'pt-BR'
 export const DICTIONARIES = { 'pt-BR': ptBR, en }
 
-/** 'en' when any preferred browser language is English, otherwise Brazilian Portuguese. */
-export function getLanguage(navigatorLike = globalThis.navigator) {
+const STORAGE_KEY = 'portfolio:language'
+
+/**
+ * The visitor's own choice (the PT · EN switch), else the first browser preference that is
+ * Portuguese or English, else Brazilian Portuguese. Only the first match counts: a pt-BR
+ * browser that also lists en-US stays in Portuguese.
+ */
+export function getLanguage(navigatorLike = globalThis.navigator, storage = globalThis.localStorage) {
+  const stored = readStoredLanguage(storage)
+  if (stored) return stored
   const preferences = navigatorLike?.languages?.length ? navigatorLike.languages : [navigatorLike?.language]
-  return preferences.some((language) => language?.toLowerCase().startsWith('en')) ? 'en' : DEFAULT_LANGUAGE
+  const match = preferences.map((language) => language?.toLowerCase() ?? '').find((language) => /^(pt|en)\b/.test(language))
+  return match?.startsWith('en') ? 'en' : DEFAULT_LANGUAGE
+}
+
+/** The stored choice, if any. Storage can be unavailable (private mode, blocked cookies). */
+export function readStoredLanguage(storage = globalThis.localStorage) {
+  try {
+    const value = storage?.getItem(STORAGE_KEY)
+    return value && Object.hasOwn(DICTIONARIES, value) ? value : null
+  } catch {
+    return null
+  }
+}
+
+export function storeLanguage(language, storage = globalThis.localStorage) {
+  try {
+    storage?.setItem(STORAGE_KEY, language)
+  } catch {
+    // Not persisted; the choice still applies to this visit.
+  }
 }
 
 const lookup = (dictionary, key) => key.split('.').reduce((node, part) => node?.[part], dictionary)
@@ -54,12 +81,19 @@ if (import.meta.env?.DEV) {
 }
 
 const LanguageContext = createContext(DEFAULT_LANGUAGE)
+const SetLanguageContext = createContext(() => {})
 
-export function LanguageProvider({ language, children }) {
-  return createElement(LanguageContext.Provider, { value: language }, children)
+/** Provides the current language and, through useSetLanguage, the PT · EN switch's setter. */
+export function LanguageProvider({ language, onChange = () => {}, children }) {
+  return createElement(
+    SetLanguageContext.Provider,
+    { value: onChange },
+    createElement(LanguageContext.Provider, { value: language }, children),
+  )
 }
 
 export const useLanguage = () => useContext(LanguageContext)
+export const useSetLanguage = () => useContext(SetLanguageContext)
 
 /** Translator for the current language (see createTranslator). */
 export function useT() {

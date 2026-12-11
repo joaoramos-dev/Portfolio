@@ -60,7 +60,8 @@ export const COMPACT_OVERVIEW = {
 }
 
 /** Focusable views (every camera view except the overview). */
-export const FOCUS_TARGETS = Object.keys(CAMERA_VIEWS).filter((key) => key !== 'overview')
+/** Focus views in the bottom HUD's order, left to right (SceneNav). */
+export const FOCUS_TARGETS = ['mural', 'photo', 'computer']
 
 export const CAMERA_TWEEN = { duration: 1.9, ease: 'power3.inOut' }
 /** Hotspots stay disabled until the camera tween has settled (tween + a short margin). */

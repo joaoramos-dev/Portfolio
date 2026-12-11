@@ -202,6 +202,75 @@
   }
 }
 
+/* Language switch (src/ui/LanguageSwitch.jsx): PT · EN centred at the top, in the type of the
+   HUD labels; the current language is lit gold. Above the loading overlay (z-index 6), so it
+   can be changed while the room loads. Buttons keep a 44px hit area around the small codes. */
+.language-switch {
+  position: absolute;
+  top: clamp(4px, 1.5vh, 14px);
+  left: 50%;
+  translate: -50% 0;
+  z-index: 9;
+  display: flex;
+  align-items: center;
+}
+
+.language-switch::before {
+  content: '';
+  position: absolute;
+  top: calc(-1 * clamp(4px, 1.5vh, 14px));
+  left: 50%;
+  z-index: -1;
+  width: 320px;
+  height: 84px;
+  translate: -50% 0;
+  background: radial-gradient(ellipse 50% 60% at 50% 0, rgba(8, 6, 4, 0.7), transparent);
+  pointer-events: none;
+}
+
+.language-switch button + button::before {
+  content: '·';
+  position: absolute;
+  left: -2px;
+  translate: -50% 0;
+  color: rgba(233, 223, 210, 0.4);
+}
+
+.language-switch button {
+  position: relative;
+  min-width: 44px;
+  min-height: 44px;
+  padding: 0 6px 0 calc(6px + 0.18em);
+  border: 0;
+  background: none;
+  color: rgba(233, 223, 210, 0.62);
+  font:
+    500 11px 'DM Mono',
+    monospace;
+  letter-spacing: 0.18em;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.85);
+  transition: color 0.2s;
+}
+
+.language-switch button:hover {
+  color: #e9dfd2;
+}
+
+.language-switch button[aria-pressed='true'] {
+  color: #e3b17b;
+}
+
+.language-switch button:focus-visible {
+  outline: 1px solid #e3b17b;
+  outline-offset: -8px;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .language-switch button {
+    transition: none;
+  }
+}
+
 .sr-summary a:focus-visible {
   outline: 1px solid #e3b17b;
   outline-offset: 2px;

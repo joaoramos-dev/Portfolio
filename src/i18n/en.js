@@ -36,12 +36,15 @@ export default {
       text: 'I am open to new challenges and collaborations. Use the computer terminal to explore projects and ways to get in touch.',
     },
   },
+  language: {
+    label: 'Language',
+  },
   nav: {
     label: 'Navigate the scene',
     computer: 'Computer: project terminal',
     mural: 'Board: about me',
     photo: 'Photo frame: contact',
-    short: { computer: 'Terminal', mural: 'About me', photo: 'Contact' },
+    short: { computer: 'CRT', mural: 'Board', photo: 'Photo' },
   },
   lite: {
     notice:
