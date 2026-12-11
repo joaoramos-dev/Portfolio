@@ -36,6 +36,9 @@ export default {
       text: 'Estou aberto a novos desafios e colaborações. Use o terminal do computador para navegar pelos projetos e formas de contato.',
     },
   },
+  language: {
+    label: 'Idioma',
+  },
   nav: {
     label: 'Navegar pela cena',
     computer: 'Computador: terminal de projetos',

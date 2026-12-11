@@ -32,6 +32,14 @@ export function useTerminal() {
     return () => controller.abort()
   }, [])
 
+  // The PT · EN switch: an untouched session greets again in the new language (adjusted while
+  // rendering); once commands have run, their output stays as it was.
+  const [greetedIn, setGreetedIn] = useState(language)
+  if (greetedIn !== language) {
+    setGreetedIn(language)
+    if (transcript.length === 1) setTranscript([output(t('terminal.greeting'))])
+  }
+
   // New output scrolls back to the bottom (adjusted while rendering, not in an effect).
   const [scrolledTranscript, setScrolledTranscript] = useState(transcript)
   if (scrolledTranscript !== transcript) {
