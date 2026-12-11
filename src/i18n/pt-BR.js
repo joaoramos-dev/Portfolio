@@ -41,7 +41,7 @@ export default {
     computer: 'Computador: terminal de projetos',
     mural: 'Mural: sobre mim',
     photo: 'Porta-retratos: contato',
-    short: { computer: 'Terminal', mural: 'Sobre mim', photo: 'Contato' },
+    short: { computer: 'CRT', mural: 'Mural', photo: 'Foto' },
   },
   lite: {
     notice:
