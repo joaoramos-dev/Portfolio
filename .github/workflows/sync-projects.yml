@@ -15,10 +15,14 @@ jobs:
   sync:
     runs-on: ubuntu-latest
     permissions:
-      contents: write # commit and push public/data/projects.json
+      contents: read # the push uses the deploy key below, not GITHUB_TOKEN
     steps:
+      # main only takes pull requests; this deploy key is the ruleset's one exception, so the
+      # daily commit can still be pushed. Unlike GITHUB_TOKEN pushes, these also trigger CI.
       - name: Check out repository
         uses: actions/checkout@v7
+        with:
+          ssh-key: ${{ secrets.SYNC_DEPLOY_KEY }}
 
       - name: Set up Node.js
         uses: actions/setup-node@v7
