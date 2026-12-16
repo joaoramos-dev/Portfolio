@@ -70,6 +70,8 @@ blind slats, plant), recreates the scene lights and bakes in Cycles:
   keyboard, mouse, small props, CRT, lamp, mural props) and **backdrop** (wall, floor,
   baseboards). `Table_Rough` already uses `TEXCOORD_1` for its wood, so its lightmap UV is
   `TEXCOORD_2` (`lightMap.channel = 2`).
+- The mural papers are pinned flat to the cork (1 to 3 mm in front of it), so they block no
+  light rays: they shade neither the cork nor each other, and only receive light.
 - AO atlases (0.30 m) are also baked but not used: the lightmap already contains
   occlusion, and three.js `aoMap` would darken it twice.
 

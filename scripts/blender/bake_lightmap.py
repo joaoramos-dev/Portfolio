@@ -458,6 +458,12 @@ def build_scene():
     # near-field hot spots in the lamp atlas and wrecked its 8-bit quantization.
     for o in MODEL_GROUPS["lamp"]:
         o.visible_shadow = False
+    # The papers are pinned flat against the cork: they shade neither it nor each other. They
+    # still receive light and the shadows of the tacks, the string and the frame.
+    for o in MODEL_GROUPS["mural"]:
+        if INTENDED[o].startswith("MuralPaper_"):
+            o.visible_shadow = False
+            o.visible_diffuse = False
     LAMP_ROOT_ORIGINAL = lamp_root.location.copy()
     lamp_root.location.y += LAMP_TABLE_INSET  # three -Z == Blender +Y
 

@@ -64,7 +64,8 @@ export function useMuralPropsModel() {
     const ownedMaterials = []
     clone.traverse((node) => {
       if (!node.isMesh) return
-      node.castShadow = true
+      // Papers lie flat on the cork, so they cast no shadow (the lightmap bake agrees).
+      node.castShadow = !PAPER_MATERIAL.test(node.material.name)
       node.receiveShadow = true
       ownedMaterials.push(
         ...mapMaterials(node, (material) => {
