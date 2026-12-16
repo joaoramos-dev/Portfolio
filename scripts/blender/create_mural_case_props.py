@@ -264,6 +264,18 @@ def hex_to_linear(value: str) -> tuple[float, float, float, float]:
     return (channel(value[1:3]), channel(value[3:5]), channel(value[5:7]), 1.0)
 
 
+def cork_face_x(board, y, z):
+    """x of the cork at (y, z). The cork sits about 16 mm behind the frame, so the bounding
+    box's front (the frame) would leave the papers floating in front of it."""
+    bpy.context.view_layer.update()
+    inverse = board.matrix_world.inverted()
+    direction = (inverse.to_3x3() @ Vector((-1.0, 0.0, 0.0))).normalized()
+    hit, location, _normal, _face = board.ray_cast(inverse @ Vector((5.0, y, z)), direction)
+    if not hit:
+        raise RuntimeError(f"No cork found at y {y:.4f}, z {z:.4f}")
+    return (board.matrix_world @ location).x
+
+
 def create_props(board, layout):
     bpy.context.scene.unit_settings.system = "METRIC"
     bpy.context.scene.unit_settings.scale_length = 1.0
@@ -273,7 +285,7 @@ def create_props(board, layout):
     corners = [board.matrix_world @ Vector(corner) for corner in board.bound_box]
     min_y, max_y = min(p.y for p in corners), max(p.y for p in corners)
     min_z, max_z = min(p.z for p in corners), max(p.z for p in corners)
-    front_x = max(p.x for p in corners)
+    front_x = cork_face_x(board, (min_y + max_y) / 2, (min_z + max_z) / 2)
     board_width, board_height = max_y - min_y, max_z - min_z
     center_y, center_z = (min_y + max_y) / 2, (min_z + max_z) / 2
 

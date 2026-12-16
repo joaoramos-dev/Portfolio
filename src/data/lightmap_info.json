@@ -1,6 +1,6 @@
 {
   "generated_by": "scripts/blender/bake_lightmap.py",
-  "generated_at": "2026-12-10",
+  "generated_at": "2026-12-16",
   "blender": "5.2.2 LTS",
   "device": "HIP",
   "atlas_size": {
@@ -16,9 +16,9 @@
     "file_format": "PNG, 8-bit RGB, no alpha, no gAMA/iCCP chunk",
     "texture_colorSpace": "srgb",
     "scale": {
-      "props": 6.8,
+      "props": 6.9,
       "backdrop": 3.0,
-      "props_lamp": 31.0,
+      "props_lamp": 30.0,
       "backdrop_lamp": 9.2
     },
     "decode": "E = srgb_to_linear(texel) * scale, E in three.js irradiance units (a directional light of intensity 1 at normal incidence gives E = 1).",
@@ -27,39 +27,39 @@
     "clipping": "scale = 99.9th percentile of E over covered texels (rounded up); brighter texels (hot spot right under the lamp) clip to scale.",
     "stats": {
       "props": {
-        "scale": 6.8,
-        "irradiance_max": 279.8827,
-        "irradiance_p50": 0.0578,
-        "irradiance_p99_9": 6.7746,
-        "fraction_texels_clipped": 0.001001,
-        "quantization_rel_error_p50": 0.0159,
-        "quantization_rel_error_p99": 0.7773
+        "scale": 6.9,
+        "irradiance_max": 279.8826,
+        "irradiance_p50": 0.0603,
+        "irradiance_p99_9": 6.8123,
+        "fraction_texels_clipped": 0.000937,
+        "quantization_rel_error_p50": 0.0152,
+        "quantization_rel_error_p99": 0.7893
       },
       "backdrop": {
         "scale": 3.0,
-        "irradiance_max": 31.2301,
+        "irradiance_max": 23.4612,
         "irradiance_p50": 0.0451,
-        "irradiance_p99_9": 2.9972,
-        "fraction_texels_clipped": 0.000991,
+        "irradiance_p99_9": 2.9888,
+        "fraction_texels_clipped": 0.000955,
         "quantization_rel_error_p50": 0.0128,
         "quantization_rel_error_p99": 0.0874
       },
       "props_lamp": {
-        "scale": 31.0,
+        "scale": 30.0,
         "irradiance_max": 17982.0438,
-        "irradiance_p50": 0.0132,
-        "irradiance_p99_9": 30.2396,
-        "fraction_texels_clipped": 0.004662,
-        "quantization_rel_error_p50": 0.0425,
+        "irradiance_p50": 0.0134,
+        "irradiance_p99_9": 29.7328,
+        "fraction_texels_clipped": 0.004721,
+        "quantization_rel_error_p50": 0.0389,
         "quantization_rel_error_p99": 1.0
       },
       "backdrop_lamp": {
         "scale": 9.2,
         "irradiance_max": 42.2308,
         "irradiance_p50": 0.0027,
-        "irradiance_p99_9": 9.1542,
-        "fraction_texels_clipped": 0.000945,
-        "quantization_rel_error_p50": 0.0768,
+        "irradiance_p99_9": 9.1448,
+        "fraction_texels_clipped": 0.000937,
+        "quantization_rel_error_p50": 0.0778,
         "quantization_rel_error_p99": 1.0
       }
     }
