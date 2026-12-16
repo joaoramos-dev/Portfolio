@@ -3,12 +3,14 @@
 // - room atlases (ambient, fills, point lights, bounce of everything incl. the key light)
 //   = material.lightMap, intensity = atlas scale x room power (boot sequence);
 // - lamp atlases (the desk-lamp spot only, direct + bounce), added by a shader patch,
-//   intensity = atlas scale x lamp state/flicker.
+//   intensity = atlas scale x lamp state/flicker, per channel (the light reddens as it dims).
 // Both are sRGB-curve encoded; the scales come from src/data/lightmap_info.json.
 // The wall plant has no atlas: the same two parts are stored per vertex (registerVertexLight).
 // The lightmaps are optional: if one fails to load the scene renders without baked light.
+import { Vector3 } from 'three'
 import { encoding } from '../../data/lightmap_info.json'
-import { addLampLightmap, addVertexLight, setLampHighlightFactor } from './shaderPatch.js'
+import { filamentTint } from '../math/filament.js'
+import { addLampLightmap, addVertexLight, setLampTint } from './shaderPatch.js'
 
 export const LIGHTMAP_SCALE = {
   props: encoding.scale.props,
@@ -19,8 +21,8 @@ export const LIGHTMAP_SCALE = {
 
 // One shared uniform per atlas, written once per frame by setLampLightmapFactor.
 const lampIntensity = {
-  props: { value: LIGHTMAP_SCALE.propsLamp },
-  backdrop: { value: LIGHTMAP_SCALE.backdropLamp },
+  props: { value: new Vector3().setScalar(LIGHTMAP_SCALE.propsLamp) },
+  backdrop: { value: new Vector3().setScalar(LIGHTMAP_SCALE.backdropLamp) },
 }
 const LAMP_SCALE = { props: LIGHTMAP_SCALE.propsLamp, backdrop: LIGHTMAP_SCALE.backdropLamp }
 
@@ -30,15 +32,18 @@ const roomLitMaterials = new Map()
 /**
  * Applies the room + lamp atlases of `atlas` ('props' | 'backdrop') to a material.
  * material.userData.softLightmap asks for filtered sampling (surfaces seen up close), and
- * material.userData.lampHighlight for the lamp's reflection (glossy materials).
+ * material.userData.lampHighlight for the lamp's reflection (glossy materials);
+ * material.userData.lampShade lights the inside of the lamp's shade from its bulb.
  */
 export function registerLightmap(material, texture, lampTexture, atlas) {
   const soft = Boolean(material.userData.softLightmap)
   const highlight = Boolean(material.userData.lampHighlight)
+  const shade = Boolean(material.userData.lampShade)
   material.lightMap = texture
   material.lightMapIntensity = LIGHTMAP_SCALE[atlas]
-  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft, highlight })
-  material.customProgramCacheKey = () => `lamp-lightmap-${atlas}${soft ? '-soft' : ''}${highlight ? '-highlight' : ''}`
+  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft, highlight, shade })
+  material.customProgramCacheKey = () =>
+    `lamp-lightmap-${atlas}${soft ? '-soft' : ''}${highlight ? '-highlight' : ''}${shade ? '-shade' : ''}`
   material.needsUpdate = true
   roomLitMaterials.set(material, LIGHTMAP_SCALE[atlas])
 }
@@ -54,11 +59,11 @@ export function unregisterLightmap(material) {
 // Materials lit per vertex: their uniforms and full (room power 1, lamp on) intensities.
 const vertexLitMaterials = new Map()
 let roomPower = 1
-let lampFactor = 1
+const lampTint = new Vector3(1, 1, 1)
 
 function updateVertexLight({ uniforms, scale }) {
   uniforms.roomVertexLight.value = scale.room * roomPower
-  uniforms.lampVertexLight.value = scale.lamp * lampFactor
+  uniforms.lampVertexLight.value.copy(lampTint).multiplyScalar(scale.lamp)
 }
 
 /**
@@ -70,7 +75,7 @@ function updateVertexLight({ uniforms, scale }) {
 export function registerVertexLight(material, { scale, direction, relief = 0, sheen = 0 }) {
   const uniforms = {
     roomVertexLight: { value: 0 },
-    lampVertexLight: { value: 0 },
+    lampVertexLight: { value: new Vector3() },
     vertexLightDirection: { value: direction },
     vertexLightRelief: { value: relief },
     vertexLightSheen: { value: sheen },
@@ -96,11 +101,11 @@ export function setRoomLightmapPower(power) {
   })
 }
 
-/** Scales the lamp's baked light and its reflection (0 = lamp off, 1 = baked intensity). */
+/** Scales the lamp's baked light, its reflection and the shade's glow (0 = lamp off, 1 = baked intensity). */
 export function setLampLightmapFactor(factor) {
-  lampFactor = factor
+  lampTint.fromArray(filamentTint(factor))
   vertexLitMaterials.forEach(updateVertexLight)
-  lampIntensity.props.value = LAMP_SCALE.props * factor
-  lampIntensity.backdrop.value = LAMP_SCALE.backdrop * factor
-  setLampHighlightFactor(factor)
+  lampIntensity.props.value.copy(lampTint).multiplyScalar(LAMP_SCALE.props)
+  lampIntensity.backdrop.value.copy(lampTint).multiplyScalar(LAMP_SCALE.backdrop)
+  setLampTint(lampTint)
 }

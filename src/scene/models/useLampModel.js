@@ -12,10 +12,12 @@ const UNSHADOWED_PARTS = ['Portfolio_Lamp_Bulb_Glass', 'Portfolio_Lamp_Filament'
  */
 const HIDDEN_PARTS = ['Portfolio_Lamp_Bulb_Glass']
 
+const SHADE = 'Lamp_Shade001'
+
 /**
  * The articulated desk lamp. Like the CRT it borrows the room's materials by mesh name,
- * except the bulb base, which gets its own brushed-metal copies (so this hook never mutates
- * materials owned by useRoomModel).
+ * except the bulb base (brushed metal) and the shade (lit from inside by the bulb), which get
+ * their own copies, so this hook never mutates materials owned by useRoomModel.
  */
 export function useLampModel(room) {
   const { scene } = useGLTF(ASSET_URLS.models.lamp)
@@ -29,6 +31,15 @@ export function useLampModel(room) {
       const source = room.getObjectByName(node.name)
       if (source?.isMesh && source.material) {
         node.material = source.material
+        if (node.name === SHADE) {
+          ownedMaterials.push(
+            ...mapMaterials(node, (material) => {
+              const copy = material.clone()
+              copy.userData.lampShade = true
+              return copy
+            }),
+          )
+        }
         if (node.name === 'Portfolio_Lamp_Bulb_Base') {
           ownedMaterials.push(
             ...mapMaterials(node, (material) => {
