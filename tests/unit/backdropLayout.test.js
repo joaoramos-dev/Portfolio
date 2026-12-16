@@ -12,7 +12,7 @@ describe('backdrop layout', () => {
   it('hangs the cork board on the wall with a small mounting gap', () => {
     const gap = PIN_BOARD_BACK_X + MURAL_WALL_SHIFT - wallX
     expect(gap).toBeGreaterThan(0)
-    expect(gap).toBeLessThan(0.01)
+    expect(gap).toBeLessThan(0.003)
   })
 
   it('keeps the desk in front of the wall and its back legs in front of the baseboard', () => {

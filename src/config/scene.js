@@ -35,9 +35,9 @@ export const LAMP_TABLE_INSET = 0.09
 /**
  * The cork board (room model node PinBoard, back face at x = -0.123) and its case cards are
  * moved this far along x so the board hangs on the wall (BACKDROP_WALL, x = -0.225) with a
- * 5 mm mounting gap. Applied in useRoomModel/useMuralPropsModel and in the lightmap bake.
+ * 1 mm mounting gap. Applied in useRoomModel/useMuralPropsModel and in the lightmap bake.
  */
-export const MURAL_WALL_SHIFT = -0.097
+export const MURAL_WALL_SHIFT = -0.101
 const shiftX = ([x, y, z]) => [x + MURAL_WALL_SHIFT, y, z]
 
 // --- Camera -------------------------------------------------------------------------------

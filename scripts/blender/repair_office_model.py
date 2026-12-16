@@ -499,9 +499,10 @@ def compose_front_view():
     chair.scale.z *= 1.05
 
     # Match the reference's larger corkboard while keeping its frame centered.
-    # Blender Z is the glTF vertical axis.
+    # The scale is in the board's local axes: Z is its thickness, pivoted on the back face.
+    # 0.65 leaves 15.5 mm, a real framed cork board, so its shadow on the wall stays short.
     pinboard.scale.y *= 1.30
-    pinboard.scale.z *= 1.30
+    pinboard.scale.z *= 0.65
     pinboard.location.z -= 0.01
 
     # Enlarge the CRT vertically from the tabletop and shift the typing area

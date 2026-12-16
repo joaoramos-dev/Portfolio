@@ -265,7 +265,7 @@ def hex_to_linear(value: str) -> tuple[float, float, float, float]:
 
 
 def cork_face_x(board, y, z):
-    """x of the cork at (y, z). The cork sits about 16 mm behind the frame, so the bounding
+    """x of the cork at (y, z). The cork sits about 8 mm behind the frame, so the bounding
     box's front (the frame) would leave the papers floating in front of it."""
     bpy.context.view_layer.update()
     inverse = board.matrix_world.inverted()
