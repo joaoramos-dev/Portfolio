@@ -134,6 +134,27 @@ export const WINDOW = {
 }
 
 /**
+ * Elevated metro train that now and then passes outside the window and shades the striped light
+ * (src/scene/backdrop/passingTrain.js). Sizes are the shadow's, in metres on the back wall, at
+ * 1:4 of a real train: 18 m cars, 2.75 m high, windows every 1.75 m, at about 60 km/h.
+ * blur: how far the shadow smears along the track (the eye's persistence plus the penumbra).
+ * glass: light that still gets through two rows of windows.
+ * The windows pass faster than three times a second, so blur and glass must keep their contrast
+ * low (photosensitivity; see WINDOW_FLICKER and its test).
+ */
+export const PASSING_TRAIN = {
+  cars: 5,
+  speed: 4.2,
+  firstWait: [9, 14],
+  wait: [35, 70],
+  car: { floor: 1.06, roof: 1.75, gap: 0.12, endWall: 0.2, windows: 9 },
+  window: { pitch: 0.44, width: 0.31, y: [1.375, 1.62] },
+  blur: 0.22,
+  softness: 0.02,
+  glass: 0.75,
+  darkness: 0.94,
+}
+/**
  * Framed print on the wall, left of the desk lamp: centre and print size in three.js metres.
  * printSize matches the 1024 x 1132 px print of scripts/assets/compose_poster.mjs.
  * ambient: emissive tint standing in for the baked light the wall gets there (Poster.jsx).

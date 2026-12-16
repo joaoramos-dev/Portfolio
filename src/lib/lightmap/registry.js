@@ -33,17 +33,22 @@ const roomLitMaterials = new Map()
  * Applies the room + lamp atlases of `atlas` ('props' | 'backdrop') to a material.
  * material.userData.softLightmap asks for filtered sampling (surfaces seen up close), and
  * material.userData.lampHighlight for the lamp's reflection (glossy materials);
- * material.userData.lampShade lights the inside of the lamp's shade from its bulb.
+ * material.userData.lampShade lights the inside of the lamp's shade from its bulb;
+ * material.userData.shaderPatch ({ key, apply(shader) }) adds the caller's own shader changes.
  */
 export function registerLightmap(material, texture, lampTexture, atlas) {
   const soft = Boolean(material.userData.softLightmap)
   const highlight = Boolean(material.userData.lampHighlight)
   const shade = Boolean(material.userData.lampShade)
+  const patch = material.userData.shaderPatch
   material.lightMap = texture
   material.lightMapIntensity = LIGHTMAP_SCALE[atlas]
-  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft, highlight, shade })
+  material.onBeforeCompile = (shader) => {
+    addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft, highlight, shade })
+    patch?.apply(shader)
+  }
   material.customProgramCacheKey = () =>
-    `lamp-lightmap-${atlas}${soft ? '-soft' : ''}${highlight ? '-highlight' : ''}${shade ? '-shade' : ''}`
+    `lamp-lightmap-${atlas}${soft ? '-soft' : ''}${highlight ? '-highlight' : ''}${shade ? '-shade' : ''}${patch ? `-${patch.key}` : ''}`
   material.needsUpdate = true
   roomLitMaterials.set(material, LIGHTMAP_SCALE[atlas])
 }
