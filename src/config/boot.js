@@ -44,60 +44,34 @@ export const isSmokeActive = (step) => !isLampOff(step)
 
 // --- Desk lamp ----------------------------------------------------------------------------
 
-/** Lamp intensity (0..1) during the 'lamp-flicker' step, seconds since the step started. */
-export const BOOT_LAMP_KEYS = [
+// Both curves are the voltage the bulb gets, not its light: the filament (lib/math/filament.js)
+// smooths them. Neither dips more than three times in any second (WCAG 2.3.1, three flashes).
+
+/** Supply (0..1) during the 'lamp-flicker' step, as [seconds since the step started, value held]. */
+export const BOOT_LAMP_SUPPLY = [
   [0, 0],
-  [0.12, 0],
-  [0.3, 0.85],
-  [0.42, 0.05],
-  [0.56, 0.65],
-  [0.7, 0.1],
-  [0.86, 0.95],
-  [1, 0],
-  [1.13, 0.78],
-  [1.27, 0.06],
-  [1.42, 1],
-  [1.55, 0.82],
-  [1.68, 1],
+  [0.14, 0.85],
+  [0.24, 0],
+  [0.6, 1],
+  [0.72, 0.15],
+  [0.84, 0.9],
+  [1.02, 0],
+  [1.26, 1],
+  [1.42, 0.6],
+  [1.52, 1],
 ]
 
-/** Idle flicker loop (0..1): short dips roughly every ten seconds. */
-export const LAMP_CYCLE_SECONDS = 40
-export const LAMP_FLICKER_KEYS = [
-  [0, 0.1],
-  [0.12, 1],
-  [0.18, 0.18],
-  [0.23, 0.9],
-  [0.27, 0.05],
-  [0.4, 1],
-  [0.47, 0.56],
-  [0.54, 0.95],
-  [0.7, 0.93],
-  [10.25, 0.9],
-  [10.32, 0.08],
-  [10.44, 1],
-  [10.51, 0.5],
-  [10.61, 0.95],
-  [20.3, 0.95],
-  [20.38, 0.05],
-  [20.5, 1],
-  [20.58, 0.28],
-  [20.7, 0.94],
-  [30.4, 0.95],
-  [30.47, 0.06],
-  [30.59, 0.9],
-  [30.67, 0.35],
-  [30.8, 0.95],
-  [39.5, 0.95],
-  [39.56, 0.04],
-  [39.68, 0.9],
-  [39.77, 0.25],
-  [39.86, 0.95],
-  [39.94, 0.1],
-  [LAMP_CYCLE_SECONDS, 0.1],
-]
-/** Idle flicker is damped (base + depth * flicker) so the lamp-lit area dips without strobing. */
-export const LAMP_IDLE_FLICKER = { base: 0.75, depth: 0.25 }
+/** The worn contact once the lamp is on: random bursts of 1 to `maxDips` dips. Ranges in seconds. */
+export const LAMP_FAULT = {
+  firstCalm: [3, 6],
+  calm: [7, 18],
+  maxDips: 3,
+  gap: [0.12, 0.45],
+  dip: [0.05, 0.12],
+  supply: [0.35, 0.75],
+  openChance: 0.2,
+  open: [0.07, 0.2],
+}
 
 // --- CRT boot screen ----------------------------------------------------------------------
 

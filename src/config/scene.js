@@ -47,6 +47,9 @@ export const DESK_LAMP_LIGHT = {
   color: '#ffb85f',
 }
 
+/** Centre of the bulb's filament: it lights the inside of the shade (lib/lightmap/shaderPatch.js). */
+export const LAMP_FILAMENT_POSITION = [0.183, 1.634, 1.722]
+
 /**
  * The cork board (room model node PinBoard, back face at x = -0.123) and its case cards are
  * moved this far along x so the board hangs on the wall (BACKDROP_WALL, x = -0.225) with a
