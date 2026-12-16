@@ -72,6 +72,11 @@ blind slats, plant), recreates the scene lights and bakes in Cycles:
   `TEXCOORD_2` (`lightMap.channel = 2`).
 - The mural papers are pinned flat to the cork (1 to 3 mm in front of it), so they block no
   light rays: they shade neither the cork nor each other, and only receive light.
+- The mural push pins and string are a few millimetres wide. An automatic unwrap cuts them into
+  islands smaller than a texel, which bake as black marks, so their `TEXCOORD_0` strip (around,
+  along) is reused as the lightmap UV in a tile of fixed size (`STRIP_TILES`).
+- Material textures are tied to `TEXCOORD_0` before baking (`pin_textures_to_uv0`). Left
+  unconnected they follow the active UV layer, which is the lightmap one during the bake.
 - AO atlases (0.30 m) are also baked but not used: the lightmap already contains
   occlusion, and three.js `aoMap` would darken it twice.
 

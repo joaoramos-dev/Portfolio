@@ -1,4 +1,5 @@
-import { ShaderChunk } from 'three'
+import { Color, ShaderChunk, Vector3 } from 'three'
+import { DESK_LAMP_LIGHT } from '../../config/scene.js'
 
 // three.js materials have a single lightMap slot. These replacements sample a second
 // atlas (the desk-lamp light) with the same UV channel and add it to the indirect diffuse
@@ -24,17 +25,55 @@ vec4 softLightmap( sampler2D map, vec2 uv ) {
 \treturn sum / 16.0;
 }`
 
+// Reflection of the desk lamp on glossy materials: the same spot light as the bake, specular
+// term only (its diffuse light is already in the lamp atlas).
+const LAMP_HIGHLIGHT_UNIFORMS = `
+uniform vec3 lampPosition;
+uniform vec3 lampAxis;
+uniform vec3 lampColor;
+uniform float lampPower;`
+const LAMP_HIGHLIGHT = `
+{
+\tvec3 lampOffset = ( viewMatrix * vec4( lampPosition, 1.0 ) ).xyz + vViewPosition;
+\tfloat lampDistance = length( lampOffset );
+\tvec3 lampDirection = lampOffset / lampDistance;
+\tfloat lampCone = smoothstep( ${Math.cos(DESK_LAMP_LIGHT.angle).toFixed(5)}, ${Math.cos(DESK_LAMP_LIGHT.angle * (1 - DESK_LAMP_LIGHT.penumbra)).toFixed(5)},
+\t\tdot( -lampDirection, normalize( ( viewMatrix * vec4( lampAxis, 0.0 ) ).xyz ) ) );
+\tfloat lampWindow = pow2( saturate( 1.0 - pow4( lampDistance / ${DESK_LAMP_LIGHT.distance.toFixed(2)} ) ) );
+\tvec3 lampIrradiance = lampColor * ( lampPower * lampCone * lampWindow * saturate( dot( normal, lampDirection ) ) / pow2( lampDistance ) );
+\treflectedLight.directSpecular += lampIrradiance * BRDF_GGX( lampDirection, normalize( vViewPosition ), normal, material );
+}`
+
+const lampHighlight = {
+  lampPosition: { value: new Vector3(...DESK_LAMP_LIGHT.position) },
+  lampAxis: { value: new Vector3(...DESK_LAMP_LIGHT.target).sub(new Vector3(...DESK_LAMP_LIGHT.position)).normalize() },
+  lampColor: { value: new Color(DESK_LAMP_LIGHT.color) },
+  lampPower: { value: DESK_LAMP_LIGHT.intensity },
+}
+
+/** Scales the lamp's reflection (0 = lamp off, 1 = full). */
+export function setLampHighlightFactor(factor) {
+  lampHighlight.lampPower.value = DESK_LAMP_LIGHT.intensity * factor
+}
+
 /**
  * onBeforeCompile body: binds the lamp atlas and its (shared) intensity uniform. With
- * `soft`, both atlases are read through the tent filter above.
+ * `soft`, both atlases are read through the tent filter above. With `highlight` (lit
+ * materials only), the surface also reflects the lamp.
  */
-export function addLampLightmap(shader, lampTexture, intensityUniform, { soft = false } = {}) {
+export function addLampLightmap(shader, lampTexture, intensityUniform, { soft = false, highlight = false } = {}) {
   shader.uniforms.lampLightMap = { value: lampTexture }
   shader.uniforms.lampLightMapIntensity = intensityUniform
   shader.fragmentShader = shader.fragmentShader
     .replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>${LAMP_UNIFORMS}${soft ? SOFT_SAMPLER : ''}`)
     .replace('#include <lights_fragment_maps>', ShaderChunk.lights_fragment_maps.replace(LIT_LIGHTMAP_LINE, LIT_LIGHTMAP_WITH_LAMP))
     .replace(BASIC_LIGHTMAP_LINE, `${BASIC_LIGHTMAP_LINE}\n\t\t${BASIC_LAMP_LINE}`)
+  if (highlight) {
+    Object.assign(shader.uniforms, lampHighlight)
+    shader.fragmentShader = shader.fragmentShader
+      .replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>${LAMP_HIGHLIGHT_UNIFORMS}`)
+      .replace('#include <lights_fragment_end>', `#include <lights_fragment_end>${LAMP_HIGHLIGHT}`)
+  }
   if (soft) {
     shader.fragmentShader = shader.fragmentShader
       .replaceAll('texture2D( lightMap, vLightMapUv )', 'softLightmap( lightMap, vLightMapUv )')

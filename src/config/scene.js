@@ -33,6 +33,21 @@ export const TERMINAL_HTML_Z_INDEX_RANGE = [16777271, 0]
 export const LAMP_TABLE_INSET = 0.09
 
 /**
+ * The desk lamp's light. Its diffuse light is baked (SPOT in scripts/blender/bake_lightmap.py,
+ * same values); this copy only adds its reflection on glossy materials, which a lightmap
+ * cannot hold (lib/lightmap/shaderPatch.js).
+ */
+export const DESK_LAMP_LIGHT = {
+  position: [0.178, 1.6746, 1.7442],
+  target: [0.15, 0.95, 1.32],
+  intensity: 24,
+  angle: 0.88,
+  penumbra: 0.9,
+  distance: 3.2,
+  color: '#ffb85f',
+}
+
+/**
  * The cork board (room model node PinBoard, back face at x = -0.123) and its case cards are
  * moved this far along x so the board hangs on the wall (BACKDROP_WALL, x = -0.225) with a
  * 1 mm mounting gap. Applied in useRoomModel/useMuralPropsModel and in the lightmap bake.

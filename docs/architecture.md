@@ -15,7 +15,7 @@ How the runtime in `src/` is organised and why. For the offline asset tooling se
 | `i18n/` | `index.js`, `pt-BR.js`, `en.js` | Translator with dot-path keys and `{param}` interpolation, language detection, `LanguageProvider` / `useT()`. |
 | `hooks/` | `useBootSequence`, `useFocusController`, `useMuralSteps`, `useReducedMotion`, `useAdaptiveDpr`, `useScenePartsLoaded` | Experience-level state, composed in `Experience.jsx`. |
 | `lib/ktx2/` | `sharedLoader.js`, `useSharedKTX2.js` | One reference-counted `KTX2Loader` and a suspending texture hook built on it. |
-| `lib/lightmap/` | `registry.js`, `shaderPatch.js`, `texture.js` | Applies lightmap atlases to materials (filtered sampling for surfaces seen up close) and drives their intensity. |
+| `lib/lightmap/` | `registry.js`, `shaderPatch.js`, `texture.js` | Applies lightmap atlases to materials (filtered sampling for surfaces seen up close, the desk lamp's reflection on glossy ones) and drives their intensity. |
 | `lib/` (mural) | `muralSteps.js`, `muralViews.js`, `data/mural.json` | Mural scroll-through: step cycle, wheel/swipe/key input, camera view per paper; the layout shared with the Blender script. |
 | `lib/github/` | `projects.js`, `stats.js` | Reads `public/data/projects.json` and parses the profile stats SVG (pure parser). |
 | `lib/` | `webgl.js`, `fonts.js`, `links.js`, `audio/`, `math/` | WebGL detection and context-loss watcher, web-font readiness for canvases, safe external links, synthesized startup sound, keyframe/CRT math. |
@@ -24,7 +24,7 @@ How the runtime in `src/` is organised and why. For the offline asset tooling se
 | | `CameraDirector`, `SceneLighting`, `LightmapDriver`, `StaticShadowBake`, `PostFx`, `renderer.js` | Camera tweens, realtime light/environment, lightmap intensity per frame, one-time shadow bake, bloom/vignette, renderer init. |
 | `scene/models/` | `AssetModel.jsx`, `use*Model.js`, `usePropsLightmap`, `useShaderWarmup`, `useHoverHighlight`, `crtScreenGeometry.js` | glTF models (room, CRT, lamp, mural props), lightmap binding, shader pre-compilation, hover highlight, CRT glass extraction. |
 | `scene/backdrop/` | `Wall`, `Floor`, `ShadowSlats`, `WallPlant`, `useBackdropLightmap` | Procedural backdrop geometry with KTX2 materials and its own lightmap atlas. |
-| `scene/effects/`, `scene/textures/`, `scene/interaction/` | `SmokePlume`, `muralPapers.js`, `Hotspot.jsx` | Raymarched smoke, canvas-painted mural papers, silhouette-raycast hotspots. |
+| `scene/effects/`, `scene/textures/`, `scene/interaction/` | `SmokePlume`, `muralPapers.js`, `twine.js`, `Hotspot.jsx` | Raymarched smoke, canvas-painted mural papers, the twist of the mural string, silhouette-raycast hotspots. |
 | `terminal/` | `commands.js` | Command registry, completion and parsing (pure). |
 | | `useTerminal.js` | Transcript, history, async command results, scrolling. |
 | | `renderTerminal.js`, `MonitorScreen.jsx`, `TerminalInput.jsx`, `useCrtBootLines.js` | Canvas drawing, the CRT screen mesh/texture, the hidden real `<input>` with a live region. |

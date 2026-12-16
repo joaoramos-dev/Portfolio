@@ -16,7 +16,7 @@
     "file_format": "PNG, 8-bit RGB, no alpha, no gAMA/iCCP chunk",
     "texture_colorSpace": "srgb",
     "scale": {
-      "props": 6.7,
+      "props": 6.3,
       "backdrop": 3.1,
       "props_lamp": 29.0,
       "backdrop_lamp": 11.0
@@ -27,30 +27,30 @@
     "clipping": "scale = 99.9th percentile of E over covered texels (rounded up); brighter texels (hot spot right under the lamp) clip to scale.",
     "stats": {
       "props": {
-        "scale": 6.7,
-        "irradiance_max": 151.6208,
-        "irradiance_p50": 0.06,
-        "irradiance_p99_9": 6.6078,
-        "fraction_texels_clipped": 0.000949,
-        "quantization_rel_error_p50": 0.0152,
-        "quantization_rel_error_p99": 0.7734
+        "scale": 6.3,
+        "irradiance_max": 190.7049,
+        "irradiance_p50": 0.0627,
+        "irradiance_p99_9": 6.2827,
+        "fraction_texels_clipped": 0.001083,
+        "quantization_rel_error_p50": 0.0142,
+        "quantization_rel_error_p99": 0.7409
       },
       "backdrop": {
         "scale": 3.1,
         "irradiance_max": 23.4723,
         "irradiance_p50": 0.0451,
-        "irradiance_p99_9": 3.0141,
-        "fraction_texels_clipped": 0.000691,
+        "irradiance_p99_9": 3.0142,
+        "fraction_texels_clipped": 0.00069,
         "quantization_rel_error_p50": 0.0134,
         "quantization_rel_error_p99": 0.1059
       },
       "props_lamp": {
         "scale": 29.0,
-        "irradiance_max": 18820.4839,
-        "irradiance_p50": 0.0126,
-        "irradiance_p99_9": 28.6897,
-        "fraction_texels_clipped": 0.004743,
-        "quantization_rel_error_p50": 0.0388,
+        "irradiance_max": 17984.0226,
+        "irradiance_p50": 0.0166,
+        "irradiance_p99_9": 28.1366,
+        "fraction_texels_clipped": 0.004458,
+        "quantization_rel_error_p50": 0.0354,
         "quantization_rel_error_p99": 1.0
       },
       "backdrop_lamp": {
