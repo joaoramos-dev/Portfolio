@@ -29,8 +29,13 @@
 // object (by its centroid) and all its corners are projected inside that island; a
 // vertex shared by triangles that resolve to different UVs fails loudly.
 //
+// The wall plant has no atlas tile: its baked light is stored per vertex. bake/plant_light.json
+// holds the irradiance of every source vertex, written here as two attributes (_LIGHT_ROOM,
+// _LIGHT_LAMP: 8 bits per channel, sqrt(E / scale)) with their scales in the mesh extras.
+//
 // Inputs:  assets/source/models/*.glb (shipped models), bake/models/*_lightmap.glb
-//          (Blender re-exports carrying the lightmap UVs, from `npm run bake:lightmap`).
+//          (Blender re-exports carrying the lightmap UVs) and bake/plant_light.json, both
+//          from `npm run bake:lightmap`.
 // Outputs: artifacts/models_uv1/*.glb (git-ignored), consumed by optimize_models.mjs;
 //          artifacts/models_uv1/manifest.json, the SHA-256 of every input above, which
 //          optimize_models.mjs checks so it never ships UVs transplanted from stale sources;
@@ -54,6 +59,8 @@ export const UV1_DIR = fromRoot('artifacts', 'models_uv1')
 export const UV1_MANIFEST = path.join(UV1_DIR, 'manifest.json')
 const BACKDROP_UV_JSON = fromRoot('src', 'data', 'backdropLightmapUv1.json')
 const BACKDROP_BAKE = 'backdrop_lightmap.glb'
+const PLANT = 'wall_plant.glb'
+const PLANT_LIGHT = fromRoot('bake', 'plant_light.json')
 const PAIRS = [
   ['desk_room_web.glb', 'desk_room_lightmap.glb'],
   ['crt_alinhado.glb', 'crt_lightmap.glb'],
@@ -197,6 +204,42 @@ async function transplantModel(io, srcFile, bakedFile) {
   return { doc, report }
 }
 
+// --- wall plant (light per vertex) ---
+/** `{ scale, bytes }`: irradiance triplets as RGBA8, sqrt(E / scale), clipping the top 0.1 %. */
+function encodeVertexLight(light) {
+  const sorted = light.map((rgb) => Math.max(...rgb)).sort((a, b) => a - b)
+  const scale = Math.max(1e-4, sorted[Math.floor(sorted.length * 0.999)])
+  const bytes = new Uint8Array(light.length * 4).fill(255)
+  light.forEach((rgb, i) => rgb.forEach((e, k) => { bytes[i * 4 + k] = Math.round(255 * Math.sqrt(Math.min(1, e / scale))) }))
+  return { scale: +scale.toPrecision(4), bytes }
+}
+
+async function addPlantLight(io) {
+  const doc = await io.read(path.join(sourceDir, PLANT))
+  const baked = JSON.parse(await readFile(PLANT_LIGHT, 'utf8'))
+  const report = []
+  for (const node of doc.getRoot().listNodes()) {
+    const mesh = node.getMesh()
+    if (!mesh) continue
+    const light = baked[node.getName()]
+    const [prim, ...rest] = mesh.listPrimitives()
+    const position = prim.getAttribute('POSITION')
+    if (!light || rest.length || light.room.length !== position.getCount()) fail(`${PLANT}: "${node.getName()}" does not match bake/plant_light.json`)
+    readAll(position).forEach((p, i) => {
+      if (Math.hypot(...p.map((v, k) => v - light.position[i][k])) > POS_EPS) fail(`${PLANT}: vertex ${i} of "${node.getName()}" moved since the bake`)
+    })
+    const lightScale = {}
+    for (const part of ['room', 'lamp']) {
+      const { scale, bytes } = encodeVertexLight(light[part])
+      lightScale[part] = scale
+      prim.setAttribute(`_LIGHT_${part.toUpperCase()}`, doc.createAccessor().setType('VEC4').setNormalized(true).setArray(bytes).setBuffer(position.getBuffer()))
+    }
+    mesh.setExtras({ lightScale })
+    report.push(`  ${node.getName()}: ${position.getCount()} verts, light scale ${JSON.stringify(lightScale)}`)
+  }
+  return { doc, report }
+}
+
 // --- backdrop (three.js geometry built in src/scene/backdrop/{Wall,Floor}.jsx) ---
 const [WALL_X, WALL_Y, WALL_Z] = BACKDROP_WALL.position
 const { length: BASEBOARD_LENGTH, skirt, rail } = BACKDROP_BASEBOARD
@@ -287,13 +330,15 @@ function inputFiles() {
   return [
     ...PAIRS.flatMap(([srcFile, bakedFile]) => [path.join(sourceDir, srcFile), path.join(bakedDir, bakedFile)]),
     path.join(bakedDir, BACKDROP_BAKE),
+    path.join(sourceDir, PLANT),
+    PLANT_LIGHT,
   ]
 }
 
 async function writeManifest() {
   const inputs = {}
   for (const file of inputFiles()) inputs[relativeToRoot(file)] = await sha256File(file)
-  const manifest = { generatedBy: 'scripts/assets/apply_lightmap_uv1.mjs', outputs: PAIRS.map(([srcFile]) => srcFile), inputs }
+  const manifest = { generatedBy: 'scripts/assets/apply_lightmap_uv1.mjs', outputs: [...PAIRS.map(([srcFile]) => srcFile), PLANT], inputs }
   await writeFile(UV1_MANIFEST, `${JSON.stringify(manifest, null, 2)}\n`)
 }
 
@@ -312,7 +357,7 @@ export async function verifyUv1Manifest() {
   const stale = []
   for (const file of inputFiles()) {
     const key = relativeToRoot(file)
-    const isBake = file.startsWith(bakedDir)
+    const isBake = file.startsWith(bakedDir) || file === PLANT_LIGHT
     if (!(await exists(file))) {
       if (isBake) continue
       stale.push(`${key} (missing)`)
@@ -340,6 +385,9 @@ async function main() {
       await io.write(path.join(UV1_DIR, srcFile), doc)
       console.log(`${srcFile} <- ${bakedFile}\n${report.join('\n')}`)
     }
+    const plant = await addPlantLight(io)
+    await io.write(path.join(UV1_DIR, PLANT), plant.doc)
+    console.log(`${PLANT} <- plant_light.json\n${plant.report.join('\n')}`)
     const uv = await backdropUv1(io)
     await mkdir(path.dirname(BACKDROP_UV_JSON), { recursive: true })
     await writeFile(BACKDROP_UV_JSON, JSON.stringify({ generatedBy: 'scripts/assets/apply_lightmap_uv1.mjs', ...uv }) + '\n')

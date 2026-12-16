@@ -18,6 +18,8 @@
 //   resolution for props that are small on screen. UASTC is zstd-supercompressed.
 //   The other models (crt_alinhado, desk_lamp_realistic, mural_case_props) have no
 //   textures.
+// - wall_plant is the exception to the rule below: its 270 leaves are small on screen and no
+//   code depends on their exact vertices, so its vertex data is quantized (half the bytes).
 // - Reorders vertices for GPU cache locality and compresses the geometry with
 //   EXT_meshopt_compression. Vertex data stays float32: no quantization, no
 //   decimation, no node merging, so every triangle, UV and node name the scene
@@ -32,7 +34,7 @@ import { access, mkdir, readFile, stat } from 'node:fs/promises'
 import path from 'node:path'
 import { NodeIO } from '@gltf-transform/core'
 import { ALL_EXTENSIONS, EXTMeshoptCompression, KHRTextureBasisu } from '@gltf-transform/extensions'
-import { reorder } from '@gltf-transform/functions'
+import { quantize, reorder } from '@gltf-transform/functions'
 import { MeshoptDecoder, MeshoptEncoder } from 'meshoptimizer'
 import sharp from 'sharp'
 import { UV1_DIR, verifyUv1Manifest } from './apply_lightmap_uv1.mjs'
@@ -41,7 +43,8 @@ import { kb, mb, runToktx, textureVram, transcodedBytesPerPixel, withTempDir } f
 import { fromRoot, relativeToRoot } from '../lib/paths.mjs'
 
 const outputDir = fromRoot('public', 'models', 'web')
-const MODELS = ['desk_room_web.glb', 'crt_alinhado.glb', 'mural_case_props.glb', 'desk_lamp_realistic.glb']
+const MODELS = ['desk_room_web.glb', 'crt_alinhado.glb', 'mural_case_props.glb', 'desk_lamp_realistic.glb', 'wall_plant.glb']
+const QUANTIZED_MODELS = new Set(['wall_plant.glb'])
 const ZSTD_LEVEL = 20
 
 // Default encode settings per role. encode: 'etc1s' | 'uastc'. rdo: UASTC
@@ -85,6 +88,11 @@ export const ROOM_TEXTURES = {
   wood_table_001_diff_portfolio: { encode: 'uastc', rdo: 3 },
 }
 
+// Wall plant leaf atlas (four leaves, 512 px each in the source).
+const PLANT_TEXTURES = {
+  WallPlant_Leaf_Normal: { size: 512, rdo: 2 },
+}
+
 export function toktxArgs({ encode, rdo }, oetf) {
   if (encode === 'uastc') {
     return ['--encode', 'uastc', '--uastc_quality', '3', '--uastc_rdo_l', String(rdo), '--uastc_rdo_d', '65536', '--zcmp', String(ZSTD_LEVEL), '--assign_oetf', oetf, '--genmipmap']
@@ -116,7 +124,7 @@ export function collectTextureRoles(document) {
 // data stays exact.
 export function encodingFor(name, roles) {
   const kind = roles.has('normal') ? 'normal' : [...roles].some((role) => role !== 'baseColor' && role !== 'emissive') ? 'linear' : 'color'
-  const settings = { ...ROLE_DEFAULTS[kind], ...(ROOM_TEXTURES[name] || {}) }
+  const settings = { ...ROLE_DEFAULTS[kind], ...(ROOM_TEXTURES[name] || PLANT_TEXTURES[name] || {}) }
   if (kind === 'normal') settings.encode = 'uastc'
   if (settings.encode === 'uastc' && settings.rdo === undefined) settings.rdo = 1.25
   const oetf = kind === 'color' ? 'srgb' : 'linear'
@@ -184,6 +192,7 @@ async function main() {
       console.log(`${file} (KTX2 textures):`)
       await encodeTexturesToKTX2(document)
     }
+    if (QUANTIZED_MODELS.has(file)) await document.transform(quantize({ quantizePosition: 14, quantizeNormal: 8, quantizeTexcoord: 12, quantizeColor: 8, pattern: /^(POSITION|NORMAL|TEXCOORD_0|COLOR_0)$/ }))
     await document.transform(reorder({ encoder: MeshoptEncoder }))
     // EncoderMethod.QUANTIZE is gltf-transform's name for "compress the vertex streams
     // as they are": it applies no lossy meshopt filters and does not quantize anything

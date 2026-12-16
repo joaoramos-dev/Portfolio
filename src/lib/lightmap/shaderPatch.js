@@ -56,6 +56,42 @@ export function setLampHighlightFactor(factor) {
   lampHighlight.lampPower.value = DESK_LAMP_LIGHT.intensity * factor
 }
 
+// Light baked per vertex (the wall plant): _light_room and _light_lamp hold
+// sqrt(irradiance / scale), written by scripts/assets/apply_lightmap_uv1.mjs.
+const VERTEX_LIGHT_VERTEX_PARS = `
+attribute vec4 _light_room;
+attribute vec4 _light_lamp;
+uniform float roomVertexLight;
+uniform float lampVertexLight;
+varying vec3 vBakedIrradiance;`
+const VERTEX_LIGHT_VERTEX = `
+\tvBakedIrradiance = _light_room.rgb * _light_room.rgb * roomVertexLight + _light_lamp.rgb * _light_lamp.rgb * lampVertexLight;`
+const VERTEX_LIGHT_FRAGMENT_PARS = `
+varying vec3 vBakedIrradiance;
+uniform vec3 vertexLightDirection;
+uniform float vertexLightRelief;
+uniform float vertexLightSheen;`
+// One sample per vertex knows nothing about the normal map, so the part of the light that comes
+// from the main direction follows the per-pixel normal, and gives the surface its soft sheen.
+const VERTEX_LIGHT_FRAGMENT = `
+{
+\tvec3 bakedDirection = normalize( ( viewMatrix * vec4( vertexLightDirection, 0.0 ) ).xyz );
+\tirradiance += vBakedIrradiance * max( 0.0, 1.0 + vertexLightRelief * dot( normal - nonPerturbedNormal, bakedDirection ) );
+\treflectedLight.directSpecular += vBakedIrradiance * vertexLightSheen * saturate( dot( normal, bakedDirection ) )
+\t\t* BRDF_GGX( bakedDirection, normalize( vViewPosition ), normal, material );
+}`
+
+/** onBeforeCompile body for a lit material whose geometry carries the baked vertex light. */
+export function addVertexLight(shader, uniforms) {
+  Object.assign(shader.uniforms, uniforms)
+  shader.vertexShader = shader.vertexShader
+    .replace('#include <common>', `#include <common>${VERTEX_LIGHT_VERTEX_PARS}`)
+    .replace('#include <begin_vertex>', `#include <begin_vertex>${VERTEX_LIGHT_VERTEX}`)
+  shader.fragmentShader = shader.fragmentShader
+    .replace('#include <lightmap_pars_fragment>', `#include <lightmap_pars_fragment>${VERTEX_LIGHT_FRAGMENT_PARS}`)
+    .replace('#include <lights_fragment_maps>', `#include <lights_fragment_maps>${VERTEX_LIGHT_FRAGMENT}`)
+}
+
 /**
  * onBeforeCompile body: binds the lamp atlas and its (shared) intensity uniform. With
  * `soft`, both atlases are read through the tent filter above. With `highlight` (lit

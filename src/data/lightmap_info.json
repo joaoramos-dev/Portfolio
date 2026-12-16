@@ -29,7 +29,7 @@
       "props": {
         "scale": 6.3,
         "irradiance_max": 190.7049,
-        "irradiance_p50": 0.0627,
+        "irradiance_p50": 0.0626,
         "irradiance_p99_9": 6.2827,
         "fraction_texels_clipped": 0.001083,
         "quantization_rel_error_p50": 0.0142,
@@ -37,16 +37,16 @@
       },
       "backdrop": {
         "scale": 3.1,
-        "irradiance_max": 23.4723,
-        "irradiance_p50": 0.0451,
+        "irradiance_max": 23.4719,
+        "irradiance_p50": 0.0453,
         "irradiance_p99_9": 3.0142,
         "fraction_texels_clipped": 0.00069,
         "quantization_rel_error_p50": 0.0134,
-        "quantization_rel_error_p99": 0.1059
+        "quantization_rel_error_p99": 0.106
       },
       "props_lamp": {
         "scale": 29.0,
-        "irradiance_max": 17984.0226,
+        "irradiance_max": 17984.018,
         "irradiance_p50": 0.0166,
         "irradiance_p99_9": 28.1366,
         "fraction_texels_clipped": 0.004458,
@@ -57,9 +57,9 @@
         "scale": 11.0,
         "irradiance_max": 42.2308,
         "irradiance_p50": 0.0027,
-        "irradiance_p99_9": 10.0246,
-        "fraction_texels_clipped": 0.000249,
-        "quantization_rel_error_p50": 0.085,
+        "irradiance_p99_9": 10.0303,
+        "fraction_texels_clipped": 0.000251,
+        "quantization_rel_error_p50": 0.0835,
         "quantization_rel_error_p99": 1.0
       }
     }

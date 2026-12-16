@@ -2,12 +2,13 @@
 // Pure module (no Vite or browser APIs): vite.config.js imports it to emit the
 // <link rel="preload"> tags, and src/config/assets.js turns it into the URLs the app loads.
 
-/** Web copies built by `npm run optimize:models` (KTX2 room textures, WebP + meshopt for the rest). */
+/** Web copies built by `npm run optimize:models` (KTX2 room and plant textures, WebP + meshopt for the rest). */
 export const MODEL_PATHS = {
   room: 'models/web/desk_room_web.glb',
   crt: 'models/web/crt_alinhado.glb',
   muralProps: 'models/web/mural_case_props.glb',
   lamp: 'models/web/desk_lamp_realistic.glb',
+  wallPlant: 'models/web/wall_plant.glb',
 }
 
 /**
@@ -44,7 +45,7 @@ export const BASIS_TRANSCODER_PATH = 'basis/'
 export const PROJECTS_DATA_PATH = 'data/projects.json'
 
 /** Models preloaded from index.html so their download starts in parallel with the JS bundle. */
-export const PRELOADED_MODEL_PATHS = [MODEL_PATHS.room, MODEL_PATHS.crt, MODEL_PATHS.muralProps, MODEL_PATHS.lamp]
+export const PRELOADED_MODEL_PATHS = [MODEL_PATHS.room, MODEL_PATHS.crt, MODEL_PATHS.muralProps, MODEL_PATHS.lamp, MODEL_PATHS.wallPlant]
 
 // Manual cache-busting revisions, used only for assets missing from
 // src/data/assetRevisions.json (content hashes written by `npm run assets:revisions`).

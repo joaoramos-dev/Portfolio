@@ -22,8 +22,8 @@ How the runtime in `src/` is organised and why. For the offline asset tooling se
 | `scene/` | `Experience.jsx` | Root of the 3D experience: builds `SceneContext`, mounts the `<Canvas>` and the HTML overlays. |
 | | `SceneContents.jsx` | Everything inside the canvas, each loaded part behind its own error boundary. |
 | | `CameraDirector`, `SceneLighting`, `LightmapDriver`, `StaticShadowBake`, `PostFx`, `renderer.js` | Camera tweens, realtime light/environment, lightmap intensity per frame, one-time shadow bake, bloom/vignette, renderer init. |
-| `scene/models/` | `AssetModel.jsx`, `use*Model.js`, `usePropsLightmap`, `useShaderWarmup`, `useHoverHighlight`, `crtScreenGeometry.js` | glTF models (room, CRT, lamp, mural props), lightmap binding, shader pre-compilation, hover highlight, CRT glass extraction. |
-| `scene/backdrop/` | `Wall`, `Floor`, `ShadowSlats`, `WallPlant`, `useBackdropLightmap` | Procedural backdrop geometry with KTX2 materials and its own lightmap atlas. |
+| `scene/models/` | `AssetModel.jsx`, `use*Model.js`, `usePropsLightmap`, `useShaderWarmup`, `useHoverHighlight`, `crtScreenGeometry.js` | glTF models (room, CRT, lamp, mural props, wall plant), lightmap binding, shader pre-compilation, hover highlight, CRT glass extraction. |
+| `scene/backdrop/` | `Wall`, `Floor`, `ShadowSlats`, `WallPlant`, `useBackdropLightmap` | Procedural backdrop geometry with KTX2 materials and its own lightmap atlas, and the potted plant on the wall. |
 | `scene/effects/`, `scene/textures/`, `scene/interaction/` | `SmokePlume`, `muralPapers.js`, `twine.js`, `Hotspot.jsx` | Raymarched smoke, canvas-painted mural papers, the twist of the mural string, silhouette-raycast hotspots. |
 | `terminal/` | `commands.js` | Command registry, completion and parsing (pure). |
 | | `useTerminal.js` | Transcript, history, async command results, scrolling. |
@@ -104,7 +104,7 @@ the provider. Code rendered by drei's `<Html>` lives in a separate React root, s
 
 ### Shared KTX2 loader with reference counting
 
-The room GLB (`KHR_texture_basisu`), the four lightmaps and the floor/wall textures all
+The room and wall plant GLBs (`KHR_texture_basisu`), the four lightmaps and the floor/wall textures all
 decode through a single `KTX2Loader` (`lib/ktx2/sharedLoader.js`), so the scene runs one
 Basis transcoder worker pool (2 workers). The scene holds a reference while mounted and
 every in-flight decode holds one until it settles; disposal is deferred by 1 s so React
@@ -124,7 +124,11 @@ each split into room and lamp-only). `lib/lightmap/registry.js`:
   the same UV channel and adds it to the indirect diffuse term, for both
   `MeshStandardMaterial` and `MeshBasicMaterial`; its intensity uniform is shared per atlas,
   so one write per frame updates every material;
-- sets `customProgramCacheKey` so patched programs are cached separately.
+- sets `customProgramCacheKey` so patched programs are cached separately;
+- lights the wall plant from its vertices (`registerVertexLight`): the same room and lamp parts,
+  stored as vertex attributes. The plant hangs in the darkest corner, so
+  `useWallPlantModel` multiplies its baked light by an exposure (`EXPOSURE`); that is a look
+  decision, not a physical level.
 
 `LightmapDriver` writes the values: room power follows the boot step, the lamp factor is
 0 while the lamp is off, follows `BOOT_LAMP_KEYS` during `lamp-flicker`, then
@@ -194,7 +198,7 @@ moves after load.
 their cache entries; changed ones are never served stale. `src/config/assets.js` loads
 the file through `import.meta.glob`, so the app still builds (with fallback revisions)
 without it. In `vite.config.js`, `htmlHeadPlugin` uses the same `assetUrl()` to inject
-`<link rel="preload" as="fetch">` for the four GLBs, so the browser downloads them in
+`<link rel="preload" as="fetch">` for the five GLBs, so the browser downloads them in
 parallel with the JS bundle and the app reuses the exact same URLs; it also injects the
 schema.org `Person` JSON-LD from `data/profile.js`. Rollup splits `three`/R3F and
 `react`/`gsap` into separately cached chunks.

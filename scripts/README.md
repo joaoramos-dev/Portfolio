@@ -19,6 +19,7 @@ scripts/
 ├── blender/                    scripts that run inside Blender 5.2 (bpy)
 │   ├── bake_lightmap.py            Cycles lightmap/AO bake
 │   ├── create_mural_case_props.py  procedural pinboard evidence props
+│   ├── create_wall_plant.py        procedural pothos, pot and wall shelf
 │   └── repair_office_model.py      room fixes on top of the third-party pack
 ├── lib/                        shared Node helpers (paths, CLI entry, hashing, KTX tools)
 └── sync_github_projects.mjs    refresh public/data/projects.json from the GitHub API
@@ -34,9 +35,10 @@ flowchart TD
   webopt["assets/optimize_glb_for_web.py"]
   room["assets/source/models/desk_room_web.glb<br/>(local-only)"]
   mural["blender/create_mural_case_props.py"]
-  props["assets/source/models/<br/>crt_alinhado / desk_lamp_realistic / mural_case_props.glb"]
+  plant["blender/create_wall_plant.py"]
+  props["assets/source/models/<br/>crt_alinhado / desk_lamp_realistic /<br/>mural_case_props / wall_plant.glb"]
   bake["blender/bake_lightmap.py<br/>npm run bake:lightmap"]
-  bakeout["bake/models/*_lightmap.glb<br/>bake/textures/*.png<br/>src/data/lightmap_info.json"]
+  bakeout["bake/models/*_lightmap.glb<br/>bake/textures/*.png<br/>bake/plant_light.json<br/>src/data/lightmap_info.json"]
   uv1["assets/apply_lightmap_uv1.mjs<br/>npm run lightmap:uv1"]
   uv1out["artifacts/models_uv1/*.glb + manifest.json<br/>src/data/backdropLightmapUv1.json"]
   enclm["assets/encode_lightmaps.mjs<br/>npm run encode:lightmaps"]
@@ -52,6 +54,7 @@ flowchart TD
 
   pack --> repair --> fixed --> webopt --> room
   fixed --> mural --> props
+  plant --> props
   room --> bake
   props --> bake
   bake --> bakeout
@@ -88,8 +91,9 @@ running `assets:revisions`, so `src/data/assetRevisions.json` always matches the
 | `blender/repair_office_model.py` | Blender 5.2 | third-party office pack `.blend` | `desk_room_fixed.glb`, edited `.blend`, `wood_table_001_diff_portfolio.jpg` | GLB/.blend no (local-only); JPG yes |
 | `assets/optimize_glb_for_web.py` | Python 3.10+ with Pillow (`requirements.txt`) | `desk_room_fixed.glb`, `assets/family-photo.jpg` | `assets/source/models/desk_room_web.glb` | No (local-only) |
 | `blender/create_mural_case_props.py` | Blender 5.2 | `desk_room_fixed.glb` | `mural_case_props.glb`, `assets/source/blender/mural_case_props.blend` | GLB yes; .blend no (local-only) |
+| `blender/create_wall_plant.py` | Blender 5.2 | none (seeded procedural) | `assets/source/models/wall_plant.glb` | Yes |
 | `blender/bake_lightmap.py` (`bake:lightmap`) | Blender 5.2 (Cycles; GPU optional) | `assets/source/models/*.glb` | `bake/**` (intermediates), `src/data/lightmap_info.json` | `lightmap_info.json` yes; `bake/` no |
-| `assets/apply_lightmap_uv1.mjs` (`lightmap:uv1`) | Node | source models, `bake/models/*.glb` | `artifacts/models_uv1/*.glb`, `manifest.json`, `src/data/backdropLightmapUv1.json` | JSON in `src/data` yes; `artifacts/` no |
+| `assets/apply_lightmap_uv1.mjs` (`lightmap:uv1`) | Node | source models, `bake/models/*.glb`, `bake/plant_light.json` | `artifacts/models_uv1/*.glb`, `manifest.json`, `src/data/backdropLightmapUv1.json` | JSON in `src/data` yes; `artifacts/` no |
 | `assets/encode_lightmaps.mjs` (`encode:lightmaps`) | KTX-Software 4.4.2 (`toktx`) | `bake/textures/lightmap_*.png`, `lightmap_info.json` | `public/textures/lightmap/*.ktx2` | Yes |
 | `assets/optimize_models.mjs` (`optimize:models`) | KTX-Software 4.4.2 (`toktx`) | `artifacts/models_uv1/*.glb` + manifest | `public/models/web/*.glb` | Yes |
 | `assets/bake_backdrop_wall.mjs` (`bake:wall`) | Playwright Chromium (`npx playwright install chromium`) | none (seeded procedural) | `assets/source/textures/backdrop_wall/*.png` | Yes |
