@@ -48,20 +48,26 @@ Full order, from the repository root:
    ```powershell
    blender --background --factory-startup --python-exit-code 1 --python scripts\blender\create_mural_case_props.py -- --source-glb assets\source\models\desk_room_fixed.glb --blend-output assets\source\blender\mural_case_props.blend --glb-output assets\source\models\mural_case_props.glb
    ```
-4. Lightmap bake: `npm run bake:lightmap` (options after `--`, see below).
-5. `npm run assets:lightmap`, which chains `lightmap:uv1`, `encode:lightmaps` and `optimize:models`.
-6. `npm run bake:wall`, `npm run compose:poster`, then `npm run encode:textures` for the wall,
+4. Wall plant (procedural pothos on a shelf, no inputs):
+   ```powershell
+   blender --background --factory-startup --python-exit-code 1 --python scripts\blender\create_wall_plant.py -- --glb-output assets\source\models\wall_plant.glb
+   ```
+   Its light is baked per vertex, so a new plant needs at least
+   `npm run bake:lightmap -- --plant-only` (seconds), and the full bake for its shade on the wall.
+5. Lightmap bake: `npm run bake:lightmap` (options after `--`, see below).
+6. `npm run assets:lightmap`, which chains `lightmap:uv1`, `encode:lightmaps` and `optimize:models`.
+7. `npm run bake:wall`, `npm run compose:poster`, then `npm run encode:textures` for the wall,
    the poster print (Resident Evil 2 cover, © CAPCOM, fan tribute) and the floor.
-7. `npm run check:ktx2` (optional quality report).
+8. `npm run check:ktx2` (optional quality report).
 
 `optimize:models`, `encode:lightmaps` and `encode:textures` finish with
 `assets:revisions`, so cache-busting needs no manual step.
 
 ## Lighting bake
 
-`scripts/blender/bake_lightmap.py` builds a fresh scene from the four source GLBs (it never
+`scripts/blender/bake_lightmap.py` builds a fresh scene from the five source GLBs (it never
 opens or edits a `.blend`), rebuilds the three.js-only backdrop (wall, floor, baseboards,
-blind slats, plant), recreates the scene lights and bakes in Cycles:
+blind slats), recreates the scene lights and bakes in Cycles:
 
 - DIFFUSE pass (direct + indirect, colour off, i.e. irradiance / π), 128 samples, adaptive
   sampling, OpenImageDenoise, 3 diffuse bounces, 12 px margin. Materials are forced
@@ -75,12 +81,16 @@ blind slats, plant), recreates the scene lights and bakes in Cycles:
 - The mural push pins and string are a few millimetres wide. An automatic unwrap cuts them into
   islands smaller than a texel, which bake as black marks, so their `TEXCOORD_0` strip (around,
   along) is reused as the lightmap UV in a tile of fixed size (`STRIP_TILES`).
+- The wall plant has about 270 overlapping leaves, far too many islands for an atlas tile. Its
+  irradiance is baked per vertex instead (1024 samples, room and lamp apart) into
+  `bake/plant_light.json`; `lightmap:uv1` stores it in the model as `_LIGHT_ROOM` and
+  `_LIGHT_LAMP` (8 bits, `sqrt(E / scale)`, scales in the mesh extras).
 - Material textures are tied to `TEXCOORD_0` before baking (`pin_textures_to_uv0`). Left
   unconnected they follow the active UV layer, which is the lightmap one during the bake.
 - AO atlases (0.30 m) are also baked but not used: the lightmap already contains
   occlusion, and three.js `aoMap` would darken it twice.
 
-Options: `--quick` (32 samples, 512 px, writes to `bake/quick/` and leaves `src/data/`
+Options: `--plant-only` (just the plant's vertex light), `--quick` (32 samples, 512 px, writes to `bake/quick/` and leaves `src/data/`
 alone), `--samples N`, `--atlas N`, `--bounces N`, `--device cpu|gpu`, `--preview [PATH]`,
 `--bake-realtime-sun`. Example: `npm run bake:lightmap -- --quick`.
 
@@ -162,7 +172,8 @@ Geometry: `reorder()` for vertex cache locality, then `EXT_meshopt_compression` 
 quantization, no decimation and no node merging. Vertex data stays float32, so node and
 material names (`Monitor`, `Lamp01`, `PinBoard`…) and every UV set, including
 `TEXCOORD_1`/`TEXCOORD_2`, are unchanged. The CRT, lamp and mural-prop models have no
-textures and only get the meshopt step.
+textures and only get the meshopt step. The wall plant is the one quantized model (14-bit
+positions, 8-bit normals): nothing in the app depends on its exact vertices.
 
 ### Floor and wall (`encode:textures`)
 

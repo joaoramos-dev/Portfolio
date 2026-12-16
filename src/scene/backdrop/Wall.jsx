@@ -7,6 +7,7 @@ import backdropLightmapUv1 from '../../data/backdropLightmapUv1.json'
 import { useSharedKTX2 } from '../../lib/ktx2/useSharedKTX2.js'
 import { withLightmapUv } from '../../lib/lightmap/texture.js'
 import { useBackdropLightmap } from './useBackdropLightmap.js'
+import ErrorBoundary from '../../ui/ErrorBoundary.jsx'
 import Poster from './Poster.jsx'
 import WallPlant from './WallPlant.jsx'
 
@@ -16,7 +17,7 @@ const { length: BASEBOARD_LENGTH, skirt, rail } = BACKDROP_BASEBOARD
 const WALL_ROTATION = [0, Math.PI / 2, 0]
 
 /**
- * Plaster wall (with painted dado and chair rail), baseboard, the ivy and the poster. Its
+ * Plaster wall (with painted dado and chair rail), baseboard, the potted plant and the poster. Its
  * textures are baked offline by `npm run bake:wall`; the striped street light on it is the
  * realtime key light through the window (WindowOccluders.jsx).
  */
@@ -70,7 +71,9 @@ export default function Wall({ onLoaded }) {
       <mesh position={[...rail.center, WALL_Z]} geometry={geometry.rail} castShadow receiveShadow>
         <meshStandardMaterial ref={railMaterial} color="#624128" roughness={0.7} />
       </mesh>
-      <WallPlant />
+      <ErrorBoundary label="WallPlant">
+        <WallPlant />
+      </ErrorBoundary>
       <Poster />
     </>
   )

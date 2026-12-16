@@ -2,12 +2,12 @@
 // Runs scripts/blender/bake_lightmap.py in a headless Blender (5.2 or newer) and exits
 // with Blender's exit code. Extra arguments are forwarded to the bake script.
 //
-// The three.js-only backdrop (wall, baseboard, window occluders from src/config/scene.js, the ivy layout
-// from src/scene/backdrop/ivy.js) is written to bake/backdrop_input.json and passed with
-// --backdrop-json, so the bake always matches what the app renders.
+// The three.js-only backdrop (wall, baseboard, window occluders from src/config/scene.js) is
+// written to bake/backdrop_input.json and passed with --backdrop-json, so the bake always
+// matches what the app renders.
 //
-// Inputs:  assets/source/models/*.glb, src/config/scene.js, src/scene/backdrop/ivy.js
-// Outputs: bake/models/*_lightmap.glb, bake/textures/*.png (git-ignored intermediates),
+// Inputs:  assets/source/models/*.glb, src/config/scene.js
+// Outputs: bake/models/*_lightmap.glb, bake/textures/*.png, bake/plant_light.json (git-ignored),
 //          src/data/lightmap_info.json (versioned; not rewritten by --quick bakes)
 //
 // The Blender executable is BLENDER_PATH, or `blender` on PATH.
@@ -16,12 +16,11 @@ import { spawn } from 'node:child_process'
 import { mkdir, writeFile } from 'node:fs/promises'
 import { BACKDROP_BASEBOARD, BACKDROP_WALL, MURAL_WALL_SHIFT } from '../../src/config/scene.js'
 import { createWindowOccluders } from '../../src/scene/backdrop/window.js'
-import { createIvyLayout } from '../../src/scene/backdrop/ivy.js'
 import { fromRoot, repoRoot } from '../lib/paths.mjs'
 
 const backdropInput = fromRoot('bake', 'backdrop_input.json')
 await mkdir(fromRoot('bake'), { recursive: true })
-await writeFile(backdropInput, JSON.stringify({ wall: BACKDROP_WALL, baseboard: BACKDROP_BASEBOARD, windowOccluders: createWindowOccluders(), muralShift: MURAL_WALL_SHIFT, ivy: createIvyLayout() }))
+await writeFile(backdropInput, JSON.stringify({ wall: BACKDROP_WALL, baseboard: BACKDROP_BASEBOARD, windowOccluders: createWindowOccluders(), muralShift: MURAL_WALL_SHIFT }))
 
 const blender = process.env.BLENDER_PATH || 'blender'
 const args = [

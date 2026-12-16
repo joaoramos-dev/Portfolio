@@ -15,20 +15,21 @@ Options (all optional):
     --preview [PATH]      also render a Cycles preview (default bake/preview.png)
     --preview-samples N   preview samples (default 192)
     --bake-realtime-sun   bake the main directional (window) light in as well
+    --plant-only          only bake the wall plant's vertex light (seconds instead of minutes)
     --quick               low-quality smoke test: 32 samples, 512 px atlases,
                           outputs to bake/quick/ and leaves src/data/ untouched
 
 What it does
 ------------
-1. Builds a fresh Blender scene and imports the four production GLBs
+1. Builds a fresh Blender scene and imports the five production GLBs
    (desk_room_web.glb, crt_alinhado.glb, desk_lamp_realistic.glb,
-   mural_case_props.glb) in the exact frame the React app uses:
+   mural_case_props.glb, wall_plant.glb) in the exact frame the React app uses:
      - the lamp is pushed LAMP_TABLE_INSET (0.09 m) toward the viewer,
      - the cork board and case cards are moved MURAL_WALL_SHIFT onto the wall,
      - the room's hidden duplicate Computer/Monitor/Lamp01 subtree is kept
        (the app sources their materials by node name) but excluded from render,
      - the separate CRT/lamp models borrow those room materials for bounce.
-2. Recreates the three.js-only backdrop (wall, floor, baseboards, ivy; the window
+2. Recreates the three.js-only backdrop (wall, floor, baseboards; the window
    occluders only with --bake-realtime-sun) in Blender coordinates.
 3. Recreates the Canvas lights of src/scene/SceneLighting.jsx, with values from
    src/config/scene.js (roomPower = 1), except the realtime window light (KEY_LIGHT),
@@ -47,6 +48,8 @@ What it does
    8-bit PNG: sRGB curve of E/scale, split into room and lamp-only atlases, scale per atlas in lightmap_info.json
    (three.js: colorSpace = SRGBColorSpace, lightMapIntensity = scale).
 6. Exports the four models plus a new backdrop GLB with only TEXCOORD_1 added.
+   The wall plant has hundreds of overlapping leaves, so it gets no atlas tile: its
+   irradiance is baked per vertex (bake_plant) and written to plant_light.json.
 7. Writes src/data/lightmap_info.json (lightmap encoding scales read by the
    app, plus bake provenance) and optionally a Cycles preview render.
 
@@ -56,6 +59,7 @@ Outputs (never touches the source GLBs or office assets):
     bake/models/lamp_lightmap.glb
     bake/models/mural_case_props_lightmap.glb
     bake/models/backdrop_lightmap.glb
+    bake/plant_light.json                 (irradiance per vertex, room and lamp)
     bake/textures/lightmap_props.png      (8-bit sRGB-curve, scaled)
     bake/textures/lightmap_backdrop.png   (8-bit sRGB-curve, scaled)
     bake/textures/lightmap_props_lamp.png / lightmap_backdrop_lamp.png (lamp spot only)
@@ -103,10 +107,12 @@ def parse_args():
     parser.add_argument("--preview", nargs="?", const="", default=None, metavar="PATH",
                         help="render a Cycles preview (default <bake dir>/preview.png)")
     parser.add_argument("--backdrop-json", required=True, metavar="PATH",
-                        help="wall size/position and ivy layout from the app "
+                        help="wall size/position from the app "
                              "(written by scripts/assets/run_blender.mjs)")
     parser.add_argument("--bake-realtime-sun", action="store_true",
                         help="bake the main directional light in instead of keeping it realtime")
+    parser.add_argument("--plant-only", action="store_true",
+                        help="bake only the wall plant's vertex light and stop")
     return parser.parse_args(argv)
 
 
@@ -129,6 +135,8 @@ ATLAS = _pick(ARGS.atlas, 2048, 512)
 PREVIEW_SAMPLES = _pick(ARGS.preview_samples, 192, 32)
 AO_SAMPLES = _pick(ARGS.ao_samples, 16, 8)
 AO_DISTANCE = 0.30
+# Vertex bakes are not denoised; a few thousand vertices make extra samples cheap.
+PLANT_SAMPLES = _pick(None, 1024, 256)
 LAMP_TABLE_INSET = 0.09
 
 MODELS_DIR = os.path.join(REPO_ROOT, "assets", "source", "models")
@@ -149,6 +157,7 @@ ROOM_SRC = os.path.join(MODELS_DIR, "desk_room_web.glb")
 CRT_SRC = os.path.join(MODELS_DIR, "crt_alinhado.glb")
 LAMP_SRC = os.path.join(MODELS_DIR, "desk_lamp_realistic.glb")
 MURAL_SRC = os.path.join(MODELS_DIR, "mural_case_props.glb")
+PLANT_SRC = os.path.join(MODELS_DIR, "wall_plant.glb")
 
 # Room nodes the React app hides because separate CRT/lamp models replace them.
 ROOM_HIDDEN = {
@@ -387,6 +396,7 @@ PREFIXES = {
     "crt": "CRT__",
     "lamp": "LAMP__",
     "mural": "MURAL__",
+    "plant": "PLANT__",
 }
 
 
@@ -413,6 +423,7 @@ def build_scene():
     import_model(CRT_SRC, "crt")
     import_model(LAMP_SRC, "lamp")
     import_model(MURAL_SRC, "mural")
+    import_model(PLANT_SRC, "plant")
 
     room_by_intended = {INTENDED[o]: o for o in MODEL_GROUPS["room"]}
 
@@ -568,46 +579,7 @@ def build_backdrop(scene):
         o.visible_transmission = False
         o.visible_shadow = True
 
-    # Ivy (src/scene/backdrop/ivy.js via --backdrop-json): stems as poly curves and every leaf
-    # as a diamond in one mesh, oriented like WallPlant.jsx (three: rotate Y +90deg, then the
-    # in-plane angle about Z, then the outward tilt about X). They only cast shadows/bounce.
-    ivy = BACKDROP_INPUT["ivy"]
-    curve = bpy.data.curves.new("LM_IvyStems", "CURVE")
-    curve.dimensions = "3D"
-    for vine in ivy["vines"]:
-        spline = curve.splines.new("POLY")
-        spline.points.add(len(vine) - 1)
-        for i, p in enumerate(vine):
-            b = t2b(p)
-            spline.points[i].co = (b.x, b.y, b.z, 1.0)
-    curve.bevel_depth = 0.0028
-    curve.bevel_resolution = 1
-    stems = bpy.data.objects.new("BackdropIvyStems", curve)
-    scene.collection.objects.link(stems)
-    stems.data.materials.append(new_material("LM_IvyStems", "#2a2619", 0.9))
-
-    up_to_wall = Quaternion((0.0, 1.0, 0.0), math.pi / 2)
-    diamond = [Vector((0.0, 0.0, 0.0)), Vector((0.38, 0.5, 0.0)), Vector((0.0, 1.0, 0.0)), Vector((-0.38, 0.5, 0.0))]
-    verts, faces = [], []
-    for leaf in ivy["leaves"]:
-        q = up_to_wall @ Quaternion((0.0, 0.0, 1.0), leaf["angle"]) @ Quaternion((1.0, 0.0, 0.0), -leaf["tilt"])
-        origin = Vector(leaf["position"])
-        base = len(verts)
-        for corner in diamond:
-            p = origin + q @ (corner * leaf["size"])
-            verts.append(tuple(t2b((p.x, p.y, p.z))))
-        faces.append((base, base + 1, base + 2, base + 3))
-    me = bpy.data.meshes.new("LM_IvyLeaves_mesh")
-    me.from_pydata(verts, [], faces)
-    me.update()
-    leaves_obj = bpy.data.objects.new("BackdropIvyLeaves", me)
-    scene.collection.objects.link(leaves_obj)
-    leaf_mat = new_material("LM_IvyLeaves", "#55672f", 0.5)
-    leaf_mat.use_backface_culling = False
-    leaves_obj.data.materials.append(leaf_mat)
-
-    log("built backdrop (%d bake receivers + %d window occluders + ivy: %d vines, %d leaves)" %
-        (len(BACKDROP_OBJECTS), len(occluders), len(ivy["vines"]), len(ivy["leaves"])))
+    log("built backdrop (%d bake receivers + %d window occluders)" % (len(BACKDROP_OBJECTS), len(occluders)))
     return BACKDROP_OBJECTS
 
 
@@ -1251,6 +1223,63 @@ def bake_group(name, objects, lightmap_img, ao_img, do_ao=True, sun_img=None, la
     return lightmap_seconds, ao_seconds
 
 
+def bake_plant(objects, path):
+    """Irradiance of the wall plant per vertex, room and lamp apart like the atlases.
+
+    The importer keeps the glTF vertex order, so the lists in `path` line up with the source
+    accessors (apply_lightmap_uv1.mjs checks the positions). The leaf normal map is left out:
+    one sample per vertex would pick up random veins; the app applies it per pixel.
+    """
+    scene = bpy.context.scene
+    for m in collect_materials(objects):
+        for link in [l for l in m.node_tree.links if l.to_node.type == "BSDF_PRINCIPLED" and l.to_socket.name == "Normal"]:
+            m.node_tree.links.remove(link)
+    for o in objects:
+        layer = o.data.color_attributes.new("LM_Vertex", "FLOAT_COLOR", "POINT")
+        o.data.color_attributes.active_color = layer
+    select_only(objects)
+
+    def bake(lamp_only):
+        bg = scene.world.node_tree.nodes.get("Background")
+        world_strength = bg.inputs["Strength"].default_value
+        others = [o for o in bpy.data.objects if o.type == "LIGHT" and o is not LM_LIGHTS["lamp"]]
+        if lamp_only:
+            bg.inputs["Strength"].default_value = 0.0
+            for o in others:
+                o.hide_render = True
+        bpy.ops.object.bake(type="DIFFUSE", pass_filter={"DIRECT", "INDIRECT"}, target="VERTEX_COLORS")
+        bg.inputs["Strength"].default_value = world_strength
+        for o in others:
+            o.hide_render = False
+        result = {}
+        for o in objects:
+            rgba = np.empty(len(o.data.vertices) * 4, dtype=np.float32)
+            o.data.color_attributes["LM_Vertex"].data.foreach_get("color", rgba)
+            result[o] = rgba.reshape(-1, 4)[:, :3].astype(np.float64) * math.pi  # bake = E/pi
+        return result
+
+    samples, t = scene.cycles.samples, time.time()
+    scene.cycles.samples = PLANT_SAMPLES
+    full, lamp = bake(False), bake(True)
+    scene.cycles.samples = samples
+    data = {}
+    for o in objects:
+        room = np.maximum(full[o] - lamp[o], 0.0)
+        position = np.empty(len(o.data.vertices) * 3, dtype=np.float32)
+        o.data.vertices.foreach_get("co", position)
+        position = position.reshape(-1, 3)
+        data[INTENDED[o]] = {
+            "position": np.stack([position[:, 0], position[:, 2], -position[:, 1]], axis=1).round(5).tolist(),
+            "room": room.round(5).tolist(),
+            "lamp": lamp[o].round(5).tolist(),
+        }
+        log("plant %s: %d vertices, median E room %.4f lamp %.4f" % (INTENDED[o], len(room), np.median(room), np.median(lamp[o])))
+        o.data.color_attributes.remove(o.data.color_attributes["LM_Vertex"])
+    with open(path, "w", encoding="utf-8", newline="\n") as fh:
+        json.dump(data, fh, separators=(",", ":"))
+    log("plant vertex light %.1fs -> %s" % (time.time() - t, path))
+
+
 def linear_to_srgb_np(x):
     x = np.clip(x, 0.0, 1.0)
     return np.where(x <= 0.0031308, x * 12.92, 1.055 * np.power(x, 1.0 / 2.4) - 0.055)
@@ -1391,6 +1420,14 @@ def main():
     build_backdrop(scene)
     build_lights(scene)
     device_backend = setup_cycles(scene, ARGS.device)
+
+    plant_objs = [o for o in MODEL_GROUPS["plant"] if is_mesh(o)]
+    plant_overrides = bake_material_overrides(list(bpy.data.materials))
+    bake_plant(plant_objs, os.path.join(BAKE_DIR, "plant_light.json"))
+    restore_material_overrides(plant_overrides)
+    if ARGS.plant_only:
+        log("DONE (plant only)")
+        return
 
     room_objs = MODEL_GROUPS["room"]
     crt_objs = MODEL_GROUPS["crt"]
