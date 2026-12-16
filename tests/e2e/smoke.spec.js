@@ -145,7 +145,7 @@ test.describe('mural scroll-through', () => {
     await expect(cue).toHaveCount(0)
     // The papers' text is also in the DOM, for screen readers and crawlers.
     await expect(page.locator('.sr-summary')).toContainText('Evidence #1')
-    await expect(page.locator('.sr-summary')).toContainText('MCP · LangChain/LangGraph')
+    await expect(page.locator('.sr-summary')).toContainText('MCP · A2A · LangChain · LangGraph')
     expect(problems).toEqual([])
   })
 })

@@ -3,7 +3,7 @@ import { PROFILE } from '../data/profile.js'
 /** English copy. Keep the key set identical to pt-BR.js (checked in dev by i18n/index.js). */
 export default {
   meta: {
-    description: 'An interactive 3D portfolio — a space to explore work, projects, and ideas.',
+    description: 'My desk in 3D: an old computer with a working terminal, a detective board that tells my story, and my projects.',
   },
   scene: {
     label: 'Interactive 3D scene: a desk with a vintage computer, a project board and a photo frame.',
@@ -43,7 +43,7 @@ export default {
     label: 'Navigate the scene',
     computer: 'Computer: project terminal',
     mural: 'Board: about me',
-    photo: 'Photo frame: contact',
+    photo: 'Photo frame',
     short: { computer: 'CRT', mural: 'Board', photo: 'Photo' },
   },
   lite: {
@@ -55,9 +55,9 @@ export default {
     label: 'Portfolio summary',
     skillsHeading: 'Skills',
     skills: [
-      'Secure applications: React, Next.js, Node, Python, TypeScript, REST APIs, JWT and Keycloak, with automated tests (pytest, integration, Playwright).',
+      'Secure applications: C#/.NET, React, Next.js, Node, Python, TypeScript, REST APIs, JWT and Keycloak, with automated tests (pytest, integration, Playwright).',
       'Data migration: over 1 million files in about 5 minutes (eSocial, Delphi to Python), with PostgreSQL, SQL Server, Firebird, SQLite and ETL.',
-      'AI, cloud and mentoring: LLM APIs, the open-source MCP eSocial project, Docker, CI/CD, Google Cloud, Fly.io, Grafana, Datadog and technical mentoring at Alterdata Labs.',
+      'AI, cloud and mentoring: LLM APIs, the open-source MCP eSocial project, Docker, CI/CD, AWS, Google Cloud, Fly.io, Grafana, Datadog and technical mentoring at Alterdata Labs.',
     ],
     contactHeading: 'Contact',
   },
@@ -66,13 +66,14 @@ export default {
     inputLabel: 'Terminal command',
     outputLabel: 'Terminal output',
     commandNotFound: '{command}: command not found. Type help to see the available options.',
+    // The CRT wraps at about 50 characters and shows 10 rows: keep whatido within 9.
     whatido: [
-      'I turn disorganized business data into software',
-      'that runs in production, and apply AI where it truly',
-      'saves effort.',
-      'Ideas shape worlds; technology improves quality of life.',
+      'I write software at Alterdata. I used to migrate data there.',
+      'The eSocial file collector, in Delphi, took hours or days. I rebuilt it in Python: over 1 million files in about 5 minutes.',
+      "I made an open-source MCP so AI agents can look up eSocial, Brazil's payroll reporting system.",
+      "In nursing I wanted to help people, but I was already the one fixing everyone's computer.",
     ],
-    roles: ['Software Engineer', 'Data Engineer', 'Artificial Intelligence Engineer'],
+    roles: ['Software Engineer', 'Full Stack Developer', 'Forward Deployed Engineer', 'Data Engineer', 'AI Engineer', 'AI Agent Engineer'],
     projects: {
       loading: 'Fetching public repositories…',
       empty: 'No public project repositories were found.',
@@ -111,9 +112,7 @@ export default {
         title: 'JOÃO PEDRO DA CUNHA RAMOS',
         fields: [
           ['OCCUPATION', 'Software Engineer · Alterdata'],
-          ['FROM', 'Teresópolis, RJ, Brazil'],
-          ['LANGUAGES', 'Portuguese (native) · English (advanced)'],
-          ['SEEKING', 'Software Engineer · Full Stack · Backend .NET · AI Engineer'],
+          ['LANGUAGES', ['Native Portuguese · Advanced English', 'Intermediate Spanish', 'Basic Italian · Basic German']],
         ],
         stamp: 'OPEN CASE',
       },
@@ -124,13 +123,13 @@ export default {
       motive: {
         label: 'Motive',
         kicker: 'MOTIVE',
-        title: "Technology that makes people's lives lighter",
+        title: 'Love at first query',
         timeline: [
           ['CHILDHOOD', 'Tomb Raider, Quake and fixing PCs with my father'],
-          ['NURSING', "Wanted to help people; already the one fixing everyone's tech"],
+          ['NURSING', 'Wanted to help people'],
           ['PANDEMIC', 'Electronics and video editing'],
-          ['ALTERDATA', 'Support and my first database: love at first query'],
-          ['TODAY', 'Software Engineer'],
+          ['2022', 'Support at Alterdata and my first database'],
+          ['2023', 'Data migration specialist'],
         ],
       },
       witnesses: {
@@ -142,24 +141,24 @@ export default {
       evidence: {
         label: 'Evidence #1',
         kicker: 'EVIDENCE #1',
-        metric: '>1 MILLION',
-        metricDetail: 'files in ~5 min',
+        metric: '~94%',
+        metricDetail: 'less time per conversion',
         lines: [
-          'eSocial migration: a Python collector replaced the Delphi process, which took hours or days.',
-          'PostgreSQL · SQL Server · Firebird · ETL',
+          'A hub that runs database conversions on several machines in parallel.',
+          'AI links about 93% of the payroll items on its own.',
         ],
-        source: ['Data Migration Specialist', 'Alterdata · 2023 to 2025'],
+        source: ['Software Engineer', 'Alterdata · since 2025'],
       },
       backend: {
         label: 'Backend & APIs',
         kicker: 'TECH SHEET',
         title: 'BACKEND & APIs',
         groups: [
-          ['LANGUAGES', 'C#/.NET · Python · Node.js'],
-          ['FRAMEWORKS', 'ASP.NET Core · EF Core · FastAPI · Django · NestJS'],
-          ['APIs', 'REST · OpenAPI/Swagger'],
-          ['ACCESS', 'JWT · OAuth 2.0 · Keycloak'],
-          ['ARCHITECTURE', 'Clean Architecture · SOLID'],
+          ['LANGUAGES', 'C# · Python · TypeScript · Java · Delphi · PHP · SQL'],
+          ['FRAMEWORKS', 'ASP.NET Core · EF Core · FastAPI · Django · NestJS · Spring Boot'],
+          ['APIs AND ACCESS', 'REST · OpenAPI · OAuth 2.0 · OIDC · JWT · Keycloak'],
+          ['MESSAGING', 'RabbitMQ · Apache Kafka · AWS SQS'],
+          ['ARCHITECTURE', 'Clean Architecture · DDD · SOLID · microservices'],
         ],
       },
       frontend: {
@@ -167,8 +166,9 @@ export default {
         kicker: 'TECH SHEET',
         title: 'FRONTEND & 3D',
         groups: [
-          ['WEB', 'React · Next.js · TypeScript · Tailwind CSS'],
-          ['3D', 'Three.js · WebGL · React Three Fiber'],
+          ['WEB', 'React · Next.js · Vue.js · TypeScript · Vite · Tailwind'],
+          ['INTERFACE', 'TanStack · Radix UI · React Hook Form · Zod · GSAP'],
+          ['3D', 'Three.js · React Three Fiber · WebGL · OpenGL'],
           ['ASSETS', 'Blender + Python · GLB · KTX2'],
         ],
         stamp: 'THIS ROOM IS THE EVIDENCE',
@@ -178,9 +178,10 @@ export default {
         kicker: 'TECH SHEET',
         title: 'DATA & ML',
         groups: [
-          ['SQL', 'Advanced SQL · PostgreSQL'],
-          ['ETL', 'Database conversion and migration · validation'],
-          ['ANALYSIS', 'pandas · scikit-learn'],
+          ['DATABASES', 'PostgreSQL · SQL Server · Oracle · MySQL · Firebird · SQLite · MongoDB · Redis'],
+          ["LEGACY DATABASES I'VE CONVERTED", 'Btrieve · Paradox · dBase · SQL Anywhere · Access'],
+          ['ENGINEERING', 'ETL · Spark · Databricks · OpenSearch'],
+          ['ANALYSIS AND ML', 'pandas · NumPy · scikit-learn · PyTorch · TensorFlow'],
         ],
       },
       ai: {
@@ -188,22 +189,23 @@ export default {
         kicker: 'TECH SHEET',
         title: 'AI & AGENTS',
         groups: [
-          ['MODELS', 'Claude/Anthropic API · OpenAI · Ollama'],
-          ['AGENTS', 'MCP · LangChain/LangGraph'],
-          ['RETRIEVAL', 'RAG · chunking · reranking'],
-          ['AUTOMATION', 'n8n'],
+          ['MODELS', 'Claude · OpenAI · Gemini · Bedrock · Vertex AI · Ollama · Hugging Face'],
+          ['AGENTS', 'MCP · A2A · LangChain · LangGraph · n8n'],
+          ['RETRIEVAL', 'RAG · embeddings · reranking · pgvector · Qdrant · ChromaDB'],
+          ['OPERATIONS', 'MLflow · LangFuse · DeepEval · guardrails'],
         ],
-        note: 'MCP eSocial project · open source',
       },
       method: {
         label: 'Modus operandi',
         kicker: 'MODUS OPERANDI',
         groups: [
-          ['DELIVERY', 'Docker · GitHub Actions · GCP · AWS'],
-          ['QUALITY', 'Playwright · pytest · Vitest'],
+          ['CLOUD', 'AWS · GCP · Terraform · Vercel · Fly.io'],
+          ['DELIVERY', 'Docker · Kubernetes · GitHub Actions'],
+          ['QUALITY', 'Playwright · pytest · Vitest · JUnit'],
+          ['METRICS', 'Grafana · Prometheus · Datadog · ELK'],
           ['TEAM', 'Scrum · squads · mentoring peers and QA'],
         ],
-        footer: 'Next step: the photo frame has the contact details.',
+        footer: 'Next step: type contact on the CRT.',
       },
     },
   },

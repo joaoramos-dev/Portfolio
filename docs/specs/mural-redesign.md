@@ -28,16 +28,16 @@ O texto de cada papel está em `src/i18n/{pt-BR,en}.js`, na chave `mural.papers.
 
 | # | Papel | Formato | Conteúdo |
 |---|-------|---------|----------|
-| 01 | Ficha do caso | Ficha grande com carimbo | Nome, cargo, Teresópolis (RJ), português nativo e inglês avançado, vagas procuradas: Software Engineer, Full Stack, Backend .NET, AI Engineer |
+| 01 | Ficha do caso | Ficha grande com carimbo | Nome, cargo e idiomas: português nativo, inglês avançado, espanhol intermediário, italiano básico e alemão básico |
 | 02 | Origem: Teresópolis | Polaroid a preto e branco | Dedo de Deus, símbolo de Teresópolis, desenhado em canvas. Sem foto do João |
-| 03 | Motivo | Linha do tempo | Jogos e manutenção de PCs, enfermagem, eletrônica e vídeo na pandemia, o primeiro banco de dados na Alterdata, engenharia de software. Título: "Tecnologia para tornar a vida das pessoas mais leve" |
+| 03 | Motivo | Linha do tempo | Jogos e manutenção de PCs, enfermagem, eletrônica e vídeo na pandemia, suporte na Alterdata e o primeiro banco de dados (2022), especialista em migração de dados (2023). Título: "Amor à primeira consulta" |
 | 04 | Testemunhas | Post-it | Colaborativo, comunicativo, ensina e documenta, prestativo, proativo, curioso, enxerga o cliente. Nota: "No dia a dia, leve e bem-humorado." |
-| 05 | Prova nº 1 | Recorte de jornal | Migração eSocial: mais de 1 milhão de arquivos em cerca de 5 minutos, onde o processo em Delphi levava horas ou dias |
-| 06 | Backend & APIs | Ficha técnica | C#/.NET (ASP.NET Core, EF Core), Python (FastAPI, Django), Node.js (NestJS); REST e OpenAPI; JWT, OAuth 2.0, Keycloak; Clean Architecture, SOLID |
-| 07 | Frontend & 3D | Ficha técnica com carimbo "este quarto é a prova" | React, Next.js, TypeScript, Tailwind; Three.js, WebGL, React Three Fiber; Blender com Python, GLB, KTX2 |
-| 08 | Dados & ML | Ficha técnica com gráfico pequeno | SQL avançado, PostgreSQL, conversão e migração de bases, pandas, scikit-learn |
-| 09 | IA & Agentes | Ficha técnica | Claude/Anthropic API, OpenAI, Ollama; MCP, LangChain/LangGraph; RAG; n8n. Nota: projeto MCP eSocial, código aberto |
-| 10 | Modus operandi | Cartão de índice | Docker, GitHub Actions, GCP, AWS; Playwright, pytest, Vitest; Scrum, squads, mentoria de colegas e QA |
+| 05 | Prova nº 1 | Recorte de jornal | Hub de conversão de bancos: cerca de 94% menos tempo por conversão e cerca de 93% das rubricas vinculadas por IA. O coletor do eSocial está no comando `whatido` |
+| 06 | Backend & APIs | Ficha técnica | Linguagens, frameworks, APIs e acesso, mensageria, arquitetura |
+| 07 | Frontend & 3D | Ficha técnica com carimbo "este quarto é a prova" | Web, interface, 3D, assets |
+| 08 | Dados & ML | Ficha técnica com gráfico pequeno | Bancos, bancos legados convertidos, engenharia de dados, análise e ML |
+| 09 | IA & Agentes | Ficha técnica | Modelos, agentes, recuperação, operação |
+| 10 | Modus operandi | Cartão de índice | Cloud, entrega, qualidade, métricas, time |
 
 No mural entra só o núcleo das competências, o que o João defende numa entrevista. O texto
 de todos os papéis também vai para o `ScreenReaderSummary`.
