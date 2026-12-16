@@ -23,7 +23,7 @@ How the runtime in `src/` is organised and why. For the offline asset tooling se
 | | `SceneContents.jsx` | Everything inside the canvas, each loaded part behind its own error boundary. |
 | | `CameraDirector`, `SceneLighting`, `LightmapDriver`, `StaticShadowBake`, `PostFx`, `renderer.js` | Camera tweens, realtime light/environment, lightmap intensity per frame, one-time shadow bake, bloom/vignette, renderer init. |
 | `scene/models/` | `AssetModel.jsx`, `use*Model.js`, `usePropsLightmap`, `useShaderWarmup`, `useHoverHighlight`, `crtScreenGeometry.js` | glTF models (room, CRT, lamp, mural props, wall plant), lightmap binding, shader pre-compilation, hover highlight, CRT glass extraction. |
-| `scene/backdrop/` | `Wall`, `Floor`, `ShadowSlats`, `WallPlant`, `useBackdropLightmap` | Procedural backdrop geometry with KTX2 materials and its own lightmap atlas, and the potted plant on the wall. |
+| `scene/backdrop/` | `Wall`, `Floor`, `WindowOccluders`, `PassingTrain`, `WallPlant`, `useBackdropLightmap` | Procedural backdrop geometry with KTX2 materials and its own lightmap atlas, and the potted plant on the wall. |
 | `scene/effects/`, `scene/textures/`, `scene/interaction/` | `SmokePlume`, `muralPapers.js`, `twine.js`, `Hotspot.jsx` | Raymarched smoke, canvas-painted mural papers, the twist of the mural string, silhouette-raycast hotspots. |
 | `terminal/` | `commands.js` | Command registry, completion and parsing (pure). |
 | | `useTerminal.js` | Transcript, history, async command results, scrolling. |
@@ -141,6 +141,18 @@ The inside of the lamp's shade does not use the atlases: the baked spot is centi
 clips there. `material.userData.lampShade` (`useLampModel`) makes the patch light it from the
 filament position instead, on neutral enamel paint.
 
+### Passing train
+
+Every 35 to 70 seconds a train passes outside and its shadow crosses the striped street light.
+The shadow map is rendered only once, so `scene/backdrop/passingTrain.js` draws the train's outline in
+the wall's shader (`material.userData.shaderPatch`), where it masks the key light; the blind slats still
+come from the shadow map. Only the wall needs it, because the window lets the key light reach nothing
+else. `PassingTrain` moves one uniform per frame. Sizes, speed and timetable are `PASSING_TRAIN` in
+`config/scene.js`, at 1:4 of a real metro train at about 60 km/h. The shader smears the outline along
+the track, as the eye sees it at that speed. The windows pass at about 9 Hz, so the smear and the
+glass keep their contrast low; a unit test limits it to half of the street light.
+There is no train with reduced motion or in lite mode.
+
 ### Boot state machine as configuration
 
 `config/boot.js` holds the whole sequence as data: `BOOT_TIMELINE` (step, start time,
@@ -186,7 +198,7 @@ mismatch is logged at startup. The language is picked once from `navigator.langu
 ### Reduced motion and demand frameloop
 
 With `prefers-reduced-motion`, the canvas uses `frameloop="demand"`: camera moves become
-cuts, the boot is skipped, the lamp stays steady and smoke is static. Components that
+cuts, the boot is skipped, the lamp stays steady, no train passes and smoke is static. Components that
 change state call `invalidate()`; `StaticShadowBake` requests one extra frame so the
 one-time shadow bake still happens.
 

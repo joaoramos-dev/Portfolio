@@ -6,6 +6,7 @@ import { BACKDROP_BASEBOARD, BACKDROP_WALL } from '../../config/scene.js'
 import backdropLightmapUv1 from '../../data/backdropLightmapUv1.json'
 import { useSharedKTX2 } from '../../lib/ktx2/useSharedKTX2.js'
 import { withLightmapUv } from '../../lib/lightmap/texture.js'
+import { PASSING_TRAIN_PATCH } from './passingTrain.js'
 import { useBackdropLightmap } from './useBackdropLightmap.js'
 import ErrorBoundary from '../../ui/ErrorBoundary.jsx'
 import Poster from './Poster.jsx'
@@ -15,11 +16,12 @@ const WALL_SIZE = BACKDROP_WALL.size
 const WALL_Z = BACKDROP_WALL.position[2]
 const { length: BASEBOARD_LENGTH, skirt, rail } = BACKDROP_BASEBOARD
 const WALL_ROTATION = [0, Math.PI / 2, 0]
+const WALL_USER_DATA = { shaderPatch: PASSING_TRAIN_PATCH }
 
 /**
  * Plaster wall (with painted dado and chair rail), baseboard, the potted plant and the poster. Its
  * textures are baked offline by `npm run bake:wall`; the striped street light on it is the
- * realtime key light through the window (WindowOccluders.jsx).
+ * realtime key light through the window (WindowOccluders.jsx), shaded by the passing train.
  */
 export default function Wall({ onLoaded }) {
   const { albedo: albedoUrl, roughness: roughnessUrl, normal: normalUrl } = ASSET_URLS.wallTextures
@@ -57,6 +59,7 @@ export default function Wall({ onLoaded }) {
       <mesh position={BACKDROP_WALL.position} rotation={WALL_ROTATION} geometry={geometry.wall} receiveShadow>
         <meshStandardMaterial
           ref={wallMaterial}
+          userData={WALL_USER_DATA}
           map={albedo}
           normalMap={normalMap}
           roughnessMap={roughnessMap}

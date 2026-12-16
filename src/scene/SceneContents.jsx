@@ -4,6 +4,7 @@ import { SMOKE_EMITTERS } from '../config/scene.js'
 import { isSmokeActive } from '../config/boot.js'
 import ErrorBoundary from '../ui/ErrorBoundary.jsx'
 import Floor from './backdrop/Floor.jsx'
+import PassingTrain from './backdrop/PassingTrain.jsx'
 import WindowOccluders from './backdrop/WindowOccluders.jsx'
 import Wall from './backdrop/Wall.jsx'
 import CameraDirector from './CameraDirector.jsx'
@@ -24,7 +25,7 @@ import StaticShadowBake from './StaticShadowBake.jsx'
  * - ktx2Ready: the renderer has initialized the KTX2 loader (backdrop textures may decode).
  * - modelsEnabled: the model subtree may mount (set after the first commit).
  * - quality: useAdaptiveDpr() result. quality.lite skips the adaptive monitor, the shadow
- *   bake, smoke and post-processing.
+ *   bake, the passing train, smoke and post-processing.
  */
 export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, quality }) {
   const { sceneReady, bootStep, reducedMotion } = useScene()
@@ -50,6 +51,7 @@ export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, qualit
         </ErrorBoundary>
       )}
       <WindowOccluders />
+      {bootStep === 'ready' && !reducedMotion && !quality.lite && <PassingTrain />}
       {ktx2Ready && (
         <ErrorBoundary label="Floor" onError={loaded.floor}>
           <Suspense fallback={null}>
