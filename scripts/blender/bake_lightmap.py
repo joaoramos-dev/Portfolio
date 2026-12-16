@@ -179,6 +179,16 @@ BACKDROP_BIAS = {
     "Baseboard_B": 0.80,
 }
 
+# Mural push pins and string: a few millimetres wide, so smart_project would cut them into
+# islands smaller than a texel and the gaps would bake as black marks. Their TEXCOORD_0 is
+# already one strip (u around, v along), so the lightmap reuses it in a tile of this size (px).
+STRIP_TILES = {"MuralPin_": (48.0, 48.0), "MuralThread_": (16.0, 256.0)}
+
+
+def strip_tile(obj):
+    return next((size for prefix, size in STRIP_TILES.items() if INTENDED.get(obj, obj.name).startswith(prefix)), None)
+
+
 # three.js (r171, physically-correct lights, roomPower = 1 / bootStep 'ready') -> Blender.
 # Units were verified with a unit bake in Blender 5.2 (white plane, DIFFUSE bake, colour off):
 #   SUN strength 1 W/m^2 at normal incidence          -> bake value 1/pi
@@ -842,6 +852,14 @@ def smart_project(obj, layer_name, island_margin):
     bpy.ops.object.mode_set(mode="OBJECT")
 
 
+def strip_project(me, size):
+    """UV1 = TEXCOORD_0 stretched over a tile of `size` pixels."""
+    uvs = uv_array(me, me.uv_layers[0].name).copy()
+    low, high = uvs.min(axis=0), uvs.max(axis=0)
+    uvs = (uvs - low) / (high - low) * np.array(size, dtype=np.float32)
+    me.uv_layers["UV1"].data.foreach_set("uv", uvs.astype(np.float32).reshape(-1))
+
+
 def ensure_uv_sets(objects):
     """Make sure every receiver has UV0 (created if absent) and a 'UV1' lightmap layer."""
     for o in objects:
@@ -861,8 +879,29 @@ def ensure_uv_sets(objects):
         if me.uv_layers.find("UV1") < 0:
             me.uv_layers.new(name="UV1")
         # 3) unwrap the lightmap layer (does not touch earlier layers)
-        smart_project(o, "UV1", 0.015)
+        tile = strip_tile(o)
+        if tile:
+            strip_project(me, tile)
+        else:
+            smart_project(o, "UV1", 0.015)
     log("created UV1 on %d receivers" % len(objects))
+
+
+def pin_textures_to_uv0(objects):
+    """Make every material texture read TEXCOORD_0 explicitly.
+
+    The glTF importer leaves that input unconnected, which means "the active UV layer", and
+    the bake makes the lightmap layer active: normal and opacity maps were then read at the
+    object's place in the atlas, so its baked light changed whenever the packing did.
+    """
+    for m in collect_materials(objects):
+        names = {original_uv_layer_name(o.data) for o in objects if m.name in o.data.materials}
+        for node in [n for n in m.node_tree.nodes if n.type == "TEX_IMAGE" and not n.inputs["Vector"].is_linked]:
+            if len(names) != 1:
+                raise RuntimeError("%s is used with different UV layers: %s" % (m.name, sorted(names)))
+            uv = m.node_tree.nodes.new("ShaderNodeUVMap")
+            uv.uv_map = next(iter(names))
+            m.node_tree.links.new(uv.outputs["UV"], node.inputs["Vector"])
 
 
 def shelf_pack(sizes, atlas, gap, margin):
@@ -900,6 +939,7 @@ def pack_group(objects, atlas, biases, gap=8.0, margin=8.0, eff=0.62, min_side=2
             "area": area,
             "ab": area * bias,
             "aspect": bw / bh,
+            "tile": strip_tile(o),
         })
     total = sum(d["ab"] for d in data)
     density = math.sqrt(eff * atlas * atlas / max(total, 1e-8))
@@ -907,6 +947,9 @@ def pack_group(objects, atlas, biases, gap=8.0, margin=8.0, eff=0.62, min_side=2
     for _ in range(240):
         sizes = []
         for d in data:
+            if d["tile"]:
+                sizes.append((d["tile"][0] + 2.0 * pad, d["tile"][1] + 2.0 * pad))
+                continue
             area_px = density * density * d["ab"]
             w = math.sqrt(max(area_px * d["aspect"], 1e-12))
             h = area_px / max(w, 1e-12)
@@ -1359,6 +1402,8 @@ def main():
 
     ensure_uv_sets(props)
     ensure_uv_sets(BACKDROP_OBJECTS)
+    pin_textures_to_uv0(props)
+    pin_textures_to_uv0(BACKDROP_OBJECTS)
 
     prop_items = pack_group(props, ATLAS, PROP_BIAS)
     apply_tiles(prop_items, ATLAS)

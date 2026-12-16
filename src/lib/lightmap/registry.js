@@ -7,7 +7,7 @@
 // Both are sRGB-curve encoded; the scales come from src/data/lightmap_info.json.
 // The lightmaps are optional: if one fails to load the scene renders without baked light.
 import { encoding } from '../../data/lightmap_info.json'
-import { addLampLightmap } from './shaderPatch.js'
+import { addLampLightmap, setLampHighlightFactor } from './shaderPatch.js'
 
 export const LIGHTMAP_SCALE = {
   props: encoding.scale.props,
@@ -28,14 +28,16 @@ const roomLitMaterials = new Map()
 
 /**
  * Applies the room + lamp atlases of `atlas` ('props' | 'backdrop') to a material.
- * material.userData.softLightmap asks for filtered sampling (surfaces seen up close).
+ * material.userData.softLightmap asks for filtered sampling (surfaces seen up close), and
+ * material.userData.lampHighlight for the lamp's reflection (glossy materials).
  */
 export function registerLightmap(material, texture, lampTexture, atlas) {
   const soft = Boolean(material.userData.softLightmap)
+  const highlight = Boolean(material.userData.lampHighlight)
   material.lightMap = texture
   material.lightMapIntensity = LIGHTMAP_SCALE[atlas]
-  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft })
-  material.customProgramCacheKey = () => `lamp-lightmap-${atlas}${soft ? '-soft' : ''}`
+  material.onBeforeCompile = (shader) => addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft, highlight })
+  material.customProgramCacheKey = () => `lamp-lightmap-${atlas}${soft ? '-soft' : ''}${highlight ? '-highlight' : ''}`
   material.needsUpdate = true
   roomLitMaterials.set(material, LIGHTMAP_SCALE[atlas])
 }
@@ -55,8 +57,9 @@ export function setRoomLightmapPower(power) {
   })
 }
 
-/** Scales both lamp atlases (0 = lamp off, 1 = baked intensity). */
+/** Scales both lamp atlases and the lamp's reflection (0 = lamp off, 1 = baked intensity). */
 export function setLampLightmapFactor(factor) {
   lampIntensity.props.value = LAMP_SCALE.props * factor
   lampIntensity.backdrop.value = LAMP_SCALE.backdrop * factor
+  setLampHighlightFactor(factor)
 }

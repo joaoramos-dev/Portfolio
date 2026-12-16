@@ -9,11 +9,14 @@ import { useT } from '../../i18n/index.js'
 import { useScene } from '../SceneContext.js'
 import MURAL from '../../data/mural.json'
 import { createMuralPaperTexture } from '../textures/muralPapers.js'
+import { createTwineTextures } from '../textures/twine.js'
 import { mapMaterials } from './materials.js'
 
 const PAPERS = new Map(MURAL.papers.map((paper) => [paper.id, paper]))
 const CONTENT_MATERIAL = /^M_MuralPaper_(.+)_Content$/
 const PAPER_MATERIAL = /^(?:M_)?MuralPaper_(.+)_(?:Paper|Content)$/
+const PIN_MATERIAL = /^M_CasePin_/
+const THREAD_MATERIAL = 'M_CaseThread_Red'
 /** Brightness of the papers that are not being read during the scroll-through. */
 const DIMMED = 0.82
 
@@ -53,15 +56,18 @@ function mergeSmallParts(root) {
 /**
  * Papers, tacks and red string on the mural board (scripts/blender/create_mural_case_props.py,
  * layout in src/data/mural.json). Each M_MuralPaper_<id>_Content material gets a painted
- * canvas with that paper's text in the current language.
+ * canvas with that paper's text in the current language; the string gets its twist (twine.js)
+ * and the pins reflect the desk lamp.
  */
 export function useMuralPropsModel() {
   const { scene } = useGLTF(ASSET_URLS.models.muralProps)
+  const gl = useThree((state) => state.gl)
   const t = useT()
   const mural = useMemo(() => {
     const copy = t('mural.papers')
     const clone = scene.clone(true)
     const ownedMaterials = []
+    const twine = createTwineTextures(Math.min(8, gl.capabilities.getMaxAnisotropy()))
     clone.traverse((node) => {
       if (!node.isMesh) return
       // Papers lie flat on the cork, so they cast no shadow (the lightmap bake agrees).
@@ -72,6 +78,8 @@ export function useMuralPropsModel() {
           const owned = material.clone()
           // Papers fill the screen during the scroll-through: smooth the baked light on them.
           if (PAPER_MATERIAL.test(owned.name)) owned.userData.softLightmap = true
+          if (PIN_MATERIAL.test(owned.name)) owned.userData.lampHighlight = true
+          if (owned.name === THREAD_MATERIAL) Object.assign(owned, twine)
           const paperId = owned.name.match(CONTENT_MATERIAL)?.[1]
           if (paperId) {
             const paper = PAPERS.get(paperId)
@@ -88,8 +96,9 @@ export function useMuralPropsModel() {
     clone.userData.ownedGeometries = mergeSmallParts(clone)
     clone.position.x += MURAL_WALL_SHIFT
     clone.userData.ownedMaterials = ownedMaterials
+    clone.userData.twine = twine
     return clone
-  }, [scene, t])
+  }, [scene, t, gl])
   useEffect(
     () => () => {
       for (const material of mural.userData.ownedMaterials) {
@@ -98,6 +107,7 @@ export function useMuralPropsModel() {
         material.dispose()
       }
       mural.userData.ownedGeometries.forEach((geometry) => geometry.dispose())
+      Object.values(mural.userData.twine).forEach((texture) => texture.dispose())
     },
     [mural],
   )
