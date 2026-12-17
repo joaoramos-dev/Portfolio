@@ -1,6 +1,6 @@
 import { GITHUB_USERNAME } from '../../data/profile.js'
 
-/** Profile card regenerated daily by a GitHub Actions workflow in the profile repository. */
+/** Profile card regenerated every six hours by a GitHub Actions workflow in the profile repository. */
 export const PROFILE_STATS_URL = `https://raw.githubusercontent.com/${GITHUB_USERNAME}/${GITHUB_USERNAME}/main/assets/profile.svg`
 const CACHE_MS = 5 * 60_000
 

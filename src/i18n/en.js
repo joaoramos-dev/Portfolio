@@ -96,7 +96,7 @@ export default {
       usage: 'Usage: {usage}',
       loading: 'Loading the latest GitHub Actions statistics…',
       error: 'Could not load statistics. Please try again shortly.',
-      updated: 'Updated daily by GitHub Actions.',
+      updated: 'Updated several times a day by GitHub Actions.',
       unavailable: 'not available',
       ageUnavailable: 'not available',
       years: 'years',
