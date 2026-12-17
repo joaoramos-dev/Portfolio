@@ -10,7 +10,7 @@ function paperLines(copy) {
   return Object.entries(copy)
     .filter(([key]) => key !== 'label')
     .flatMap(([, value]) => (Array.isArray(value) ? value : [value]))
-    .map((line) => (Array.isArray(line) ? line.join(': ') : line))
+    .map((line) => (Array.isArray(line) ? line.map((part) => [part].flat().join(' · ')).join(': ') : line))
 }
 
 /**

@@ -139,10 +139,13 @@ function paintFile(ctx, pen, w, h, copy) {
   pen.stamp(copy.stamp, w - 50, 28, { size: 4.6, angle: -0.08 })
   pen.text(copy.title, 18, 47, { family: SERIF, weight: 600, size: 10.4 })
   pen.rule(18, 53, w - 18, { width: 0.6 })
-  let y = 65
+  let y = 71
   for (const [label, value] of copy.fields) {
-    pen.text(label, 18, y, { family: MONO, size: 3.6, color: ACCENT, tracking: 0.5 })
-    y = pen.paragraph(value, 18, y + 7, w - 36, { size: 5.5, weight: 500 }) + 4.6
+    pen.text(label, 18, y, { family: MONO, size: 4.2, color: ACCENT, tracking: 0.5 })
+    y += 11
+    // A list value is painted one entry per line.
+    for (const line of [value].flat()) y = pen.paragraph(line, 18, y, w - 36, { size: 8, weight: 500 })
+    y += 8
   }
 }
 
@@ -430,7 +433,6 @@ function paintDossier(ctx, pen, w, h, copy, { id }) {
     pen.text(label, 12, y, { family: MONO, size: 3.5, color: ACCENT, tracking: 0.5 })
     y = pen.paragraph(value, 12, y + 6.4, w - 24, { size: 4.9, weight: 500, lineHeight: 1.3 }) + 4.2
   }
-  if (copy.note) pen.paragraph(copy.note, 12, h - 27, w - 24, { family: SERIF, weight: 600, style: 'italic', size: 4.4, color: ACCENT })
   if (copy.stamp) pen.stamp(copy.stamp, w / 2, h - 16, { size: 3.9, angle: -0.06 })
   else paintDossierSketch(ctx, pen, id, w, h)
 }
@@ -438,14 +440,14 @@ function paintDossier(ctx, pen, w, h, copy, { id }) {
 function paintIndex(ctx, pen, w, h, copy) {
   // Ruled index card: blue-grey lines under each row and a red header line.
   pen.rule(0, 16, w, { color: 'rgba(143,58,45,.5)', width: 0.45 })
-  for (let y = 36; y < h - 2; y += 12) pen.rule(0, y, w, { color: 'rgba(70,85,100,.3)', width: 0.3 })
+  for (let y = 36; y < h - 2; y += 10) pen.rule(0, y, w, { color: 'rgba(70,85,100,.3)', width: 0.3 })
   pen.text(copy.kicker, 10, 24, { family: MONO, size: 3.9, color: ACCENT, tracking: 0.7 })
   copy.groups.forEach(([label, value], index) => {
-    const y = 34 + index * 12
+    const y = 34 + index * 10
     pen.text(label, 10, y, { family: MONO, size: 3.2, color: MUTED, tracking: 0.4 })
     pen.text(value, 37, y, { size: 4.4, weight: 500 })
   })
-  pen.text(copy.footer, 10, h - 8, { family: SERIF, weight: 600, style: 'italic', size: 4.1, color: ACCENT })
+  pen.text(copy.footer, 10, h - 6, { family: SERIF, weight: 600, style: 'italic', size: 4.1, color: ACCENT })
 }
 
 const PAINTERS = {

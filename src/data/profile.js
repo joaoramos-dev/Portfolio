@@ -12,8 +12,9 @@ export const PROFILE = {
   employer: 'Alterdata',
   website: 'https://joaoramos-dev.vercel.app/',
   bio: {
-    'pt-BR': 'Engenheiro de Software na Alterdata desde 05/2025. Atuo com aplicações seguras, migração de dados em escala e IA aplicada.',
-    en: 'Software Engineer at Alterdata since 05/2025. I work on secure applications, large-scale data migration, and applied AI.',
+    'pt-BR':
+      'Engenheiro de Software na Alterdata desde maio de 2025. Antes, migrava dados por lá: mais de 1 milhão de arquivos do eSocial em uns 5 minutos. Hoje faço aplicações web e ferramentas com IA.',
+    en: 'Software Engineer at Alterdata since May 2025. Before that I migrated data there: over 1 million eSocial files in about 5 minutes. Now I build web applications and AI tools.',
   },
 }
 
