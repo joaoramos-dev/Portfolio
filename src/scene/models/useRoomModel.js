@@ -4,6 +4,7 @@ import { useGLTF } from '@react-three/drei'
 import { ASSET_URLS } from '../../config/assets.js'
 import { MURAL_WALL_SHIFT } from '../../config/scene.js'
 import { withSharedKTX2 } from '../../lib/ktx2/sharedLoader.js'
+import { ROOM_GLOW_PATCH } from '../../lib/lightmap/registry.js'
 import { disposeMaterials, mapMaterials, tuneMaterialTextures } from './materials.js'
 
 const BULB_PARTS = ['Portfolio_Lamp_Bulb_Base', 'Portfolio_Lamp_Bulb_Glass', 'Portfolio_Lamp_Filament']
@@ -43,6 +44,7 @@ export function useRoomModel() {
         if (node.name === 'PinBoard') {
           material.emissive?.set('#6b3c17')
           material.emissiveIntensity = 0.26
+          material.userData.shaderPatch = ROOM_GLOW_PATCH
           material.needsUpdate = true
         }
         // The folding-table frame is powder-coated steel: paint is a dielectric, so it takes

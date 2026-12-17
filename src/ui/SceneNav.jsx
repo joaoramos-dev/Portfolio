@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { isRoomLit } from '../config/boot.js'
 import { FOCUS_TARGETS } from '../config/scene.js'
 import { useT } from '../i18n/index.js'
 import { useScene } from '../scene/SceneContext.js'
@@ -32,10 +33,11 @@ const ICONS = {
  * Game-style HUD at the bottom centre: one icon per hotspot, spaced apart. The icon of the open
  * view is lit with its name under it, and the way back to the desk (also Esc, or the lit icon
  * pressed again) sits below. When a view opened from here is left, focus returns to the button
- * that opened it.
+ * that opened it. It stays hidden and disabled until the lamp is on.
  */
 export default function SceneNav() {
-  const { focus, changeFocus, sceneReady } = useScene()
+  const { focus, changeFocus, bootStep } = useScene()
+  const available = isRoomLit(bootStep)
   const t = useT()
   const buttons = useRef({})
   const openedFrom = useRef(null)
@@ -50,7 +52,7 @@ export default function SceneNav() {
   }, [focus])
 
   return (
-    <nav className={`scene-nav${sceneReady ? '' : ' scene-nav-waiting'}`} aria-label={t('nav.label')}>
+    <nav className={`scene-nav${available ? '' : ' scene-nav-waiting'}`} aria-label={t('nav.label')}>
       <div className="scene-nav-icons">
         {FOCUS_TARGETS.map((target) => {
           const open = focus === target
@@ -61,7 +63,7 @@ export default function SceneNav() {
                 buttons.current[target] = element
               }}
               type="button"
-              disabled={!sceneReady}
+              disabled={!available}
               aria-label={t(`nav.${target}`)}
               aria-pressed={open}
               onClick={() => {

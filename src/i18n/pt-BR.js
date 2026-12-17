@@ -10,7 +10,7 @@ export default {
     label: 'Cena 3D interativa: uma mesa com um computador antigo, um mural de projetos e um porta-retratos.',
   },
   loading: {
-    progress: 'Carregando a cena',
+    progress: 'Carregando',
     ready: 'Cena carregada',
   },
   fallback: {

@@ -44,6 +44,9 @@ export const BASIS_TRANSCODER_PATH = 'basis/'
 /** Public repositories list written by scripts/sync_github_projects.mjs. */
 export const PROJECTS_DATA_PATH = 'data/projects.json'
 
+/** Size of every model, texture and decoder file the scene downloads, for the loading line (a unit test keeps it true). */
+export const SCENE_DOWNLOAD_BYTES = 13_600_000
+
 /** Models preloaded from index.html so their download starts in parallel with the JS bundle. */
 export const PRELOADED_MODEL_PATHS = [MODEL_PATHS.room, MODEL_PATHS.crt, MODEL_PATHS.muralProps, MODEL_PATHS.lamp, MODEL_PATHS.wallPlant]
 

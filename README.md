@@ -16,7 +16,7 @@ Portfólio interativo em uma única cena WebGL: uma mesa de trabalho à noite, c
 
 - **Terminal CRT interativo** — desenhado em canvas e mapeado na tela do monitor; comandos (`help`, `whoami`, `projects`, `stats`, `contact`…) vêm de um registro único que alimenta ajuda, autocompletar (Tab) e histórico.
 - **Vistas de foco** — computador, mural e foto, por clique ou teclado (menu de navegação acessível por Tab, `Esc` volta); resumo em texto para leitores de tela.
-- **Sequência de boot** — disjuntor, oscilação da luminária e boot do CRT (BIOS → GRUB → kernel), dirigidos por tabelas de configuração.
+- **Abertura** — o quarto à noite, a luminária que pega e o boot do CRT (BIOS → GRUB → kernel), dirigidos por tabelas de configuração.
 - **Iluminação pré-calculada** — lightmaps do Cycles (sala + atlas separado só da luminária, para ela oscilar de forma independente); apenas 1 luz em tempo real.
 - **Assets otimizados** — texturas KTX2/Basis comprimidas na GPU + geometria meshopt; ver [Performance](#performance).
 - **Resiliência** — sem WebGL, erro de renderização ou perda do contexto da GPU levam a uma versão HTML estática; falha de um asset isolado não trava o boot.

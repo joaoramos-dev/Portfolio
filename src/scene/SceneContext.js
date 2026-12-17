@@ -4,9 +4,9 @@ import { createContext, useContext } from 'react'
  * State shared by the scene graph and the HTML overlays (created in Experience.jsx):
  * {
  *   focus, changeFocus, hovered, hover,   camera focus and overview hover (useFocusController)
- *   interactionsEnabled, cameraMoving,    hotspots accept clicks (scene ready, camera idle, overview); focus tween running
+ *   interactionsEnabled, cameraMoving,    hotspots accept clicks (lamp on, camera idle, overview); focus tween running
  *   sceneReady, bootStep, bootClockStart, power-on sequence (useBootSequence)
- *   roomPower,                            light multiplier for the current boot step
+ *   roomPower,                            room light the current boot step settles at
  *   reducedMotion, lowQuality,            motion preference and adaptive-quality flag
  *   lite,                                 WebGL rendered in software: no shadows, smoke, post-fx
  *   terminalPointer,                      ref: pointer is over the CRT screen (suppresses other hovers)

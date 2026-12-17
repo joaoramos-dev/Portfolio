@@ -26,6 +26,21 @@ const lampIntensity = {
 }
 const LAMP_SCALE = { props: LIGHTMAP_SCALE.propsLamp, backdrop: LIGHTMAP_SCALE.backdropLamp }
 
+let roomPower = 1
+// Emissive stand-ins for baked light (the cork board, the poster) dim with the room.
+const roomGlow = { value: roomPower }
+/** Shader patch ({ key, apply }) that scales a material's emissive term by the room power. */
+export const ROOM_GLOW_PATCH = {
+  key: 'room-glow',
+  apply(shader) {
+    shader.uniforms.roomGlow = roomGlow
+    shader.fragmentShader = `uniform float roomGlow;\n${shader.fragmentShader}`.replace(
+      '#include <emissivemap_fragment>',
+      '#include <emissivemap_fragment>\n\ttotalEmissiveRadiance *= roomGlow;',
+    )
+  },
+}
+
 // Every lightmapped material and its full (room power 1) intensity.
 const roomLitMaterials = new Map()
 
@@ -42,7 +57,7 @@ export function registerLightmap(material, texture, lampTexture, atlas) {
   const shade = Boolean(material.userData.lampShade)
   const patch = material.userData.shaderPatch
   material.lightMap = texture
-  material.lightMapIntensity = LIGHTMAP_SCALE[atlas]
+  material.lightMapIntensity = LIGHTMAP_SCALE[atlas] * roomPower
   material.onBeforeCompile = (shader) => {
     addLampLightmap(shader, lampTexture, lampIntensity[atlas], { soft, highlight, shade })
     patch?.apply(shader)
@@ -63,7 +78,6 @@ export function unregisterLightmap(material) {
 
 // Materials lit per vertex: their uniforms and full (room power 1, lamp on) intensities.
 const vertexLitMaterials = new Map()
-let roomPower = 1
 const lampTint = new Vector3(1, 1, 1)
 
 function updateVertexLight({ uniforms, scale }) {
@@ -100,6 +114,7 @@ export function unregisterVertexLight(material) {
 /** Scales the room's baked light (0 = dark, 1 = baked intensity). */
 export function setRoomLightmapPower(power) {
   roomPower = power
+  roomGlow.value = power
   vertexLitMaterials.forEach(updateVertexLight)
   roomLitMaterials.forEach((baseIntensity, material) => {
     material.lightMapIntensity = baseIntensity * power

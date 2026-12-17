@@ -1,52 +1,83 @@
-/* Loading overlay: no backdrop, so it never hides or tints the boot sequence. */
+/* The curtain (src/ui/LoadingOverlay.jsx; index.html paints it first). Everything on it moves by
+   transform and opacity only, so it stays smooth while the main thread parses the models. */
 
 .loading-overlay {
   position: absolute;
-  left: 50%;
-  bottom: clamp(28px, 9vh, 80px);
-  z-index: 6;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  gap: 10px;
-  transform: translateX(-50%);
-  color: #c4b9ab;
-  pointer-events: none;
-  opacity: 1;
-  transition: opacity 0.45s ease-out;
+  inset: 0;
+  z-index: 8;
+  background: #050403;
+  transition: opacity 1.3s cubic-bezier(0.45, 0, 0.3, 1) 0.35s;
 }
 
 .loading-overlay.is-done {
   opacity: 0;
+  pointer-events: none;
+}
+
+.loading-overlay__filament {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  width: 148px;
+  height: 1px;
+  margin-left: -74px;
+  background: rgba(211, 153, 90, 0.14);
+  transition: opacity 0.35s ease-out;
+}
+
+.loading-overlay__filament > span {
+  display: block;
+  height: 100%;
+  background: linear-gradient(to right, #7c3213, #d98a3f 55%, #ffd9a0);
+  box-shadow: 0 0 10px rgba(255, 160, 74, 0.55);
+  transform-origin: left center;
+  transition: transform 1.8s cubic-bezier(0.2, 0.6, 0.3, 1);
+  animation: filament-breathe 2.6s ease-in-out infinite;
 }
 
 .loading-overlay__label {
+  position: absolute;
+  top: calc(50% + 18px);
+  left: 0;
+  right: 0;
+  color: #8f8375;
   font:
     10px 'DM Mono',
     monospace;
-  letter-spacing: 0.16em;
+  letter-spacing: 0.22em;
+  /* Balances the trailing letter spacing so the word centres under the line. */
+  text-indent: 0.22em;
+  text-align: center;
   text-transform: uppercase;
-  white-space: nowrap;
+  transition: opacity 0.35s ease-out;
+  animation: curtain-label 0.6s ease-out 0.4s backwards;
 }
 
-.loading-overlay__bar {
-  width: 140px;
-  height: 1px;
-  overflow: hidden;
-  background: rgba(211, 153, 90, 0.2);
+.loading-overlay.is-done .loading-overlay__filament > span {
+  transition-duration: 0.3s;
 }
 
-.loading-overlay__bar > span {
-  display: block;
-  height: 100%;
-  background: #c77e3c;
-  transform-origin: left center;
-  transition: transform 0.3s ease-out;
+.loading-overlay.is-done .loading-overlay__filament,
+.loading-overlay.is-done .loading-overlay__label {
+  opacity: 0;
+}
+
+@keyframes filament-breathe {
+  50% {
+    opacity: 0.62;
+  }
+}
+
+@keyframes curtain-label {
+  from {
+    opacity: 0;
+  }
 }
 
 @media (prefers-reduced-motion: reduce) {
   .loading-overlay,
-  .loading-overlay__bar > span {
+  .loading-overlay * {
     transition: none;
+    animation: none;
   }
 }
