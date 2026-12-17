@@ -66,6 +66,7 @@ export default {
     greeting: 'Digite help para listar os comandos.',
     inputLabel: 'Comando do terminal',
     outputLabel: 'Saída do terminal',
+    condition: 'ESTADO',
     commandNotFound: '{command}: comando não encontrado. Digite help para ver as opções.',
     // The CRT wraps at about 50 characters and shows 10 rows: keep whatido within 9.
     whatido: [

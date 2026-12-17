@@ -3,13 +3,16 @@ import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { CanvasTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three'
 import { CRT_WARMUP_SECONDS, isCrtBootStep, isMonitorOff } from '../config/boot.js'
+import { VITALS, isCrtDead } from '../config/intruder.js'
 import { CRT_SCREEN, CRT_SCREEN_CENTER, CRT_SCREEN_ROTATION, TERMINAL_HTML_Z_INDEX_RANGE } from '../config/scene.js'
 import { useFontReady } from '../lib/fonts.js'
 import { openSafeLink } from '../lib/links.js'
 import { screenUvToPixel } from '../lib/math/crt.js'
+import { sampleSteps } from '../lib/math/filament.js'
 import { useT } from '../i18n/index.js'
 import { useScene } from '../scene/SceneContext.js'
 import { drawBootScreen, drawTerminal, getScrollbarThumb, SCROLLBAR, SCROLLBAR_HIT_WIDTH, scrollOffsetAt } from './renderTerminal.js'
+import { drawVitals } from './renderVitals.js'
 import TerminalInput from './TerminalInput.jsx'
 import { useCrtBootLines } from './useCrtBootLines.js'
 import { useTerminal } from './useTerminal.js'
@@ -30,21 +33,27 @@ function useScreenTexture() {
   return texture
 }
 
+/** Redraws of the health readout per second: enough for its sweep, light on uploads. */
+const VITALS_FPS = 30
+
 const focusInput = (inputRef) => requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
 
 /**
  * The CRT glass: dead until the tube warms up, then the boot log during the crt-* boot steps,
- * then an interactive terminal (focused view only). Clicks on the glass follow transcript links, drag the
+ * then an interactive terminal (focused view only). The easter egg (config/intruder.js) cuts its
+ * power and brings it back with a health readout. Clicks on the glass follow transcript links, drag the
  * scrollbar or focus the hidden input; the wheel scrolls the transcript.
  */
 export default function MonitorScreen({ geometry }) {
-  const { bootStep, focus, changeFocus, hover, terminalPointer, reducedMotion } = useScene()
-  const monitorOff = isMonitorOff(bootStep)
+  const { bootStep, focus, changeFocus, hover, terminalPointer, reducedMotion, intruderPhase } = useScene()
+  const monitorOff = isMonitorOff(bootStep) || isCrtDead(intruderPhase)
+  const showVitals = intruderPhase === 'vitals'
+  const vitalsTime = useRef({ shown: 0, drawn: 0 })
   const screen = useRef(null)
   const invalidate = useThree((state) => state.invalidate)
   const t = useT()
   const terminal = useTerminal()
-  const interactive = focus === 'computer' && bootStep === 'ready'
+  const interactive = focus === 'computer' && bootStep === 'ready' && !showVitals && !monitorOff
   const crtBooting = isCrtBootStep(bootStep)
   const visibleBootLines = useCrtBootLines(crtBooting)
   const screenTexture = useScreenTexture()
@@ -66,17 +75,40 @@ export default function MonitorScreen({ geometry }) {
   const cursor = interactive ? (inputFocused ? 'block' : 'outline') : null
   useEffect(() => {
     const context = screenTexture.image.getContext('2d')
-    if (!context) return
+    if (!context || showVitals) return
     if (crtBooting) drawBootScreen(context, { bootStep, visibleLines: visibleBootLines })
     else layout.current = drawTerminal(context, { transcript, command, cursor, scrollOffset })
     screenTexture.needsUpdate = true
     // Needed under frameloop="demand" (reduced motion): nothing else schedules a frame.
     invalidate()
-  }, [screenTexture, transcript, command, cursor, crtBooting, bootStep, visibleBootLines, scrollOffset, fontReady, invalidate])
+  }, [screenTexture, transcript, command, cursor, crtBooting, bootStep, visibleBootLines, scrollOffset, fontReady, showVitals, invalidate])
+
+  const conditionLabel = t('terminal.condition')
+  useEffect(() => {
+    if (!showVitals) return undefined
+    vitalsTime.current = { shown: performance.now(), drawn: 0 }
+    if (!reducedMotion) return undefined
+    // Reduced motion: one still picture per condition, as frames only come on demand.
+    const timers = VITALS.map(([at, vitals]) =>
+      window.setTimeout(() => {
+        drawVitals(screenTexture.image.getContext('2d'), { label: conditionLabel, vitals, time: null })
+        screenTexture.needsUpdate = true
+        invalidate()
+      }, at * 1000),
+    )
+    return () => timers.forEach(window.clearTimeout)
+  }, [showVitals, reducedMotion, screenTexture, conditionLabel, invalidate])
 
   // The mesh is mounted from the start so its shader is compiled behind the curtain.
   useFrame((_state, delta) => {
     if (!screen.current) return
+    const now = performance.now()
+    if (showVitals && !reducedMotion && now - vitalsTime.current.drawn > 1000 / VITALS_FPS - 4) {
+      vitalsTime.current.drawn = now
+      const time = (now - vitalsTime.current.shown) / 1000
+      drawVitals(screenTexture.image.getContext('2d'), { label: conditionLabel, vitals: sampleSteps(VITALS, time), time })
+      screenTexture.needsUpdate = true
+    }
     const { material } = screen.current
     if (monitorOff) material.opacity = 0
     else if (reducedMotion || material.opacity > 0.995) material.opacity = 1

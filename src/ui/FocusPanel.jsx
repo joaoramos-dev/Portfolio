@@ -1,3 +1,4 @@
+import { FOCUS_TARGETS } from '../config/scene.js'
 import MURAL from '../data/mural.json'
 import { useT } from '../i18n/index.js'
 import { BOARD_STEP } from '../lib/muralSteps.js'
@@ -46,7 +47,7 @@ function MuralScrollHud() {
 export default function FocusPanel() {
   const { focus } = useScene()
   const t = useT()
-  if (focus === 'overview') return null
+  if (!FOCUS_TARGETS.includes(focus)) return null
   return (
     <>
       <aside className="focus-panel sr-only" aria-live="polite">

@@ -1,10 +1,6 @@
 import { useEffect, useMemo } from 'react'
+import { setPointing } from '../../lib/cursor.js'
 import { useScene } from '../SceneContext.js'
-
-/** Switches the site cursor to its pointer form while a hotspot is under the pointer (base.css). */
-const setPointing = (pointing) => {
-  document.body.classList.toggle('is-pointing', pointing)
-}
 
 /**
  * Empty pointer target (a group, so nothing is rendered) that focuses the camera on `focus`
