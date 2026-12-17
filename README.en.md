@@ -1,36 +1,39 @@
-# João Ramos — 3D portfolio
+# João Ramos: 3D portfolio
 
-An interactive portfolio in a single WebGL scene: a desk at night with a working CRT terminal, a project board and lighting baked in Blender.
+My desk at night, in a single WebGL scene: an old computer with a working terminal and a detective board with my story, my stacks and my projects. The lighting was baked in Blender.
 
 **[Live demo](https://joaoramos-dev.vercel.app/)** · **[Versão em português](README.md)**
 
 [![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![React 18](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
-![Three.js r171](https://img.shields.io/badge/Three.js-r171-000000?logo=three.js&logoColor=white)
-![Vite 6](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![Three.js r187](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 
-![The desk scene after boot: desk lamp on, project board, photo frame and the CRT computer](docs/media/hero.webp)
+![The desk after the opening: lamp on, cork board, photo frame, cactus, CRT computer and a pothos high on the wall](docs/media/hero.webp)
 
 ## Highlights
 
-- **Interactive CRT terminal**: drawn on a canvas and mapped onto the monitor glass. Commands (`help`, `whoami`, `projects`, `stats`, `contact`…) come from a single registry that also drives help, Tab completion and history.
-- **Focus views**: computer, board and photo, reachable by click or keyboard (a Tab-reachable navigation menu, `Esc` returns). A text summary is provided for screen readers.
-- **Boot sequence**: breaker click, desk-lamp flicker and CRT boot (BIOS → GRUB → kernel), driven by configuration tables.
-- **Baked lighting**: Cycles lightmaps (room atlas plus a separate lamp-only atlas, so the lamp can flicker on its own). Only 1 realtime light remains.
-- **Optimized assets**: GPU-compressed KTX2/Basis textures and meshopt geometry. See [Performance](#performance).
-- **Resilience**: no WebGL, a render error or a lost GPU context switch to a static HTML version. A single failed asset never blocks the boot.
-- **Projects list** synced nightly from the GitHub API.
-- **Accessible and bilingual**: `prefers-reduced-motion` (no tweens, no flicker, on-demand rendering) and a pt-BR/en interface picked from the browser language.
+- **CRT terminal:** drawn on a canvas and mapped onto the monitor glass. It has `whoami`, `whatido`, `roles`, `stats`, `contact` and `projects`; `help` shows the list. Tab completes a command and the arrows walk through the history.
+- **Detective board:** ten papers held by push pins and string. Scrolling, swiping or pressing the arrows takes the camera from one paper to the next.
+- **Navigation:** the board, the photo and the computer open with a click on the object or from the icons at the bottom, which Tab also reaches. `Esc` goes back to the desk.
+- **Opening:** the dark room, the lamp catching and the CRT boot (BIOS, GRUB, kernel), timed by a configuration table.
+- **Window:** now and then a metro train goes by, and its shadow runs across the light from the blinds.
+- **Baked lighting:** Cycles lightmaps, with an atlas for the lamp alone, so it can flicker on its own. One realtime light remains.
+- **Portuguese and English:** the language starts from the browser's and changes with the PT · EN switch. The choice is saved.
+- **Accessibility:** with `prefers-reduced-motion`, the camera cuts instead of travelling, the light does not flicker and the scene only renders when something changes. Screen readers get a text summary and the terminal output.
+- **When something fails:** without WebGL, after a render error or a lost GPU context, an HTML version takes over. Without hardware acceleration, a lite mode does. An asset that does not load never blocks the opening.
 
-![Computer view after typing help in the terminal](docs/media/terminal.webp)
+![The computer up close, with the answer to the whatido command on the terminal](docs/media/terminal.en.webp)
+
+![The whole board, its papers held by push pins and linked by red string](docs/media/mural.en.webp)
 
 ## Stack
 
 | Layer | Tools |
 | --- | --- |
-| Runtime | React 18, Three.js r171, React Three Fiber 8, Drei, `@react-three/postprocessing`, GSAP |
-| Build | Vite 6, Node 26 LTS |
+| Runtime | React 19, Three.js r187, React Three Fiber 9, Drei, `@react-three/postprocessing`, GSAP |
+| Build | Vite 8, Node 26 LTS |
 | 3D assets | Blender 5.2 (Cycles bake, `bpy` scripts), glTF Transform, meshoptimizer, KTX-Software 4.4.2 (`toktx`/`ktx`), sharp |
 | Quality | ESLint, Prettier, Vitest, Playwright (`npm run lint`, `npm test`, `npm run test:e2e`) |
 | CI/CD | GitHub Actions, Vercel, Dependabot |
@@ -73,7 +76,7 @@ The site uses the assets already committed in `public/`; the pipeline below is o
 1. The room is fixed in Blender from a third-party pack and reduced for the web.
 2. `npm run bake:lightmap` bakes the room and lamp atlases in Cycles (headless Blender).
 3. `npm run assets:lightmap` transplants the lightmap UVs into the models, encodes the lightmaps as KTX2 and builds the web GLBs (KTX2 + meshopt).
-4. `npm run bake:wall` and `npm run encode:textures` produce the wall and floor textures.
+4. `npm run bake:wall`, `npm run compose:poster` and `npm run encode:textures` produce the wall, poster and floor textures.
 5. `npm run check:ktx2` checks the PSNR of every texture; cache-busting hashes are refreshed automatically.
 
 The scripts refuse stale inputs (bake and models out of sync, quick bakes). The `bake/` and `artifacts/` folders and the room sources derived from the third-party pack are **not versioned**.
@@ -82,12 +85,14 @@ Diagram and per-script table: [scripts/README.md](scripts/README.md). Encode set
 
 ## Performance
 
-| Metric | Before | After |
+| Metric | Before optimizing | Today |
 | --- | --- | --- |
-| GPU texture memory | ~180 MB | ~30 MB |
+| GPU texture memory | ~180 MB | ~60 MB |
 | Room GLB | 12.6 MB | ~6.3 MB |
-| `dist/` size | 49 MB | ~13 MB |
+| `dist/` size | 49 MB | ~16 MB |
 | Realtime lights | 6 | 1 |
+
+Texture memory was measured on a desktop, counting only the compressed assets. The scene also has more objects today than it had before.
 
 How: KTX2 (ETC1S/UASTC) instead of JPEG/PNG, lossless meshopt, lightmaps instead of dynamic lights, models preloaded from the HTML, and adaptive DPR. See [docs/asset-pipeline.md](docs/asset-pipeline.md).
 
@@ -105,6 +110,7 @@ How: KTX2 (ETC1S/UASTC) instead of JPEG/PNG, lossless meshopt, lightmaps instead
 - **Code** (`src/`, `scripts/`, configuration): [MIT](LICENSE).
 - **Personal content** (photograph, bio texts, contact details): all rights reserved.
 - **Office room**: derived from the third-party pack `OfficeAssets_free`, used for display on the site only; its source files are not distributed.
+- **Resident Evil 2 cover** (poster on the wall, `assets/source/textures/backdrop_wall/re2_cover.webp` and files derived from it): © CAPCOM CO., LTD. Used as a fan tribute; not covered by the MIT license.
 - **Wood Table 001 texture**: [Poly Haven](https://polyhaven.com/a/wood_table_001), [CC0](https://polyhaven.com/license).
 - **Basis transcoder** (`public/basis/`): Apache-2.0, distributed with three.js.
 
