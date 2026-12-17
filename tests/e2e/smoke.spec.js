@@ -88,6 +88,15 @@ test.describe('keyboard access to the terminal', () => {
       await expect(transcript).toContainText(command)
     }
 
+    // The hidden game takes the keys: Esc closes it first, and only then leaves the computer.
+    await page.keyboard.type('snake', { delay: 60 })
+    await page.keyboard.press('Enter')
+    await expect(transcript).toContainText('arrows or WASD move')
+    await page.keyboard.press('ArrowUp')
+    await page.keyboard.press('Escape')
+    await expect(transcript).toContainText('Stacks: ')
+    await expect(page.getByRole('heading', { name: 'Project terminal' })).toBeVisible()
+
     await page.keyboard.press('Escape')
     await expect(page.getByRole('heading', { name: 'Project terminal' })).toHaveCount(0)
     await expect(input).toBeDisabled()

@@ -5,7 +5,7 @@
  * re-render, and programmatic edits (history, completion) write input.value directly.
  * Context does not cross that root either, so translated labels come in as props.
  */
-export default function TerminalInput({ inputRef, terminal, disabled, labels, onFocusChange }) {
+export default function TerminalInput({ inputRef, terminal, disabled, readOnly, labels, onFocusChange }) {
   const setValue = (value) => {
     if (inputRef.current) inputRef.current.value = value
   }
@@ -38,6 +38,7 @@ export default function TerminalInput({ inputRef, terminal, disabled, labels, on
           ref={inputRef}
           aria-label={labels.input}
           disabled={disabled}
+          readOnly={readOnly}
           defaultValue=""
           onChange={(event) => terminal.setCommand(event.target.value)}
           onKeyDown={handleKeyDown}

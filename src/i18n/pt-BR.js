@@ -68,6 +68,18 @@ export default {
     outputLabel: 'Saída do terminal',
     condition: 'ESTADO',
     commandNotFound: '{command}: comando não encontrado. Digite help para ver as opções.',
+    helpHint: '(tem mais um comando. Esse rasteja.)',
+    snake: {
+      opened: 'snake: setas ou WASD movem, Esc sai. No celular, deslize o dedo.',
+      score: 'Stacks: {score}',
+      best: 'Recorde: {best}',
+      hint: 'setas ou WASD movem · Esc sai',
+      hintTouch: 'deslize para mover · × sai',
+      again: 'Enter joga de novo · Esc sai',
+      againTouch: 'toque para jogar de novo · × sai',
+      result: 'Stacks: {score} · Recorde: {best}',
+      eaten: 'Comeu: {stacks}',
+    },
     // The CRT wraps at about 50 characters and shows 10 rows: keep whatido within 9.
     whatido: [
       'Escrevo software na Alterdata. Antes eu migrava dados por lá.',

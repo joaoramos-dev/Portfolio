@@ -216,6 +216,12 @@
   align-items: center;
 }
 
+/* The terminal's snake is steered with swipes (src/terminal/useSnake.js). */
+.is-gaming .scene-renderer,
+.is-gaming .scene-renderer * {
+  touch-action: none;
+}
+
 /* Nothing but the window while the easter egg has the stage (hooks/useIntruder.js). */
 .is-blackout .language-switch {
   visibility: hidden;

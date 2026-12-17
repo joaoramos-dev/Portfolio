@@ -34,12 +34,14 @@ const STATS_USAGE = `stats --user ${GITHUB_USERNAME}`
  * Commands in `help` order. `usage` (default: name) is what help lists and Tab completes.
  * run() returns entries, or a promise of entries for slow commands, in which case
  * t(loadingKey) is shown until it settles. Promises must not reject.
+ * A `hidden` command runs, but help only hints at it and Tab does not complete it.
  *
  * Context passed to run(args, context):
  *   t(key, params)    translator (src/i18n)
  *   language          'pt-BR' | 'en' (number formatting)
  *   fetchProjects()   resolves to [{ name, url }]
  *   fetchStats()      resolves to { age, repositories, commits, stars, linesAdded }
+ *   openProgram(name) hands the screen to a full-screen program ('snake')
  */
 export const COMMANDS = [
   {
@@ -90,15 +92,25 @@ export const COMMANDS = [
       ),
   },
   {
+    name: 'snake',
+    hidden: true,
+    run: (args, { t, openProgram }) => {
+      openProgram('snake')
+      return [output(t('terminal.snake.opened'))]
+    },
+  },
+  {
     name: 'help',
-    run: () => COMMANDS.map((command) => output(usageOf(command))),
+    run: (args, { t }) => [...listedUsages().map(output), output(t('terminal.helpHint'))],
   },
 ]
+
+const listedUsages = () => COMMANDS.filter(({ hidden }) => !hidden).map(usageOf)
 
 /** First command usage that starts with the typed text (case-insensitive), or null. */
 export function completeCommand(input) {
   const prefix = input.toLowerCase()
-  return COMMANDS.map(usageOf).find((usage) => usage.startsWith(prefix)) ?? null
+  return listedUsages().find((usage) => usage.startsWith(prefix)) ?? null
 }
 
 /** Splits a typed line into verb and arguments; null for an empty line. Trailing backslashes are dropped. */
