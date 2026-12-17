@@ -12,6 +12,9 @@ const HISTORY_SIZE = 30
  * position. Slow commands show a loading entry that is replaced in place when they settle;
  * results that arrive after unmount are dropped (and their requests aborted).
  *
+ * `program` is the full-screen program a command opened ({ name, seed }), or null; closeProgram
+ * gives the screen back and prints what it left.
+ *
  * The editing actions return the new input text so the caller can write it to the
  * (uncontrolled) <input> directly.
  */
@@ -21,6 +24,7 @@ export function useTerminal() {
   const [transcript, setTranscript] = useState(() => [output(t('terminal.greeting'))])
   const [command, setCommand] = useState('')
   const [scrollOffset, setScrollOffset] = useState(0)
+  const [program, setProgram] = useState(null)
   const history = useRef([])
   const historyIndex = useRef(0)
   const nextLoadingId = useRef(0)
@@ -57,6 +61,7 @@ export function useTerminal() {
         language,
         fetchProjects: () => fetchPortfolioProjects({ signal }),
         fetchStats: () => fetchProfileStats({ signal }),
+        openProgram: (name) => setProgram({ name, seed: Date.now() }),
       })
       if (!result) return ''
       history.current = [result.line, ...history.current.filter((item) => item !== result.line)].slice(0, HISTORY_SIZE)
@@ -100,10 +105,28 @@ export function useTerminal() {
     return ''
   }, [])
 
+  const closeProgram = useCallback((entries) => {
+    setProgram(null)
+    setTranscript((items) => [...items, ...entries])
+  }, [])
+
   /** Scrolls by whole rows (positive = up), clamped to the transcript. */
   const scrollBy = useCallback((rows, rowCount) => {
     setScrollOffset((offset) => Math.max(0, Math.min(maxScrollOffset(rowCount), offset + rows)))
   }, [])
 
-  return { transcript, command, setCommand, submit, recall, complete, interrupt, scrollOffset, setScrollOffset, scrollBy }
+  return {
+    transcript,
+    command,
+    setCommand,
+    submit,
+    recall,
+    complete,
+    interrupt,
+    program,
+    closeProgram,
+    scrollOffset,
+    setScrollOffset,
+    scrollBy,
+  }
 }

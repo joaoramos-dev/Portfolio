@@ -18,10 +18,14 @@ function makeContext(language = 'en', overrides = {}) {
 const texts = (entries) => entries.map((entry) => entry.text)
 
 describe('help', () => {
-  it('lists every registered command, in registry order', () => {
-    const { entries } = executeCommand('help', makeContext())
-    expect(entries).toHaveLength(COMMANDS.length)
-    COMMANDS.forEach((command, index) => expect(entries[index].text.split(' ')[0]).toBe(command.name))
+  it('lists every public command, in registry order, then hints at the hidden one', () => {
+    const context = makeContext()
+    const { entries } = executeCommand('help', context)
+    const listed = COMMANDS.filter(({ hidden }) => !hidden)
+    expect(entries).toHaveLength(listed.length + 1)
+    expect(entries.at(-1).text).toBe(context.t('terminal.helpHint'))
+    expect(texts(entries)).not.toContain('snake')
+    listed.forEach((command, index) => expect(entries[index].text.split(' ')[0]).toBe(command.name))
   })
 
   it('shows the full usage for commands that need arguments', () => {
@@ -65,6 +69,16 @@ describe('Tab completion', () => {
 
   it('returns null when nothing matches', () => {
     expect(completeCommand('zz')).toBeNull()
+  })
+})
+
+describe('snake', () => {
+  it('opens the game, but Tab does not give it away', () => {
+    const openProgram = vi.fn()
+    const { entries } = executeCommand('snake', makeContext('en', { openProgram }))
+    expect(openProgram).toHaveBeenCalledWith('snake')
+    expect(entries).toHaveLength(1)
+    expect(completeCommand('sn')).toBeNull()
   })
 })
 

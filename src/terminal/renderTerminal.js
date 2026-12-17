@@ -82,7 +82,7 @@ export function drawBootScreen(context, { bootStep, visibleLines }) {
   context.restore()
 }
 
-function drawTitleBar(context) {
+export function drawTitleBar(context, title = WINDOW_TITLE) {
   const gradient = context.createLinearGradient(0, 0, 0, 24)
   gradient.addColorStop(0, '#151a17')
   gradient.addColorStop(1, '#0b100d')
@@ -102,7 +102,7 @@ function drawTitleBar(context) {
   context.font = TITLE_FONT
   context.fillStyle = '#87958a'
   context.textAlign = 'center'
-  context.fillText(WINDOW_TITLE, WIDTH / 2, 15)
+  context.fillText(title, WIDTH / 2, 15)
   context.font = '11px Arial, sans-serif'
   context.fillStyle = '#6f7e72'
   context.fillText('×', WIDTH - 11, 15)

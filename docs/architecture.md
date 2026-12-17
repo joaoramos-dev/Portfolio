@@ -27,6 +27,7 @@ How the runtime in `src/` is organised and why. For the offline asset tooling se
 | `scene/effects/`, `scene/textures/`, `scene/interaction/` | `SmokePlume`, `muralPapers.js`, `twine.js`, `Hotspot.jsx` | Raymarched smoke, canvas-painted mural papers, the twist of the mural string, silhouette-raycast hotspots. |
 | `terminal/` | `commands.js` | Command registry, completion and parsing (pure). |
 | | `useTerminal.js` | Transcript, history, async command results, scrolling. |
+| | `snake.js`, `useSnake.js`, `renderSnake.js` | The hidden `snake` command: rules (pure), keys/swipes/clock, drawing. |
 | | `renderTerminal.js`, `renderVitals.js`, `MonitorScreen.jsx`, `TerminalInput.jsx`, `useCrtBootLines.js` | Canvas drawing, the CRT screen mesh/texture, the hidden real `<input>` with a live region. |
 | `ui/` | `SceneNav`, `FocusPanel`, `LanguageSwitch`, `LoadingOverlay`, `ScreenReaderSummary`, `StaticFallback`, `ErrorBoundary` | HTML overlays and fallbacks. |
 | `styles/` | `*.css` | One stylesheet per overlay group. |
@@ -224,6 +225,13 @@ With `prefers-reduced-motion`, the canvas uses `frameloop="demand"`: camera move
 cuts, the boot is skipped, the lamp stays steady, no train passes and smoke is static. Components that
 change state call `invalidate()`; `StaticShadowBake` requests one extra frame so the
 one-time shadow bake still happens.
+
+### Easter egg: snake on the terminal
+
+A `hidden` command is left out of `help` and Tab completion; `help` only hints at it. The one there is,
+`snake`, opens a full-screen program on the CRT: the snake eats the stacks listed on the mural. While it
+runs, `useSnake` takes the keys on the window before anyone else, so `Esc` closes the game and a second
+`Esc` leaves the computer. Swipes steer on touch screens, and the record stays in `localStorage`.
 
 ### Adaptive quality
 

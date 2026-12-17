@@ -67,6 +67,18 @@ export default {
     outputLabel: 'Terminal output',
     condition: 'CONDITION',
     commandNotFound: '{command}: command not found. Type help to see the available options.',
+    helpHint: '(there is one more command. It slithers.)',
+    snake: {
+      opened: 'snake: arrows or WASD move, Esc quits. On a phone, swipe.',
+      score: 'Stacks: {score}',
+      best: 'Best: {best}',
+      hint: 'arrows or WASD move · Esc quits',
+      hintTouch: 'swipe to move · × quits',
+      again: 'Enter plays again · Esc quits',
+      againTouch: 'tap to play again · × quits',
+      result: 'Stacks: {score} · Best: {best}',
+      eaten: 'Ate: {stacks}',
+    },
     // The CRT wraps at about 50 characters and shows 10 rows: keep whatido within 9.
     whatido: [
       'I write software at Alterdata. I used to migrate data there.',

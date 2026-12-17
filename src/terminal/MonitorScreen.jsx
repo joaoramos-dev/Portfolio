@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { CanvasTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three'
@@ -11,10 +11,13 @@ import { screenUvToPixel } from '../lib/math/crt.js'
 import { sampleSteps } from '../lib/math/filament.js'
 import { useT } from '../i18n/index.js'
 import { useScene } from '../scene/SceneContext.js'
+import { output } from './commands.js'
+import { drawSnakeGame, isCloseButton } from './renderSnake.js'
 import { drawBootScreen, drawTerminal, getScrollbarThumb, SCROLLBAR, SCROLLBAR_HIT_WIDTH, scrollOffsetAt } from './renderTerminal.js'
 import { drawVitals } from './renderVitals.js'
 import TerminalInput from './TerminalInput.jsx'
 import { useCrtBootLines } from './useCrtBootLines.js'
+import { useSnake } from './useSnake.js'
 import { useTerminal } from './useTerminal.js'
 
 function useScreenTexture() {
@@ -35,6 +38,8 @@ function useScreenTexture() {
 
 /** Redraws of the health readout per second: enough for its sweep, light on uploads. */
 const VITALS_FPS = 30
+
+const isTouchScreen = () => window.matchMedia('(pointer: coarse)').matches
 
 const focusInput = (inputRef) => requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
 
@@ -71,17 +76,60 @@ export default function MonitorScreen({ geometry }) {
     return () => cancelAnimationFrame(frame)
   }, [interactive, bootStep])
 
+  const { closeProgram } = terminal
+  const handleSnakeExit = useCallback(
+    ({ eaten, best }) =>
+      closeProgram([
+        output(t('terminal.snake.result', { score: eaten.length, best })),
+        ...(eaten.length ? [output(t('terminal.snake.eaten', { stacks: eaten.join(', ') }))] : []),
+      ]),
+    [closeProgram, t],
+  )
+  const snake = useSnake({ program: terminal.program, interactive, onExit: handleSnakeExit })
+  const { game, best } = snake
+  const gameOpen = game !== null
+  // The on-screen keyboard would cover the game; with a real one the input keeps the focus.
+  useEffect(() => {
+    if (gameOpen && isTouchScreen()) inputRef.current?.blur()
+  }, [gameOpen])
+
   const { transcript, command, scrollOffset } = terminal
   const cursor = interactive ? (inputFocused ? 'block' : 'outline') : null
   useEffect(() => {
     const context = screenTexture.image.getContext('2d')
     if (!context || showVitals) return
     if (crtBooting) drawBootScreen(context, { bootStep, visibleLines: visibleBootLines })
-    else layout.current = drawTerminal(context, { transcript, command, cursor, scrollOffset })
+    else if (game) {
+      const touch = isTouchScreen()
+      drawSnakeGame(context, {
+        game,
+        labels: {
+          score: t('terminal.snake.score', { score: game.eaten.length }),
+          best: t('terminal.snake.best', { best }),
+          hint: t(touch ? 'terminal.snake.hintTouch' : 'terminal.snake.hint'),
+          again: t(touch ? 'terminal.snake.againTouch' : 'terminal.snake.again'),
+        },
+      })
+    } else layout.current = drawTerminal(context, { transcript, command, cursor, scrollOffset })
     screenTexture.needsUpdate = true
     // Needed under frameloop="demand" (reduced motion): nothing else schedules a frame.
     invalidate()
-  }, [screenTexture, transcript, command, cursor, crtBooting, bootStep, visibleBootLines, scrollOffset, fontReady, showVitals, invalidate])
+  }, [
+    screenTexture,
+    transcript,
+    command,
+    cursor,
+    crtBooting,
+    bootStep,
+    visibleBootLines,
+    scrollOffset,
+    fontReady,
+    showVitals,
+    game,
+    best,
+    t,
+    invalidate,
+  ])
 
   const conditionLabel = t('terminal.condition')
   useEffect(() => {
@@ -126,6 +174,12 @@ export default function MonitorScreen({ geometry }) {
       return
     }
     const { x, y } = event.uv ? screenUvToPixel(event.uv, CRT_SCREEN) : { x: -1, y: -1 }
+    if (game) {
+      if (isCloseButton({ x, y })) snake.exit()
+      else snake.restart()
+      if (!isTouchScreen()) focusInput(inputRef)
+      return
+    }
     const onScrollbar = x >= CRT_SCREEN.width - SCROLLBAR_HIT_WIDTH && y >= SCROLLBAR.y && y <= SCROLLBAR.y + SCROLLBAR.height
     if (onScrollbar) {
       const thumb = getScrollbarThumb(layout.current.rowCount, scrollOffset)
@@ -206,6 +260,7 @@ export default function MonitorScreen({ geometry }) {
             inputRef={inputRef}
             terminal={terminal}
             disabled={!interactive}
+            readOnly={gameOpen}
             labels={{ input: t('terminal.inputLabel'), output: t('terminal.outputLabel') }}
             onFocusChange={setInputFocused}
           />
