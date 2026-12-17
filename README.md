@@ -1,36 +1,39 @@
-# João Ramos — portfólio 3D
+# João Ramos: portfólio 3D
 
-Portfólio interativo em uma única cena WebGL: uma mesa de trabalho à noite, com terminal CRT funcional, mural e iluminação pré-calculada no Blender.
+Minha mesa de trabalho à noite, em uma única cena WebGL: um computador antigo com terminal que funciona e um mural de detetive com a minha história, as minhas stacks e os meus projetos. A luz foi pré-calculada no Blender.
 
 **[Demo ao vivo](https://joaoramos-dev.vercel.app/)** · **[English version](README.en.md)**
 
 [![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
-![React 18](https://img.shields.io/badge/React-18-61dafb?logo=react&logoColor=white)
-![Three.js r171](https://img.shields.io/badge/Three.js-r171-000000?logo=three.js&logoColor=white)
-![Vite 6](https://img.shields.io/badge/Vite-6-646cff?logo=vite&logoColor=white)
+![React 19](https://img.shields.io/badge/React-19-61dafb?logo=react&logoColor=white)
+![Three.js r187](https://img.shields.io/badge/Three.js-r187-000000?logo=three.js&logoColor=white)
+![Vite 8](https://img.shields.io/badge/Vite-8-646cff?logo=vite&logoColor=white)
 
-![Cena da mesa após o boot: luminária acesa, mural, porta-retrato e o computador CRT](docs/media/hero.webp)
+![A mesa depois da abertura: luminária acesa, mural de cortiça, porta-retratos, cacto, computador CRT e uma jiboia no alto da parede](docs/media/hero.webp)
 
 ## Destaques
 
-- **Terminal CRT interativo** — desenhado em canvas e mapeado na tela do monitor; comandos (`help`, `whoami`, `projects`, `stats`, `contact`…) vêm de um registro único que alimenta ajuda, autocompletar (Tab) e histórico.
-- **Vistas de foco** — computador, mural e foto, por clique ou teclado (menu de navegação acessível por Tab, `Esc` volta); resumo em texto para leitores de tela.
-- **Abertura** — o quarto à noite, a luminária que pega e o boot do CRT (BIOS → GRUB → kernel), dirigidos por tabelas de configuração.
-- **Iluminação pré-calculada** — lightmaps do Cycles (sala + atlas separado só da luminária, para ela oscilar de forma independente); apenas 1 luz em tempo real.
-- **Assets otimizados** — texturas KTX2/Basis comprimidas na GPU + geometria meshopt; ver [Performance](#performance).
-- **Resiliência** — sem WebGL, erro de renderização ou perda do contexto da GPU levam a uma versão HTML estática; falha de um asset isolado não trava o boot.
-- **Lista de projetos sincronizada** com a API do GitHub todas as noites.
-- **Acessível e bilíngue** — `prefers-reduced-motion` (sem tweens, sem flicker, renderização sob demanda) e interface em pt-BR/en conforme o navegador.
+- **Terminal no CRT:** desenhado em canvas e mapeado no vidro do monitor. Tem `whoami`, `whatido`, `roles`, `stats`, `contact` e `projects`; `help` mostra a lista. Tab completa o comando e as setas percorrem o histórico.
+- **Mural de detetive:** dez papéis presos com alfinetes e barbante. Rolar a página, deslizar o dedo ou usar as setas leva a câmera de um papel ao outro.
+- **Navegação:** mural, foto e computador abrem com um clique no objeto ou pelos ícones no rodapé, também por Tab. `Esc` volta à mesa.
+- **Abertura:** o quarto escuro, a luminária que pega e o boot do CRT (BIOS, GRUB, kernel), com os tempos em uma tabela de configuração.
+- **Janela:** de vez em quando passa um metrô, e a sombra dele corre pela luz da persiana.
+- **Luz pré-calculada:** lightmaps do Cycles, com um atlas só para a luminária, que por isso oscila sozinha. Sobra uma luz em tempo real.
+- **Português e inglês:** o idioma começa pelo do navegador e muda na chave PT · EN. A escolha fica salva.
+- **Acessibilidade:** com `prefers-reduced-motion`, a câmera corta em vez de viajar, a luz não pisca e a cena só renderiza quando algo muda. Leitores de tela recebem um resumo em texto e a saída do terminal.
+- **Quando algo falha:** sem WebGL, com erro de renderização ou perda do contexto da GPU, entra uma versão em HTML. Sem aceleração de hardware, entra um modo leve. Um asset que não carrega não trava a abertura.
 
-![Vista do computador após digitar help no terminal](docs/media/terminal.webp)
+![O computador de perto, com a resposta do comando whatido no terminal](docs/media/terminal.webp)
+
+![O mural inteiro, com os papéis presos por alfinetes e ligados por barbante vermelho](docs/media/mural.webp)
 
 ## Stack
 
 | Camada | Ferramentas |
 | --- | --- |
-| Runtime | React 18, Three.js r171, React Three Fiber 8, Drei, `@react-three/postprocessing`, GSAP |
-| Build | Vite 6, Node 26 LTS |
+| Runtime | React 19, Three.js r187, React Three Fiber 9, Drei, `@react-three/postprocessing`, GSAP |
+| Build | Vite 8, Node 26 LTS |
 | Assets 3D | Blender 5.2 (bake no Cycles, scripts `bpy`), glTF Transform, meshoptimizer, KTX-Software 4.4.2 (`toktx`/`ktx`), sharp |
 | Qualidade | ESLint, Prettier, Vitest, Playwright (`npm run lint`, `npm test`, `npm run test:e2e`) |
 | CI/CD | GitHub Actions, Vercel, Dependabot |
@@ -82,12 +85,14 @@ Diagrama e tabela por script: [scripts/README.md](scripts/README.md). Parâmetro
 
 ## Performance
 
-| Métrica | Antes | Depois |
+| Métrica | Antes da otimização | Hoje |
 | --- | --- | --- |
-| Memória de textura na GPU | ~180 MB | ~30 MB |
+| Memória de textura na GPU | ~180 MB | ~60 MB |
 | GLB da sala | 12,6 MB | ~6,3 MB |
-| Tamanho de `dist/` | 49 MB | ~13 MB |
+| Tamanho de `dist/` | 49 MB | ~16 MB |
 | Luzes em tempo real | 6 | 1 |
+
+A memória de textura foi medida em um desktop, só com os assets comprimidos. A cena de hoje também tem mais objetos que a de antes.
 
 Como: KTX2 (ETC1S/UASTC) em vez de JPEG/PNG, meshopt sem perda, lightmaps no lugar das luzes dinâmicas, modelos pré-carregados no HTML e DPR adaptativo. Ver [docs/asset-pipeline.md](docs/asset-pipeline.md).
 
@@ -111,4 +116,4 @@ Como: KTX2 (ETC1S/UASTC) em vez de JPEG/PNG, meshopt sem perda, lightmaps no lug
 
 ## Autor
 
-**João Ramos** — [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Site](https://joaoramos-dev.vercel.app/)
+**João Ramos** · [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Site](https://joaoramos-dev.vercel.app/)

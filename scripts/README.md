@@ -9,6 +9,7 @@ scripts/
 ├── assets/                     Node and system-Python asset pipeline
 │   ├── apply_lightmap_uv1.mjs      transplant baked lightmap UVs into the source models
 │   ├── bake_backdrop_wall.mjs      render the procedural wall maps in headless Chromium
+│   ├── compose_poster.mjs         print the wall poster from its cover image
 │   ├── check_ktx2_quality.mjs      PSNR report for the room's KTX2 textures
 │   ├── encode_lightmaps.mjs        bake PNGs -> KTX2 lightmaps
 │   ├── encode_scene_textures.mjs   floor/wall sources -> KTX2
@@ -97,6 +98,7 @@ running `assets:revisions`, so `src/data/assetRevisions.json` always matches the
 | `assets/encode_lightmaps.mjs` (`encode:lightmaps`) | KTX-Software 4.4.2 (`toktx`) | `bake/textures/lightmap_*.png`, `lightmap_info.json` | `public/textures/lightmap/*.ktx2` | Yes |
 | `assets/optimize_models.mjs` (`optimize:models`) | KTX-Software 4.4.2 (`toktx`) | `artifacts/models_uv1/*.glb` + manifest | `public/models/web/*.glb` | Yes |
 | `assets/bake_backdrop_wall.mjs` (`bake:wall`) | Playwright Chromium (`npx playwright install chromium`) | none (seeded procedural) | `assets/source/textures/backdrop_wall/*.png` | Yes |
+| `assets/compose_poster.mjs` (`compose:poster`) | Node | `assets/source/textures/backdrop_wall/re2_cover.webp` | `assets/source/textures/backdrop_wall/poster_re2.png` | Yes |
 | `assets/encode_scene_textures.mjs` (`encode:textures`) | KTX-Software 4.4.2 (`toktx`) | `assets/source/textures/{wood_table_001,backdrop_wall}` | `public/textures/{wood_table_001,backdrop_wall}/*.ktx2` | Yes |
 | `assets/write_asset_revisions.mjs` (`assets:revisions`) | Node | `public/models/web/*.glb`, `public/textures/**/*.ktx2` | `src/data/assetRevisions.json` | Yes |
 | `assets/check_ktx2_quality.mjs` (`check:ktx2`) | KTX-Software 4.4.2 (`ktx`) | `public/models/web/desk_room_web.glb`, `assets/source/models/desk_room_web.glb` | report on stdout (optional Markdown file) | No |

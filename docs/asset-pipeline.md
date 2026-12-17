@@ -203,12 +203,15 @@ from that file fall back to manual revisions in `src/config/assetManifest.js`.
 
 ## Results
 
-| Metric | Before | After |
+| Metric | Before | Today |
 | --- | --- | --- |
-| GPU texture memory | ~180 MB | ~30 MB |
+| GPU texture memory | ~180 MB | ~60 MB |
 | Room GLB | 12.6 MB | ~6.3 MB |
-| `dist/` size | 49 MB | ~13 MB |
+| `dist/` size | 49 MB | ~16 MB |
 | Realtime lights | 6 | 1 |
+
+Texture memory: bytes of compressed assets uploaded on a desktop GPU (BC7), without the canvas
+textures drawn at runtime.
 
 `optimize:models` and `encode:textures` print a per-texture VRAM estimate (RGBA8 with mips
 before, transcoded size after) when they run.
