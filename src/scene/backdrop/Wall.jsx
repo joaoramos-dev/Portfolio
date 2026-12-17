@@ -7,6 +7,7 @@ import backdropLightmapUv1 from '../../data/backdropLightmapUv1.json'
 import { useSharedKTX2 } from '../../lib/ktx2/useSharedKTX2.js'
 import { withLightmapUv } from '../../lib/lightmap/texture.js'
 import { PASSING_TRAIN_PATCH } from './passingTrain.js'
+import { WINDOW_FIGURE_PATCH } from './windowFigure.js'
 import { useBackdropLightmap } from './useBackdropLightmap.js'
 import ErrorBoundary from '../../ui/ErrorBoundary.jsx'
 import Poster from './Poster.jsx'
@@ -16,7 +17,14 @@ const WALL_SIZE = BACKDROP_WALL.size
 const WALL_Z = BACKDROP_WALL.position[2]
 const { length: BASEBOARD_LENGTH, skirt, rail } = BACKDROP_BASEBOARD
 const WALL_ROTATION = [0, Math.PI / 2, 0]
-const WALL_USER_DATA = { shaderPatch: PASSING_TRAIN_PATCH }
+// What passes outside the window: the train, then the easter egg's visitor.
+const WINDOW_SHADOWS = [PASSING_TRAIN_PATCH, WINDOW_FIGURE_PATCH]
+const WALL_USER_DATA = {
+  shaderPatch: {
+    key: WINDOW_SHADOWS.map(({ key }) => key).join('-'),
+    apply: (shader) => WINDOW_SHADOWS.forEach((patch) => patch.apply(shader)),
+  },
+}
 
 /**
  * Plaster wall (with painted dado and chair rail), baseboard, the potted plant and the poster. Its

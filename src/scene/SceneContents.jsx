@@ -2,9 +2,11 @@ import { Suspense } from 'react'
 import { PerformanceMonitor } from '@react-three/drei'
 import { SMOKE_EMITTERS } from '../config/scene.js'
 import { isRoomLit } from '../config/boot.js'
+import { isIntruderOutside } from '../config/intruder.js'
 import ErrorBoundary from '../ui/ErrorBoundary.jsx'
 import Floor from './backdrop/Floor.jsx'
 import PassingTrain from './backdrop/PassingTrain.jsx'
+import WindowIntruder from './backdrop/WindowIntruder.jsx'
 import WindowOccluders from './backdrop/WindowOccluders.jsx'
 import Wall from './backdrop/Wall.jsx'
 import CameraDirector from './CameraDirector.jsx'
@@ -31,7 +33,7 @@ import StaticShadowBake from './StaticShadowBake.jsx'
  *   bake, the passing train, smoke and post-processing.
  */
 export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, partsLoaded, onReady, quality }) {
-  const { sceneReady, bootStep, reducedMotion } = useScene()
+  const { sceneReady, bootStep, reducedMotion, intruderPhase } = useScene()
   return (
     <>
       {/* Only sample once the boot sequence has finished: loading and the boot FPS dip would
@@ -55,6 +57,7 @@ export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, partsL
       )}
       <WindowOccluders />
       {bootStep === 'ready' && !reducedMotion && !quality.lite && <PassingTrain />}
+      {isIntruderOutside(intruderPhase) && <WindowIntruder />}
       {ktx2Ready && (
         <ErrorBoundary label="Floor" onError={loaded.floor}>
           <Suspense fallback={null}>

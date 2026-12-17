@@ -65,6 +65,7 @@ export default {
     greeting: 'Type help to list the commands.',
     inputLabel: 'Terminal command',
     outputLabel: 'Terminal output',
+    condition: 'CONDITION',
     commandNotFound: '{command}: command not found. Type help to see the available options.',
     // The CRT wraps at about 50 characters and shows 10 rows: keep whatido within 9.
     whatido: [

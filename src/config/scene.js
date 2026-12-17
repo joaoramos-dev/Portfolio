@@ -71,6 +71,8 @@ export const CAMERA_VIEWS = {
   computer: { position: [1.65, 1.2, 0.93], target: CRT_SCREEN_CENTER },
   mural: { position: shiftX([1.15, 1.35, 1.47]), target: shiftX([-0.12, 1.31, 1.46]) },
   photo: { position: [0.5, 0.87, 1.19], target: [-0.034, 0.82, 1.116] },
+  // Only for the easter egg behind the poster (config/intruder.js); not in the HUD.
+  window: { position: [2.35, 1.5, 2.45], target: [-0.225, 1.56, 2.97] },
 }
 
 /** Narrow screens get a wider, farther overview so the whole desk stays in frame. */
@@ -80,7 +82,9 @@ export const COMPACT_OVERVIEW = {
   view: { position: [5.2, 2.4, 1.15], target: CAMERA_VIEWS.overview.target },
 }
 
-/** Focusable views (every camera view except the overview). */
+/** Upright screens step back from the window, up to this many times the distance, to fit it. */
+export const WINDOW_VIEW_FIT = { aspect: 1.25, maxPullBack: 1.75 }
+
 /** Focus views in the bottom HUD's order, left to right (SceneNav). */
 export const FOCUS_TARGETS = ['mural', 'photo', 'computer']
 

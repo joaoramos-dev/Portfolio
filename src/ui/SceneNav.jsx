@@ -1,5 +1,6 @@
 import { useEffect, useRef } from 'react'
 import { isRoomLit } from '../config/boot.js'
+import { isIntruderOutside } from '../config/intruder.js'
 import { FOCUS_TARGETS } from '../config/scene.js'
 import { useT } from '../i18n/index.js'
 import { useScene } from '../scene/SceneContext.js'
@@ -33,11 +34,12 @@ const ICONS = {
  * Game-style HUD at the bottom centre: one icon per hotspot, spaced apart. The icon of the open
  * view is lit with its name under it, and the way back to the desk (also Esc, or the lit icon
  * pressed again) sits below. When a view opened from here is left, focus returns to the button
- * that opened it. It stays hidden and disabled until the lamp is on.
+ * that opened it. It stays hidden and disabled until the lamp is on,
+ * and while the easter egg has the stage (Esc still leaves).
  */
 export default function SceneNav() {
-  const { focus, changeFocus, bootStep } = useScene()
-  const available = isRoomLit(bootStep)
+  const { focus, changeFocus, bootStep, intruderPhase } = useScene()
+  const available = isRoomLit(bootStep) && !isIntruderOutside(intruderPhase)
   const t = useT()
   const buttons = useRef({})
   const openedFrom = useRef(null)
@@ -82,7 +84,7 @@ export default function SceneNav() {
           )
         })}
       </div>
-      {focus !== 'overview' && (
+      {FOCUS_TARGETS.includes(focus) && (
         <button type="button" className="scene-nav-back" onClick={() => changeFocus('overview')}>
           {t('focus.back')} <kbd>Esc</kbd>
         </button>

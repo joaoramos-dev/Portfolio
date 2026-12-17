@@ -32,13 +32,17 @@ export function setTrainNose(z) {
   trainNose.value = z
 }
 
-/** Random timetable: next(seconds) returns the nose position, or TRAIN_AWAY between trains. */
+/**
+ * Random timetable: next(seconds, hold) returns the nose position, or TRAIN_AWAY between trains.
+ * While `hold` is true no new train sets off; one already passing finishes.
+ */
 export function createTimetable({ firstWait, wait } = PASSING_TRAIN, random = Math.random) {
   const between = ([low, high]) => low + (high - low) * random()
   let waiting = between(firstWait)
   let nose = null
-  return (seconds) => {
+  return (seconds, hold = false) => {
     if (nose === null) {
+      if (hold) return TRAIN_AWAY
       waiting -= seconds
       if (waiting > 0) return TRAIN_AWAY
       nose = ENTRY

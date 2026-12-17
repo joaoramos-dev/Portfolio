@@ -216,6 +216,12 @@
   align-items: center;
 }
 
+/* Nothing but the window while the easter egg has the stage (hooks/useIntruder.js). */
+.is-blackout .language-switch {
+  visibility: hidden;
+  opacity: 0;
+}
+
 .language-switch::before {
   content: '';
   position: absolute;

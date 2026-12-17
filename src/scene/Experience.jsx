@@ -5,6 +5,7 @@ import { CAMERA_CLIP, CAMERA_FOV, CAMERA_VIEWS } from '../config/scene.js'
 import { useAdaptiveDpr } from '../hooks/useAdaptiveDpr.js'
 import { useBootSequence } from '../hooks/useBootSequence.js'
 import { useFocusController } from '../hooks/useFocusController.js'
+import { useIntruder } from '../hooks/useIntruder.js'
 import { useMuralSteps } from '../hooks/useMuralSteps.js'
 import MURAL from '../data/mural.json'
 import { useReducedMotion } from '../hooks/useReducedMotion.js'
@@ -45,6 +46,7 @@ export default function Experience({ onContextLost, lite = false }) {
   const [sceneReady, setSceneReady] = useState(false)
   const handleSceneReady = useCallback(() => setSceneReady(true), [])
   const { bootStep, clockStart } = useBootSequence({ sceneReady, reducedMotion })
+  const { intruderPhase, intruderClock, provokeIntruder } = useIntruder({ focus, changeFocus, reducedMotion })
   const quality = useAdaptiveDpr(lite)
   const terminalPointer = useRef(false)
   // Backdrop textures must not start decoding before the renderer has initialized the KTX2
@@ -96,6 +98,9 @@ export default function Experience({ onContextLost, lite = false }) {
       muralStep,
       goToMuralStep,
       muralMoving,
+      intruderPhase,
+      intruderClock,
+      provokeIntruder,
     }),
     [
       focus,
@@ -112,6 +117,9 @@ export default function Experience({ onContextLost, lite = false }) {
       muralStep,
       goToMuralStep,
       muralMoving,
+      intruderPhase,
+      intruderClock,
+      provokeIntruder,
     ],
   )
 

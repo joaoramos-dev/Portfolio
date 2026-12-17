@@ -10,6 +10,7 @@ import {
   COMPACT_OVERVIEW,
   MURAL_STEP_TWEEN,
   MURAL_WALL_SHIFT,
+  WINDOW_VIEW_FIT,
 } from '../config/scene.js'
 import MURAL from '../data/mural.json'
 import { COMPACT_PAPER, boardView, paperView } from '../lib/muralViews.js'
@@ -36,6 +37,11 @@ function viewFor(focus, muralStep, size) {
       aspect: size.width / size.height,
       compact: size.width < COMPACT_PAPER.maxWidth,
     })
+  }
+  if (focus === 'window') {
+    const { position, target } = CAMERA_VIEWS.window
+    const pullBack = Math.min(WINDOW_VIEW_FIT.maxPullBack, Math.max(1, (WINDOW_VIEW_FIT.aspect * size.height) / size.width))
+    return { position: position.map((value, axis) => target[axis] + (value - target[axis]) * pullBack), target }
   }
   return CAMERA_VIEWS[focus] || CAMERA_VIEWS.overview
 }

@@ -52,7 +52,7 @@ function roundedRect(context, x, y, width, height, radius) {
 }
 
 /** Clears the canvas and draws the dark glass with its thin phosphor border. */
-function drawGlass(context) {
+export function drawGlass(context) {
   context.setTransform(CRT_SCREEN.scale, 0, 0, CRT_SCREEN.scale, 0, 0)
   context.clearRect(0, 0, WIDTH, HEIGHT)
   roundedRect(context, 0.5, 0.5, WIDTH - 1, HEIGHT - 1, 4)
