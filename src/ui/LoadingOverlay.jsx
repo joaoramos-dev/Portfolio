@@ -1,35 +1,42 @@
 import { useEffect, useState } from 'react'
-import { useProgress } from '@react-three/drei'
+import { useDownloadProgress } from '../hooks/useDownloadProgress.js'
 import { prefersReducedMotion } from '../hooks/useReducedMotion.js'
 import { useT } from '../i18n/index.js'
 
-// Matches the opacity transition in styles/loading-overlay.css.
-const FADE_MS = 450
+// Covers the filament's fade plus the curtain's (delay + duration) in styles/loading-overlay.css.
+const REVEAL_MS = 1700
+/** Share of the line filled by the downloads; the rest is the warm-up (SceneWarmup). */
+const DOWNLOAD_SHARE = 0.85
 
 /**
- * HTML loading indicator shown over the (still dark) canvas until the scene reports it
- * is ready. It has no backdrop of its own, so fading it out does not alter the boot
- * sequence that starts right after. Progress comes from three's DefaultLoadingManager
- * (GLB, KTX2 and other loader requests).
+ * The curtain: an opaque screen with a thin filament that heats up as the scene loads, so no
+ * half-loaded room is ever visible. index.html ships the same markup for the first paint. When
+ * the scene is ready the filament goes out and the curtain fades to the dark room, where the
+ * boot sequence starts.
  */
 export default function LoadingOverlay({ done }) {
-  const { progress } = useProgress()
+  const downloaded = useDownloadProgress()
   const [visible, setVisible] = useState(true)
   const t = useT()
 
   useEffect(() => {
     if (!done) return undefined
-    const timer = window.setTimeout(() => setVisible(false), prefersReducedMotion() ? 0 : FADE_MS)
+    const timer = window.setTimeout(() => setVisible(false), prefersReducedMotion() ? 0 : REVEAL_MS)
     return () => window.clearTimeout(timer)
   }, [done])
 
   if (!visible) return null
-  const percent = done ? 100 : Math.min(99, Math.round(progress))
+  const filled = done ? 1 : downloaded * DOWNLOAD_SHARE
   return (
-    <div className={`loading-overlay${done ? ' is-done' : ''}`} role="status" aria-live="polite" aria-busy={!done}>
-      <span className="loading-overlay__label">{done ? t('loading.ready') : `${t('loading.progress')}… ${percent}%`}</span>
-      <span className="loading-overlay__bar" aria-hidden="true">
-        <span style={{ transform: `scaleX(${percent / 100})` }} />
+    <div className={`loading-overlay${done ? ' is-done' : ''}`} aria-busy={!done}>
+      <span className="sr-only" role="status">
+        {t(done ? 'loading.ready' : 'loading.progress')}
+      </span>
+      <span className="loading-overlay__filament" aria-hidden="true">
+        <span style={{ transform: `scaleX(${filled})` }} />
+      </span>
+      <span className="loading-overlay__label" aria-hidden="true">
+        {t('loading.progress')}
       </span>
     </div>
   )

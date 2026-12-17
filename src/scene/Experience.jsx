@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
 import { Canvas } from '@react-three/fiber'
-import { ROOM_POWER_BY_STEP } from '../config/boot.js'
+import { ROOM_POWER_BY_STEP, isRoomLit } from '../config/boot.js'
 import { CAMERA_CLIP, CAMERA_FOV, CAMERA_VIEWS } from '../config/scene.js'
 import { useAdaptiveDpr } from '../hooks/useAdaptiveDpr.js'
 import { useBootSequence } from '../hooks/useBootSequence.js'
@@ -40,7 +40,10 @@ export default function Experience({ onContextLost, lite = false }) {
   const reducedMotion = useReducedMotion() || lite
   const { focus, changeFocus, hovered, hover, cameraMoving } = useFocusController(reducedMotion)
   const { muralStep, goToMuralStep, muralMoving } = useMuralSteps({ focus, cameraMoving, count: MURAL.papers.length, reducedMotion })
-  const { ready: sceneReady, loaded } = useScenePartsLoaded(SCENE_PARTS)
+  const { ready: partsLoaded, loaded } = useScenePartsLoaded(SCENE_PARTS)
+  // Set by SceneWarmup: everything is loaded, compiled and already drawn behind the curtain.
+  const [sceneReady, setSceneReady] = useState(false)
+  const handleSceneReady = useCallback(() => setSceneReady(true), [])
   const { bootStep, clockStart } = useBootSequence({ sceneReady, reducedMotion })
   const quality = useAdaptiveDpr(lite)
   const terminalPointer = useRef(false)
@@ -80,7 +83,7 @@ export default function Experience({ onContextLost, lite = false }) {
       changeFocus,
       hovered,
       hover,
-      interactionsEnabled: sceneReady && !cameraMoving && focus === 'overview',
+      interactionsEnabled: isRoomLit(bootStep) && !cameraMoving && focus === 'overview',
       cameraMoving,
       sceneReady,
       bootStep,
@@ -125,7 +128,14 @@ export default function Experience({ onContextLost, lite = false }) {
             gl={GL_OPTIONS}
             onCreated={handleCreated}
           >
-            <SceneContents ktx2Ready={ktx2Ready} modelsEnabled={modelsEnabled} loaded={loaded} quality={quality} />
+            <SceneContents
+              ktx2Ready={ktx2Ready}
+              modelsEnabled={modelsEnabled}
+              loaded={loaded}
+              partsLoaded={partsLoaded}
+              onReady={handleSceneReady}
+              quality={quality}
+            />
           </Canvas>
         </div>
         <LoadingOverlay done={sceneReady} />

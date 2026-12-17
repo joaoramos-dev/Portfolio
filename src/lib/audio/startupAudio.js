@@ -46,15 +46,27 @@ function addTone(context, output, { start, duration, from, to = from, type = 'si
   oscillator.stop(start + duration + 0.01)
 }
 
+let prepared = null
+
+/** Opens the audio device early: it can block the main thread for over 100 ms. */
+export function prepareStartupSound() {
+  const AudioContext = window.AudioContext || window.webkitAudioContext
+  if (!AudioContext || prepared) return
+  try {
+    prepared = new AudioContext()
+  } catch {
+    prepared = null
+  }
+}
+
 export async function playStartupSound() {
   if (typeof window === 'undefined') return false
 
-  const AudioContext = window.AudioContext || window.webkitAudioContext
-  if (!AudioContext) return false
-
-  let context
+  prepareStartupSound()
+  const context = prepared
+  prepared = null
+  if (!context) return false
   try {
-    context = new AudioContext()
     const resumed = await Promise.race([
       context.resume().then(
         () => context.state === 'running',
@@ -67,7 +79,7 @@ export async function playStartupSound() {
       return false
     }
   } catch {
-    context?.close()
+    context.close()
     return false
   }
 

@@ -18,12 +18,12 @@
   align-items: center;
   gap: 24px;
   transform: translateX(-50%);
-  transition: opacity 0.6s ease-out;
 }
 
 .scene-nav-icons {
   display: flex;
   gap: clamp(28px, 5vw, 64px);
+  transition: opacity 0.6s ease-out;
 }
 
 /* A dark fade up from the bottom edge, full width, keeps the HUD legible over bright paper. */
@@ -40,7 +40,8 @@
   pointer-events: none;
 }
 
-.scene-nav-waiting {
+/* Only the icons wait for the lamp: the fade behind them is part of the picture from the start. */
+.scene-nav-waiting .scene-nav-icons {
   opacity: 0;
 }
 
@@ -203,7 +204,7 @@
 }
 
 /* Language switch (src/ui/LanguageSwitch.jsx): PT · EN centred at the top, in the type of the
-   HUD labels; the current language is lit gold. Above the loading overlay (z-index 6), so it
+   HUD labels; the current language is lit gold. Above the curtain (loading-overlay.css, z-index 8), so it
    can be changed while the room loads. Buttons keep a 44px hit area around the small codes. */
 .language-switch {
   position: absolute;
@@ -280,7 +281,7 @@
   position: absolute;
   top: clamp(52px, 9vh, 72px);
   right: clamp(18px, 4vw, 64px);
-  z-index: 7;
+  z-index: 9;
   width: min(360px, calc(100vw - 36px));
   padding: 16px 18px;
   border: 1px solid rgba(211, 153, 90, 0.27);

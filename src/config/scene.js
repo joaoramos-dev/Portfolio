@@ -58,6 +58,9 @@ export const LAMP_FILAMENT_POSITION = [0.183, 1.634, 1.722]
 export const MURAL_WALL_SHIFT = -0.101
 const shiftX = ([x, y, z]) => [x + MURAL_WALL_SHIFT, y, z]
 
+/** Strength of the studio reflections at full room power. */
+export const ENVIRONMENT_INTENSITY = 0.12
+
 // --- Camera -------------------------------------------------------------------------------
 
 export const CAMERA_FOV = 34
@@ -80,6 +83,12 @@ export const COMPACT_OVERVIEW = {
 /** Focusable views (every camera view except the overview). */
 /** Focus views in the bottom HUD's order, left to right (SceneNav). */
 export const FOCUS_TARGETS = ['mural', 'photo', 'computer']
+
+/**
+ * Slow push-in while the room lights up. The camera starts `pullBack` farther from the overview's
+ * target and `lift` metres higher, and settles on the overview.
+ */
+export const CAMERA_OPENING = { pullBack: 0.07, lift: 0.05, duration: 8, ease: 'sine.out' }
 
 export const CAMERA_TWEEN = { duration: 1.9, ease: 'power3.inOut' }
 /** Hotspots stay disabled until the camera tween has settled (tween + a short margin). */
@@ -185,6 +194,7 @@ export const LITE_KEY_INTENSITY = 0.8
  * (x = WINDOW.planeX) is inside its shadow camera.
  */
 export const KEY_LIGHT = {
+  name: 'KeyLight',
   position: [10.5, 9.6, 10.2],
   intensity: 20,
   color: '#ffa15a',

@@ -9,7 +9,7 @@ export default {
     label: 'Interactive 3D scene: a desk with a vintage computer, a project board and a photo frame.',
   },
   loading: {
-    progress: 'Loading the scene',
+    progress: 'Loading',
     ready: 'Scene loaded',
   },
   fallback: {

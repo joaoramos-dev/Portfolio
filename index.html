@@ -40,8 +40,11 @@
   </head>
   <body>
     <div id="root">
+      <!-- The curtain from the first paint; LoadingOverlay.jsx takes over with the same markup. -->
+      <div class="loading-overlay" aria-hidden="true"><span class="loading-overlay__filament"></span></div>
       <!-- prettier-ignore -->
       <noscript>
+        <style>.loading-overlay { display: none; }</style>
         <div style="max-width: 520px; margin: 0 auto; padding: 32px 24px; color: #e9dfd2; font: 14px/1.6 'DM Sans', sans-serif;">
           <h1 style="margin: 0; font: 600 26px/1.2 'Playfair Display', Georgia, serif;">João Ramos</h1>
           <p style="margin: 4px 0 16px; color: #e3b17b;">Engenheiro de Software · Software Engineer</p>

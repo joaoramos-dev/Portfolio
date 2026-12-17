@@ -4,8 +4,10 @@ import { SRGBColorSpace } from 'three'
 import { ASSET_URLS } from '../../config/assets.js'
 import { BACKDROP_POSTER } from '../../config/scene.js'
 import { useSharedKTX2 } from '../../lib/ktx2/useSharedKTX2.js'
+import { ROOM_GLOW_PATCH } from '../../lib/lightmap/registry.js'
 
 const FACING_ROOM = [0, Math.PI / 2, 0]
+const glowCacheKey = () => ROOM_GLOW_PATCH.key
 
 /**
  * Resident Evil 2 cover print (© CAPCOM, fan tribute) in a thin black frame, hung on the wall. It is not in the lightmap bake,
@@ -33,7 +35,14 @@ export default function Poster() {
       </mesh>
       <mesh position={[depth / 2 + 0.0008, 0, 0]} rotation={FACING_ROOM} receiveShadow>
         <planeGeometry args={printSize} />
-        <meshStandardMaterial map={print} emissiveMap={print} emissive={ambient} roughness={0.7} />
+        <meshStandardMaterial
+          map={print}
+          emissiveMap={print}
+          emissive={ambient}
+          roughness={0.7}
+          onBeforeCompile={ROOM_GLOW_PATCH.apply}
+          customProgramCacheKey={glowCacheKey}
+        />
       </mesh>
     </group>
   )

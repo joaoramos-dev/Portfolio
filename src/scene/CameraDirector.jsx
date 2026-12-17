@@ -2,7 +2,15 @@ import { useLayoutEffect, useRef } from 'react'
 import { useThree } from '@react-three/fiber'
 import { Vector3 } from 'three'
 import { gsap } from 'gsap'
-import { CAMERA_FOV, CAMERA_TWEEN, CAMERA_VIEWS, COMPACT_OVERVIEW, MURAL_STEP_TWEEN, MURAL_WALL_SHIFT } from '../config/scene.js'
+import {
+  CAMERA_FOV,
+  CAMERA_OPENING,
+  CAMERA_TWEEN,
+  CAMERA_VIEWS,
+  COMPACT_OVERVIEW,
+  MURAL_STEP_TWEEN,
+  MURAL_WALL_SHIFT,
+} from '../config/scene.js'
 import MURAL from '../data/mural.json'
 import { COMPACT_PAPER, boardView, paperView } from '../lib/muralViews.js'
 import { useScene } from './SceneContext.js'
@@ -34,13 +42,15 @@ function viewFor(focus, muralStep, size) {
 
 /**
  * Moves the camera to the focused view: a gsap tween, or a cut with reduced motion. Moving
- * between mural papers uses the shorter MURAL_STEP_TWEEN.
+ * between mural papers uses the shorter MURAL_STEP_TWEEN. Once, when the scene is revealed, it
+ * plays the opening push-in (CAMERA_OPENING); opening a view or resizing takes over from it.
  */
 export default function CameraDirector() {
-  const { focus, muralStep, reducedMotion } = useScene()
+  const { focus, muralStep, reducedMotion, sceneReady } = useScene()
   const { camera, invalidate, size } = useThree()
   const target = useRef(new Vector3(...CAMERA_VIEWS.overview.target))
   const lastFocus = useRef(focus)
+  const opened = useRef(false)
 
   useLayoutEffect(() => {
     const compactOverview = focus === 'overview' && size.width < COMPACT_OVERVIEW.maxWidth
@@ -84,6 +94,26 @@ export default function CameraDirector() {
       targetTween.kill()
     }
   }, [camera, focus, muralStep, invalidate, reducedMotion, size])
+
+  useLayoutEffect(() => {
+    if (!sceneReady || opened.current) return undefined
+    opened.current = true
+    if (reducedMotion || focus !== 'overview') return undefined
+    const view = viewFor(focus, -1, size)
+    const end = new Vector3(...view.position)
+    const aim = new Vector3(...view.target)
+    camera.position
+      .copy(end)
+      .sub(aim)
+      .multiplyScalar(1 + CAMERA_OPENING.pullBack)
+      .add(aim)
+    camera.position.y += CAMERA_OPENING.lift
+    camera.lookAt(aim)
+    target.current.copy(aim)
+    const { duration, ease } = CAMERA_OPENING
+    const tween = gsap.to(camera.position, { x: end.x, y: end.y, z: end.z, duration, ease, onUpdate: () => camera.lookAt(aim) })
+    return () => tween.kill()
+  }, [camera, focus, reducedMotion, sceneReady, size])
 
   return null
 }

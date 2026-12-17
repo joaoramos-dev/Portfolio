@@ -1,7 +1,7 @@
 import { Suspense } from 'react'
 import { PerformanceMonitor } from '@react-three/drei'
 import { SMOKE_EMITTERS } from '../config/scene.js'
-import { isSmokeActive } from '../config/boot.js'
+import { isRoomLit } from '../config/boot.js'
 import ErrorBoundary from '../ui/ErrorBoundary.jsx'
 import Floor from './backdrop/Floor.jsx'
 import PassingTrain from './backdrop/PassingTrain.jsx'
@@ -15,6 +15,7 @@ import AssetModel from './models/AssetModel.jsx'
 import PostFx from './PostFx.jsx'
 import { useScene } from './SceneContext.js'
 import SceneLighting from './SceneLighting.jsx'
+import SceneWarmup from './SceneWarmup.jsx'
 import StaticShadowBake from './StaticShadowBake.jsx'
 
 /**
@@ -24,10 +25,12 @@ import StaticShadowBake from './StaticShadowBake.jsx'
  *
  * - ktx2Ready: the renderer has initialized the KTX2 loader (backdrop textures may decode).
  * - modelsEnabled: the model subtree may mount (set after the first commit).
+ * - partsLoaded: every part has loaded or failed; the shadow bake and the warm-up run, and the
+ *   warm-up calls onReady when the scene can be revealed.
  * - quality: useAdaptiveDpr() result. quality.lite skips the adaptive monitor, the shadow
  *   bake, the passing train, smoke and post-processing.
  */
-export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, quality }) {
+export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, partsLoaded, onReady, quality }) {
   const { sceneReady, bootStep, reducedMotion } = useScene()
   return (
     <>
@@ -62,15 +65,16 @@ export default function SceneContents({ ktx2Ready, modelsEnabled, loaded, qualit
       <CameraDirector />
       {/* Contact shadows under the props are part of the baked lightmap; the key light's
         shadow map is baked once everything has loaded. */}
-      {sceneReady && !quality.lite && <StaticShadowBake />}
+      {partsLoaded && !quality.lite && <StaticShadowBake />}
       <ErrorBoundary label="AssetModel" onError={loaded.model}>
         <Suspense fallback={null}>{modelsEnabled && <AssetModel onLoaded={loaded.model} />}</Suspense>
       </ErrorBoundary>
       {!quality.lite &&
         SMOKE_EMITTERS.map(({ id, ...emitter }) => (
-          <SmokePlume key={id} {...emitter} animate={!reducedMotion} active={isSmokeActive(bootStep)} lowQuality={quality.lowQuality} />
+          <SmokePlume key={id} {...emitter} animate={!reducedMotion} active={isRoomLit(bootStep)} lowQuality={quality.lowQuality} />
         ))}
       {!quality.lite && <PostFx />}
+      {partsLoaded && <SceneWarmup lite={quality.lite} onReady={onReady} />}
       {import.meta.env.DEV && <DevPerformanceOverlay />}
     </>
   )

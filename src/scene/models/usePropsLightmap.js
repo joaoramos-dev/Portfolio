@@ -10,7 +10,7 @@ import { materialsOf } from './materials.js'
  * Applies the props lightmap atlases to every mesh of the given models that has lightmap
  * UVs: TEXCOORD_1 (uv1) normally; Table_Rough uses TEXCOORD_2 (uv2) because its TEXCOORD_1
  * is the wood UV. Runs in a layout effect so the materials already carry the lightmap when
- * the shader warm-up (useShaderWarmup) compiles them. `models` must be memoized.
+ * the shader warm-up (SceneWarmup) compiles them. `models` must be memoized.
  */
 export function usePropsLightmap(models) {
   const gl = useThree((state) => state.gl)

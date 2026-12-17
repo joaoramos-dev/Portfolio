@@ -1,8 +1,8 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { useThree } from '@react-three/fiber'
+import { useFrame, useThree } from '@react-three/fiber'
 import { Html } from '@react-three/drei'
 import { CanvasTexture, DoubleSide, LinearFilter, LinearMipmapLinearFilter, SRGBColorSpace } from 'three'
-import { isCrtBootStep, isMonitorOff } from '../config/boot.js'
+import { CRT_WARMUP_SECONDS, isCrtBootStep, isMonitorOff } from '../config/boot.js'
 import { CRT_SCREEN, CRT_SCREEN_CENTER, CRT_SCREEN_ROTATION, TERMINAL_HTML_Z_INDEX_RANGE } from '../config/scene.js'
 import { useFontReady } from '../lib/fonts.js'
 import { openSafeLink } from '../lib/links.js'
@@ -33,12 +33,14 @@ function useScreenTexture() {
 const focusInput = (inputRef) => requestAnimationFrame(() => inputRef.current?.focus({ preventScroll: true }))
 
 /**
- * The CRT glass: shows the boot log during the crt-* boot steps, then an interactive
- * terminal (focused view only). Clicks on the glass follow transcript links, drag the
+ * The CRT glass: dead until the tube warms up, then the boot log during the crt-* boot steps,
+ * then an interactive terminal (focused view only). Clicks on the glass follow transcript links, drag the
  * scrollbar or focus the hidden input; the wheel scrolls the transcript.
  */
 export default function MonitorScreen({ geometry }) {
-  const { bootStep, focus, changeFocus, hover, terminalPointer } = useScene()
+  const { bootStep, focus, changeFocus, hover, terminalPointer, reducedMotion } = useScene()
+  const monitorOff = isMonitorOff(bootStep)
+  const screen = useRef(null)
   const invalidate = useThree((state) => state.invalidate)
   const t = useT()
   const terminal = useTerminal()
@@ -72,9 +74,20 @@ export default function MonitorScreen({ geometry }) {
     invalidate()
   }, [screenTexture, transcript, command, cursor, crtBooting, bootStep, visibleBootLines, scrollOffset, fontReady, invalidate])
 
-  if (!geometry || isMonitorOff(bootStep)) return null
+  // The mesh is mounted from the start so its shader is compiled behind the curtain.
+  useFrame((_state, delta) => {
+    if (!screen.current) return
+    const { material } = screen.current
+    if (monitorOff) material.opacity = 0
+    else if (reducedMotion || material.opacity > 0.995) material.opacity = 1
+    else material.opacity += (1 - material.opacity) * (1 - Math.exp(-delta / CRT_WARMUP_SECONDS))
+    screen.current.visible = material.opacity > 0
+  })
+
+  if (!geometry) return null
 
   const handlePointerDown = (event) => {
+    if (monitorOff) return
     event.stopPropagation()
     if (!interactive) {
       changeFocus('computer')
@@ -105,8 +118,10 @@ export default function MonitorScreen({ geometry }) {
   return (
     <>
       <mesh
+        ref={screen}
         geometry={geometry}
         onPointerEnter={() => {
+          if (monitorOff) return
           terminalPointer.current = true
           hover('computer')
         }}
@@ -136,6 +151,7 @@ export default function MonitorScreen({ geometry }) {
       >
         <meshBasicMaterial
           map={screenTexture}
+          transparent
           toneMapped={false}
           side={DoubleSide}
           polygonOffset
@@ -143,24 +159,26 @@ export default function MonitorScreen({ geometry }) {
           polygonOffsetUnits={-1}
         />
       </mesh>
-      <Html
-        transform
-        position={CRT_SCREEN_CENTER}
-        rotation={CRT_SCREEN_ROTATION}
-        distanceFactor={0.5}
-        pointerEvents="none"
-        occlude={false}
-        style={{ pointerEvents: 'none', opacity: 0 }}
-        zIndexRange={TERMINAL_HTML_Z_INDEX_RANGE}
-      >
-        <TerminalInput
-          inputRef={inputRef}
-          terminal={terminal}
-          disabled={!interactive}
-          labels={{ input: t('terminal.inputLabel'), output: t('terminal.outputLabel') }}
-          onFocusChange={setInputFocused}
-        />
-      </Html>
+      {!monitorOff && (
+        <Html
+          transform
+          position={CRT_SCREEN_CENTER}
+          rotation={CRT_SCREEN_ROTATION}
+          distanceFactor={0.5}
+          pointerEvents="none"
+          occlude={false}
+          style={{ pointerEvents: 'none', opacity: 0 }}
+          zIndexRange={TERMINAL_HTML_Z_INDEX_RANGE}
+        >
+          <TerminalInput
+            inputRef={inputRef}
+            terminal={terminal}
+            disabled={!interactive}
+            labels={{ input: t('terminal.inputLabel'), output: t('terminal.outputLabel') }}
+            onFocusChange={setInputFocused}
+          />
+        </Html>
+      )}
     </>
   )
 }

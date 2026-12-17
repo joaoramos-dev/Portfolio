@@ -1,9 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
 import { BOOT_TIMELINE, INITIAL_BOOT_STEP } from '../config/boot.js'
-import { playStartupSound } from '../lib/audio/startupAudio.js'
+import { playStartupSound, prepareStartupSound } from '../lib/audio/startupAudio.js'
 
 /**
- * Runs the power-on sequence (config/boot.js) once the scene is ready, at most once per
+ * Runs the opening (config/boot.js) once the scene is ready, at most once per
  * mount, with the startup sound. With reduced motion the room jumps straight to 'ready', silently.
  *
  * Returns the current step and `clockStart`, a ref holding the performance.now() at which
@@ -13,6 +13,11 @@ export function useBootSequence({ sceneReady, reducedMotion }) {
   const [bootStep, setBootStep] = useState(INITIAL_BOOT_STEP)
   const clockStart = useRef(0)
   const started = useRef(false)
+
+  // Behind the curtain, so opening the audio device never stalls the lamp.
+  useEffect(() => {
+    if (!reducedMotion) prepareStartupSound()
+  }, [reducedMotion])
 
   useEffect(() => {
     if (!sceneReady) return undefined
@@ -25,16 +30,16 @@ export function useBootSequence({ sceneReady, reducedMotion }) {
     }
     if (started.current) return undefined
     started.current = true
-    const timers = BOOT_TIMELINE.map(({ step, at, restartClock }) => {
+    const timers = BOOT_TIMELINE.map(({ step, at, restartClock, sound }) => {
       const enter = () => {
         if (restartClock) clockStart.current = performance.now()
+        if (sound) void playStartupSound()
         setBootStep(step)
       }
       if (at > 0) return window.setTimeout(enter, at)
       enter()
       return 0
     })
-    void playStartupSound()
     return () => timers.forEach(window.clearTimeout)
   }, [sceneReady, reducedMotion])
 
