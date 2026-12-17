@@ -104,7 +104,7 @@ export default {
       usage: 'Uso: {usage}',
       loading: 'Carregando estatísticas atualizadas pelo GitHub Actions…',
       error: 'Não foi possível carregar as estatísticas agora. Tente novamente em instantes.',
-      updated: 'Atualização diária pelo GitHub Actions.',
+      updated: 'Atualizado várias vezes ao dia pelo GitHub Actions.',
       unavailable: 'não informado',
       ageUnavailable: 'não informada',
       years: 'anos',
