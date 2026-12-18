@@ -52,7 +52,6 @@ const THREE_CHUNK_MODULES =
 const VENDOR_CHUNK_MODULES = /[\\/]node_modules[\\/](react|react-dom|scheduler|gsap)[\\/]/
 
 export default defineConfig({
-  base: process.env.VITE_BASE_PATH || '/',
   plugins: [react(), htmlHeadPlugin()],
   build: {
     // The whole page is the 3D scene, so the `three` chunk (~1.25 MB, ~350 KB gzip) is
