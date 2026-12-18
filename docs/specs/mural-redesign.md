@@ -1,6 +1,7 @@
 # Spec: mural "Arquivo João Ramos"
 
-Estado: implementada (T1 a T8). Falta aprovar o commit e o PR.
+Estado: implementada (T1 a T8) e publicada no PR #17. Os textos dos papéis foram revistos
+depois, no PR #34.
 
 ## Objetivo
 
