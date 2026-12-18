@@ -12,10 +12,11 @@ const pad = (value) => String(value).padStart(2, '0')
  * the arrow, Page, Home and End keys; a live region announces each paper to screen readers.
  */
 function MuralScrollHud() {
-  const { muralStep } = useScene()
+  // muralPaper, not the step: both halves of a wide paper on a phone count as one paper.
+  const { muralPaper } = useScene()
   const t = useT()
   const total = MURAL.papers.length
-  const paper = muralStep === BOARD_STEP ? null : MURAL.papers[muralStep]
+  const paper = muralPaper === BOARD_STEP ? null : MURAL.papers[muralPaper]
   const label = paper ? t(`mural.papers.${paper.id}.label`) : t('mural.board')
   return (
     <>
@@ -24,7 +25,7 @@ function MuralScrollHud() {
         <span className="mural-scroll-swipe" />
         <span className="mural-scroll-count">
           {paper ? (
-            t('mural.counter', { current: pad(muralStep + 1), total: pad(total) })
+            t('mural.counter', { current: pad(muralPaper + 1), total: pad(total) })
           ) : (
             <>
               <span className="mural-scroll-wheel-word">{t('mural.hintShort')}</span>
@@ -34,7 +35,7 @@ function MuralScrollHud() {
         </span>
       </div>
       <p className="sr-only mural-announce" aria-live="polite">
-        {paper ? t('mural.step', { current: muralStep + 1, total, label }) : `${label}. ${t('mural.hint')}, ${t('mural.hintKeys')}`}
+        {paper ? t('mural.step', { current: muralPaper + 1, total, label }) : `${label}. ${t('mural.hint')}, ${t('mural.hintKeys')}`}
       </p>
     </>
   )

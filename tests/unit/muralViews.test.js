@@ -8,6 +8,8 @@ import {
   PAPER_FILL,
   PAPER_RAISE,
   boardView,
+  isPannedPaper,
+  muralStops,
   paperCenter,
   paperView,
 } from '../../src/lib/muralViews.js'
@@ -59,6 +61,33 @@ describe('mural paper views', () => {
     const visibleHeight = 2 * distance * Math.tan((CAMERA_FOV * Math.PI) / 360)
     const centre = paperCenter(MURAL.board, paper, MURAL_WALL_SHIFT)
     expect((centre[1] - view.target[1]) / visibleHeight).toBeCloseTo(PAPER_RAISE)
+  })
+
+  it('reads only the wide papers in two stops, and only on a phone', () => {
+    const wide = MURAL.papers.filter(isPannedPaper).map(({ id }) => id)
+    expect(wide).toEqual(['motive'])
+    expect(muralStops(MURAL.papers, false)).toEqual(MURAL.papers.map((paper, index) => ({ paper: index, part: null })))
+    const stops = muralStops(MURAL.papers, true)
+    expect(stops).toHaveLength(MURAL.papers.length + wide.length)
+    const motive = MURAL.papers.findIndex(({ id }) => id === 'motive')
+    expect(stops.filter(({ paper }) => paper === motive).map(({ part }) => part)).toEqual([0, 1])
+  })
+
+  it('frames the left half, then the right half, of a wide paper much larger than the whole', () => {
+    const aspect = 390 / 844
+    const paper = MURAL.papers.find(({ id }) => id === 'motive')
+    const args = { board: MURAL.board, paper, wallShift: MURAL_WALL_SHIFT, fovDegrees: CAMERA_FOV, aspect, compact: true }
+    const whole = paperView(args)
+    const left = paperView({ ...args, part: 0 })
+    const right = paperView({ ...args, part: 1 })
+    const centre = paperCenter(MURAL.board, paper, MURAL_WALL_SHIFT)
+    // Screen right is -z: the left half sits at larger z.
+    expect(left.target[2]).toBeGreaterThan(centre[2])
+    expect(right.target[2]).toBeLessThan(centre[2])
+    expect(left.target[2] - centre[2]).toBeCloseTo(centre[2] - right.target[2])
+    const distance = (view) => view.position[0] - view.target[0]
+    expect(distance(whole) / distance(left)).toBeCloseTo(1 / COMPACT_PAPER.panShare)
+    expect(distance(left)).toBeCloseTo(distance(right))
   })
 
   it('shows the whole board inside its fill, on a phone and on a desktop', () => {

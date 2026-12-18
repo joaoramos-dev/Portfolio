@@ -196,6 +196,13 @@ export default function MonitorScreen({ geometry }) {
       layout.current.linkRegions.find(
         (region) => x >= region.x && x <= region.x + region.width && y >= region.y && y <= region.y + region.height,
       )
+    if (link?.command) {
+      if (inputRef.current) inputRef.current.value = ''
+      terminal.submit(link.command)
+      // On a touch screen the keyboard stays down: the next command is a tap away too.
+      if (!isTouchScreen()) focusInput(inputRef)
+      return
+    }
     // openSafeLink only follows https:, mailto: and tel: links.
     if (link?.href && openSafeLink(link.href)) return
     focusInput(inputRef)

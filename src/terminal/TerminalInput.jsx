@@ -44,8 +44,12 @@ export default function TerminalInput({ inputRef, terminal, disabled, readOnly, 
           onKeyDown={handleKeyDown}
           onFocus={() => onFocusChange(true)}
           onBlur={() => onFocusChange(false)}
+          // Commands are lowercase words: no capitals, corrections or suggestions from the phone keyboard.
           autoComplete="off"
+          autoCapitalize="off"
+          autoCorrect="off"
           spellCheck="false"
+          enterKeyHint="go"
         />
       </form>
       <div className="sr-only" aria-live="polite" aria-label={labels.output}>

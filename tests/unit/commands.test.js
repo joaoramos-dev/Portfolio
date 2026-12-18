@@ -31,6 +31,20 @@ describe('help', () => {
   it('shows the full usage for commands that need arguments', () => {
     expect(texts(executeCommand('help', makeContext()).entries)).toContain(`stats --user ${GITHUB_USERNAME}`)
   })
+
+  it('makes every listed usage runnable with a tap, and the usage runs as listed', () => {
+    const context = makeContext()
+    const { entries } = executeCommand('help', context)
+    const usages = entries.slice(0, -1)
+    usages.forEach((entry) => expect(entry).toEqual({ type: 'run', text: entry.text, command: entry.text }))
+    for (const { command } of usages) {
+      const result = executeCommand(command, context)
+      // A known command, with the arguments it needs: neither "not found" nor its usage line.
+      const first = result.entries?.[0] ?? result.loading
+      expect(first.text ?? first.label, command).not.toMatch(/not found|usage/i)
+    }
+    expect(entries.at(-1).type).toBe('output')
+  })
 })
 
 describe('dispatch', () => {

@@ -9,8 +9,10 @@ import { isSafeExternalUrl } from '../lib/links.js'
  *   { type: 'command', text }        an echoed command line
  *   { type: 'link', label, text, href }
  *   { type: 'project', name, href }  href is omitted unless it is a safe https URL
+ *   { type: 'run', text, command }   a line that runs `command` when clicked or tapped
  */
 export const output = (text) => ({ type: 'output', text })
+export const runnable = (text, command = text) => ({ type: 'run', text, command })
 
 /** Stats lines for the profile metrics; null values print as unavailable. */
 function formatStats(stats, { t, language }) {
@@ -101,7 +103,8 @@ export const COMMANDS = [
   },
   {
     name: 'help',
-    run: (args, { t }) => [...listedUsages().map(output), output(t('terminal.helpHint'))],
+    // Each usage runs when tapped, so a phone does not need its keyboard to explore.
+    run: (args, { t }) => [...listedUsages().map((usage) => runnable(usage)), output(t('terminal.helpHint'))],
   },
 ]
 

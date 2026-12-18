@@ -10,7 +10,8 @@ import { createContext, useContext } from 'react'
  *   reducedMotion, lowQuality,            motion preference and adaptive-quality flag
  *   lite,                                 WebGL rendered in software: no shadows, smoke, post-fx
  *   terminalPointer,                      ref: pointer is over the CRT screen (suppresses other hovers)
- *   muralStep, goToMuralStep, muralMoving mural scroll-through: -1 = whole board, else paper index (useMuralSteps)
+ *   muralStep, goToMuralStep, muralMoving mural scroll-through: -1 = whole board, else stop index (useMuralSteps)
+ *   muralPaper, muralPart                 the stop's paper index (-1 = board) and half (0, 1 or null; muralStops)
  *   intruderPhase, intruderClock, provokeIntruder   easter egg behind the poster (useIntruder); phase null = off
  * }
  */
