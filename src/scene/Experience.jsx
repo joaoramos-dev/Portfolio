@@ -4,6 +4,7 @@ import { ROOM_POWER_BY_STEP, isRoomLit } from '../config/boot.js'
 import { CAMERA_CLIP, CAMERA_FOV, CAMERA_VIEWS } from '../config/scene.js'
 import { useAdaptiveDpr } from '../hooks/useAdaptiveDpr.js'
 import { useBootSequence } from '../hooks/useBootSequence.js'
+import { useCompactMural } from '../hooks/useCompactMural.js'
 import { useFocusController } from '../hooks/useFocusController.js'
 import { useIntruder } from '../hooks/useIntruder.js'
 import { useMuralSteps } from '../hooks/useMuralSteps.js'
@@ -12,6 +13,7 @@ import { useReducedMotion } from '../hooks/useReducedMotion.js'
 import { useScenePartsLoaded } from '../hooks/useScenePartsLoaded.js'
 import { useT } from '../i18n/index.js'
 import { retainKTX2Loader } from '../lib/ktx2/sharedLoader.js'
+import { muralStops } from '../lib/muralViews.js'
 import { watchContextLoss } from '../lib/webgl.js'
 import FocusPanel from '../ui/FocusPanel.jsx'
 import LiteModeNotice from '../ui/LiteModeNotice.jsx'
@@ -40,7 +42,13 @@ export default function Experience({ onContextLost, lite = false }) {
   // rendering, since every software-rendered frame is expensive.
   const reducedMotion = useReducedMotion() || lite
   const { focus, changeFocus, hovered, hover, cameraMoving } = useFocusController(reducedMotion)
-  const { muralStep, goToMuralStep, muralMoving } = useMuralSteps({ focus, cameraMoving, count: MURAL.papers.length, reducedMotion })
+  const compactMural = useCompactMural()
+  const muralStopList = useMemo(() => muralStops(MURAL.papers, compactMural), [compactMural])
+  const { muralStep, goToMuralStep, muralMoving } = useMuralSteps({ focus, cameraMoving, count: muralStopList.length, reducedMotion })
+  // The paper on screen (-1 = whole board) and, for a wide paper on a phone, which half.
+  const muralStop = muralStep >= 0 ? muralStopList[muralStep] : null
+  const muralPaper = muralStop ? muralStop.paper : -1
+  const muralPart = muralStop ? muralStop.part : null
   const { ready: partsLoaded, loaded } = useScenePartsLoaded(SCENE_PARTS)
   // Set by SceneWarmup: everything is loaded, compiled and already drawn behind the curtain.
   const [sceneReady, setSceneReady] = useState(false)
@@ -96,6 +104,8 @@ export default function Experience({ onContextLost, lite = false }) {
       lite,
       terminalPointer,
       muralStep,
+      muralPaper,
+      muralPart,
       goToMuralStep,
       muralMoving,
       intruderPhase,
@@ -115,6 +125,8 @@ export default function Experience({ onContextLost, lite = false }) {
       quality.lowQuality,
       lite,
       muralStep,
+      muralPaper,
+      muralPart,
       goToMuralStep,
       muralMoving,
       intruderPhase,

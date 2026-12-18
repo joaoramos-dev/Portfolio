@@ -115,6 +115,7 @@ function toRows(transcript) {
     if (item.type === 'command') return [{ text: `${PROMPT}${item.text}`, type: 'command' }]
     if (item.type === 'project') return [{ text: item.name, type: 'link', href: item.href }]
     if (item.type === 'link') return [{ text: `${item.label}: ${item.text}`, type: 'link', href: item.href }]
+    if (item.type === 'run') return [{ text: item.text, type: 'link', command: item.command }]
     return String(item.text)
       .split('\n')
       .map((text) => ({ text, type: 'output' }))
@@ -173,7 +174,9 @@ export function drawTerminal(context, { transcript, command, cursor, scrollOffse
       context.moveTo(TEXT_X, y + 2)
       context.lineTo(TEXT_X + rowWidth, y + 2)
       context.stroke()
-      if (row.href) linkRegions.push({ x: TEXT_X, y: y - 10, width: rowWidth, height: LINE_HEIGHT, href: row.href })
+      if (row.href || row.command) {
+        linkRegions.push({ x: TEXT_X, y: y - 10, width: rowWidth, height: LINE_HEIGHT, href: row.href, command: row.command })
+      }
       context.shadowBlur = 4
     }
     y += LINE_HEIGHT

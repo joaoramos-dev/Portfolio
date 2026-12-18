@@ -17,16 +17,17 @@ import { COMPACT_PAPER, boardView, paperView } from '../lib/muralViews.js'
 import { useScene } from './SceneContext.js'
 
 /** Camera view for the current focus; inside the mural, the current paper (or the whole board). */
-function viewFor(focus, muralStep, size) {
+function viewFor(focus, { muralPaper, muralPart }, size) {
   if (focus === 'overview' && size.width < COMPACT_OVERVIEW.maxWidth) return COMPACT_OVERVIEW.view
-  if (focus === 'mural' && muralStep >= 0) {
+  if (focus === 'mural' && muralPaper >= 0) {
     return paperView({
       board: MURAL.board,
-      paper: MURAL.papers[muralStep],
+      paper: MURAL.papers[muralPaper],
       wallShift: MURAL_WALL_SHIFT,
       fovDegrees: CAMERA_FOV,
       aspect: size.width / size.height,
       compact: size.width < COMPACT_PAPER.maxWidth,
+      part: muralPart,
     })
   }
   if (focus === 'mural') {
@@ -52,7 +53,7 @@ function viewFor(focus, muralStep, size) {
  * plays the opening push-in (CAMERA_OPENING); opening a view or resizing takes over from it.
  */
 export default function CameraDirector() {
-  const { focus, muralStep, reducedMotion, sceneReady } = useScene()
+  const { focus, muralPaper, muralPart, reducedMotion, sceneReady } = useScene()
   const { camera, invalidate, size } = useThree()
   const target = useRef(new Vector3(...CAMERA_VIEWS.overview.target))
   const lastFocus = useRef(focus)
@@ -60,7 +61,7 @@ export default function CameraDirector() {
 
   useLayoutEffect(() => {
     const compactOverview = focus === 'overview' && size.width < COMPACT_OVERVIEW.maxWidth
-    const view = viewFor(focus, muralStep, size)
+    const view = viewFor(focus, { muralPaper, muralPart }, size)
     const stepChange = lastFocus.current === focus && focus === 'mural'
     lastFocus.current = focus
     camera.fov = compactOverview ? COMPACT_OVERVIEW.fov : CAMERA_FOV
@@ -99,7 +100,7 @@ export default function CameraDirector() {
       positionTween.kill()
       targetTween.kill()
     }
-  }, [camera, focus, muralStep, invalidate, reducedMotion, size])
+  }, [camera, focus, muralPaper, muralPart, invalidate, reducedMotion, size])
 
   useLayoutEffect(() => {
     if (!sceneReady || opened.current) return undefined

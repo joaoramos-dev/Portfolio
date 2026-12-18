@@ -121,10 +121,10 @@ useMuralPropsModel.preload = () => useGLTF.preload(ASSET_URLS.models.muralProps)
  * dimmed so they do not compete with it. On the whole board every paper is at full brightness.
  */
 export function useMuralStepDim(mural) {
-  const { muralStep } = useScene()
+  const { muralPaper } = useScene()
   const invalidate = useThree((state) => state.invalidate)
   useEffect(() => {
-    const current = muralStep >= 0 ? MURAL.papers[muralStep].id : null
+    const current = muralPaper >= 0 ? MURAL.papers[muralPaper].id : null
     for (const material of mural.userData.ownedMaterials) {
       const paperId = material.name.match(PAPER_MATERIAL)?.[1]
       if (!paperId) continue
@@ -133,5 +133,5 @@ export function useMuralStepDim(mural) {
       if (current && paperId !== current) material.color.multiplyScalar(DIMMED)
     }
     invalidate()
-  }, [mural, muralStep, invalidate])
+  }, [mural, muralPaper, invalidate])
 }

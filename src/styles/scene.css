@@ -26,3 +26,8 @@
   width: 1px;
   height: 1px;
 }
+
+/* 16px or more, or iOS Safari zooms the page when the input takes focus. The input is invisible. */
+.terminal-form input {
+  font-size: 16px;
+}

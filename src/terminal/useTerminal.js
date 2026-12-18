@@ -2,7 +2,7 @@ import { useCallback, useEffect, useRef, useState } from 'react'
 import { useLanguage, useT } from '../i18n/index.js'
 import { fetchPortfolioProjects } from '../lib/github/projects.js'
 import { fetchProfileStats } from '../lib/github/stats.js'
-import { completeCommand, executeCommand, output } from './commands.js'
+import { completeCommand, executeCommand, runnable } from './commands.js'
 import { maxScrollOffset } from './renderTerminal.js'
 
 const HISTORY_SIZE = 30
@@ -21,7 +21,9 @@ const HISTORY_SIZE = 30
 export function useTerminal() {
   const t = useT()
   const language = useLanguage()
-  const [transcript, setTranscript] = useState(() => [output(t('terminal.greeting'))])
+  // The greeting runs `help` when tapped: the way in on a phone, without its keyboard.
+  const greeting = () => runnable(t('terminal.greeting'), 'help')
+  const [transcript, setTranscript] = useState(() => [greeting()])
   const [command, setCommand] = useState('')
   const [scrollOffset, setScrollOffset] = useState(0)
   const [program, setProgram] = useState(null)
@@ -41,7 +43,7 @@ export function useTerminal() {
   const [greetedIn, setGreetedIn] = useState(language)
   if (greetedIn !== language) {
     setGreetedIn(language)
-    if (transcript.length === 1) setTranscript([output(t('terminal.greeting'))])
+    if (transcript.length === 1) setTranscript([greeting()])
   }
 
   // New output scrolls back to the bottom (adjusted while rendering, not in an effect).

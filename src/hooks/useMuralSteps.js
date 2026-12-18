@@ -34,6 +34,12 @@ export function useMuralSteps({ focus, cameraMoving, count, reducedMotion }) {
     setWasFocused(muralFocused)
     if (!muralFocused) setMuralStep(BOARD_STEP)
   }
+  // A new number of stops (the screen crossed the phone width) also starts from the board.
+  const [stopCount, setStopCount] = useState(count)
+  if (stopCount !== count) {
+    setStopCount(count)
+    setMuralStep(BOARD_STEP)
+  }
   useLayoutEffect(() => {
     stepRef.current = muralStep
   }, [muralStep])
