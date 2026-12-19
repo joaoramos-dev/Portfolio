@@ -67,11 +67,15 @@ export default function MonitorScreen({ geometry }) {
   // Hit-test data from the last terminal draw, in screen pixels.
   const layout = useRef({ rowCount: 0, linkRegions: [] })
   const scrollbarDrag = useRef(null)
+  // A touch on empty glass that should bring up the keyboard when its click arrives.
+  const typingTap = useRef(false)
   // Redraw once DM Mono is available; text drawn with the fallback font would otherwise stay.
   const fontReady = useFontReady('9px "DM Mono"')
 
   useEffect(() => {
-    if (!interactive) return undefined
+    // On a touch screen the input waits for a tap: focus without a tap brings no keyboard, and
+    // an input that already has the focus would not raise it on the next tap either.
+    if (!interactive || isTouchScreen()) return undefined
     const frame = focusInput(inputRef)
     return () => cancelAnimationFrame(frame)
   }, [interactive, bootStep])
@@ -169,6 +173,7 @@ export default function MonitorScreen({ geometry }) {
   const handlePointerDown = (event) => {
     if (monitorOff) return
     event.stopPropagation()
+    typingTap.current = false
     if (!interactive) {
       changeFocus('computer')
       return
@@ -205,7 +210,21 @@ export default function MonitorScreen({ geometry }) {
     }
     // openSafeLink only follows https:, mailto: and tel: links.
     if (link?.href && openSafeLink(link.href)) return
-    focusInput(inputRef)
+    // iOS only raises the on-screen keyboard for a focus() made inside the tap's click, so a touch
+    // screen focuses in handleClick; a mouse or pen focuses right away.
+    if (isTouchScreen()) typingTap.current = true
+    else focusInput(inputRef)
+  }
+
+  const handleClick = (event) => {
+    if (!typingTap.current) return
+    typingTap.current = false
+    event.stopPropagation()
+    const input = inputRef.current
+    if (!input) return
+    // The keyboard may have been closed with the input still focused: refocus to bring it back.
+    if (document.activeElement === input) input.blur()
+    input.focus({ preventScroll: true })
   }
 
   return (
@@ -223,6 +242,7 @@ export default function MonitorScreen({ geometry }) {
           hover(null)
         }}
         onPointerDown={handlePointerDown}
+        onClick={handleClick}
         onPointerMove={(event) => {
           if (!scrollbarDrag.current || !event.uv) return
           event.stopPropagation()

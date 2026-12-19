@@ -90,7 +90,7 @@ export default {
     roles: [
       'Engenheiro de Software',
       'Desenvolvedor Full Stack',
-      'Forward Deployed Engineer',
+      'Engenheiro de Soluções',
       'Engenheiro de Dados',
       'Engenheiro de IA',
       'Engenheiro de Agentes de IA',
