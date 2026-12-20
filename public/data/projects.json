@@ -7,6 +7,13 @@
     "stars": 0
   },
   {
+    "name": "Portfolio",
+    "url": "https://github.com/joaoramos-dev/Portfolio",
+    "description": null,
+    "language": "JavaScript",
+    "stars": 0
+  },
+  {
     "name": "structa",
     "url": "https://github.com/joaoramos-dev/structa",
     "description": "AI copilot for data migration: schema mapping with human review and measured accuracy",
@@ -19,13 +26,6 @@
     "description": "MCP Server para consulta de regra de negócio do eSocial por agentes de IA",
     "language": "Python",
     "stars": 1
-  },
-  {
-    "name": "Portfolio",
-    "url": "https://github.com/joaoramos-dev/Portfolio",
-    "description": null,
-    "language": "JavaScript",
-    "stars": 0
   },
   {
     "name": "MK-Contabilidade",
