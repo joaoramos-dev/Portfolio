@@ -10,7 +10,7 @@ export const PROFILE = {
   fullName: 'João Pedro da Cunha Ramos',
   role: { 'pt-BR': 'Engenheiro de Software', en: 'Software Engineer' },
   employer: 'Alterdata',
-  website: 'https://joaoramos-dev.vercel.app/',
+  website: 'https://joaoramos.is-a.dev/',
   bio: {
     'pt-BR':
       'Engenheiro de Software na Alterdata desde maio de 2025. Antes, migrava dados por lá: mais de 1 milhão de arquivos do eSocial em uns 5 minutos. Hoje faço aplicações web e ferramentas com IA.',

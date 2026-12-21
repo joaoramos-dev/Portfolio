@@ -5,7 +5,7 @@
   "description": "Interactive 3D portfolio of João Ramos: a lightmapped desk scene built with React, Vite and React Three Fiber.",
   "author": "João Ramos",
   "license": "MIT",
-  "homepage": "https://joaoramos-dev.vercel.app/",
+  "homepage": "https://joaoramos.is-a.dev/",
   "repository": {
     "type": "git",
     "url": "git+https://github.com/joaoramos-dev/Portfolio.git"
