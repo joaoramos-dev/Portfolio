@@ -2,7 +2,7 @@
 
 My desk at night, in a single WebGL scene: an old computer with a working terminal and a detective board with my story, my stacks and my projects. The lighting was baked in Blender.
 
-**[Live demo](https://joaoramos-dev.vercel.app/)** · **[Versão em português](README.md)**
+**[Live demo](https://joaoramos.is-a.dev/)** · **[Versão em português](README.md)**
 
 [![CI](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml/badge.svg)](https://github.com/joaoramos-dev/Portfolio/actions/workflows/ci.yml)
 [![License: MIT](https://img.shields.io/badge/license-MIT-blue.svg)](LICENSE)
@@ -100,7 +100,7 @@ How: KTX2 (ETC1S/UASTC) instead of JPEG/PNG, lossless meshopt, lightmaps instead
 
 | Workflow | Trigger | What it does |
 | --- | --- | --- |
-| Vercel (Git integration) | push to `main`; previews on PRs | builds and publishes to [joaoramos-dev.vercel.app](https://joaoramos-dev.vercel.app/) |
+| Vercel (Git integration) | push to `main`; previews on PRs | builds and publishes to [joaoramos.is-a.dev](https://joaoramos.is-a.dev/) |
 | [`ci.yml`](.github/workflows/ci.yml) | pull requests, pushes to `main` | lint, formatting, unit tests, build and e2e tests |
 | [`sync-projects.yml`](.github/workflows/sync-projects.yml) | daily (03:17 UTC), manual | refreshes `public/data/projects.json`; the commit triggers the Vercel deploy |
 | [Dependabot](.github/dependabot.yml) | weekly | npm dependencies (three and `@react-three/*` grouped) and GitHub Actions |
@@ -116,4 +116,4 @@ How: KTX2 (ETC1S/UASTC) instead of JPEG/PNG, lossless meshopt, lightmaps instead
 
 ## Author
 
-**João Ramos** · [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Website](https://joaoramos-dev.vercel.app/)
+**João Ramos** · [GitHub](https://github.com/joaoramos-dev) · [LinkedIn](https://linkedin.com/in/joaoramos-dev) · [Website](https://joaoramos.is-a.dev/)
