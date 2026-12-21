@@ -9,6 +9,12 @@
       "has": [{ "type": "host", "value": "joaoramos-dev.vercel.app" }],
       "destination": "https://joaoramos.is-a.dev/$1",
       "permanent": true
+    },
+    {
+      "source": "/(.*)",
+      "has": [{ "type": "host", "value": "portfolio-3d-rho-khaki.vercel.app" }],
+      "destination": "https://joaoramos.is-a.dev/$1",
+      "permanent": true
     }
   ],
   "headers": [
