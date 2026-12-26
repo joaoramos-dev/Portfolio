@@ -1,5 +1,12 @@
 [
   {
+    "name": "Portfolio",
+    "url": "https://github.com/joaoramos-dev/Portfolio",
+    "description": null,
+    "language": "JavaScript",
+    "stars": 0
+  },
+  {
     "name": "joaoramos-dev",
     "url": "https://github.com/joaoramos-dev/joaoramos-dev",
     "description": null,
@@ -18,13 +25,6 @@
     "url": "https://github.com/joaoramos-dev/WithK",
     "description": "Analisador de armazenamento para Windows com recomendações explicadas e remoção segura por quarentena",
     "language": "C#",
-    "stars": 0
-  },
-  {
-    "name": "Portfolio",
-    "url": "https://github.com/joaoramos-dev/Portfolio",
-    "description": null,
-    "language": "JavaScript",
     "stars": 0
   },
   {
