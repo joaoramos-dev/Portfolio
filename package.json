@@ -39,7 +39,7 @@
     "check:ktx2": "node scripts/assets/check_ktx2_quality.mjs"
   },
   "dependencies": {
-    "@fontsource/dm-mono": "^5.3.1",
+    "@fontsource/dm-mono": "^6.0.0",
     "@fontsource/dm-sans": "^5.3.1",
     "@fontsource/playfair-display": "^5.3.1",
     "@react-three/drei": "^10.7.9",
