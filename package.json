@@ -40,7 +40,7 @@
   },
   "dependencies": {
     "@fontsource/dm-mono": "^5.3.1",
-    "@fontsource/dm-sans": "^5.3.1",
+    "@fontsource/dm-sans": "^6.0.0",
     "@fontsource/playfair-display": "^5.3.1",
     "@react-three/drei": "^10.7.9",
     "@react-three/fiber": "^9.8.2",
