@@ -1,16 +1,16 @@
 [
   {
-    "name": "lava-jato-do-tadeu",
-    "url": "https://github.com/joaoramos-dev/lava-jato-do-tadeu",
-    "description": null,
-    "language": "TypeScript",
-    "stars": 0
-  },
-  {
     "name": "Portfolio",
     "url": "https://github.com/joaoramos-dev/Portfolio",
     "description": null,
     "language": "JavaScript",
+    "stars": 0
+  },
+  {
+    "name": "lava-jato-do-tadeu",
+    "url": "https://github.com/joaoramos-dev/lava-jato-do-tadeu",
+    "description": null,
+    "language": "TypeScript",
     "stars": 0
   },
   {
