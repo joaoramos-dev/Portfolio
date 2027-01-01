@@ -1,5 +1,12 @@
 [
   {
+    "name": "ogma-labs",
+    "url": "https://github.com/joaoramos-dev/ogma-labs",
+    "description": null,
+    "language": "TypeScript",
+    "stars": 0
+  },
+  {
     "name": "Portfolio",
     "url": "https://github.com/joaoramos-dev/Portfolio",
     "description": null,
@@ -51,13 +58,6 @@
   {
     "name": "MK-Contabilidade",
     "url": "https://github.com/joaoramos-dev/MK-Contabilidade",
-    "description": null,
-    "language": "TypeScript",
-    "stars": 0
-  },
-  {
-    "name": "ogma-labs",
-    "url": "https://github.com/joaoramos-dev/ogma-labs",
     "description": null,
     "language": "TypeScript",
     "stars": 0
